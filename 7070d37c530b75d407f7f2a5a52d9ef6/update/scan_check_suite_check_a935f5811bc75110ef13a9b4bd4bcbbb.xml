@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="scan_check_suite_check">
     <scan_check_suite_check action="INSERT_OR_UPDATE">
-        <check display_value="Active Notifications with inactive Recipient Users">e3737bc51bb33010ef13a9b4bd4bcb8e</check>
+        <check display_value="Active notification has inactive users as recipients">e3737bc51bb33010ef13a9b4bd4bcb8e</check>
         <score_weight>1</score_weight>
         <suite display_value="[My Instance Scan Collection] Health">4794850a2f3b11106daa821df699b667</suite>
         <sys_class_name>scan_check_suite_check</sys_class_name>
@@ -9,7 +9,7 @@
         <sys_id>a935f5811bc75110ef13a9b4bd4bcbbb</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name/>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_check_suite_check_a935f5811bc75110ef13a9b4bd4bcbbb</sys_update_name>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>Admin accounts that are not used anymore, e.g. of former employees or external consultants, are an attractive target: their misuse is not noticed by the owner, and they often have old passwords.
+
+The check reports active users (table sys_user) with the role admin whose last login is more than 90 days ago, or who never logged in and were created more than 90 days ago.</description>
+        <documentation_url>https://github.com/ServiceNowDevProgram/example-instancescan-checks</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Privileged user has not logged in for more than 90 days</name>
+        <priority>3</priority>
+        <resolution_details>Deactivate the reported users or remove the admin role. For technical users that never log in interactively, check whether they need the admin role, and mark integration accounts as internal integration users or web service access only.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_6ebd5ad67d8c468bbd6997ddc5d8b9fe','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const arrReportedUserIds = [];
+	const grUserHasRole      = new GlideRecord('sys_user_has_role');
+
+	grUserHasRole.addEncodedQuery(
+		'role.name=admin^user.active=true^user.last_login_timeRELATIVELT@dayofweek@ago@90' +
+		'^NQrole.name=admin^user.active=true^user.last_login_timeISEMPTY^user.sys_created_onRELATIVELT@dayofweek@ago@90'
+	);
+	grUserHasRole.query();
+
+	while (grUserHasRole.next()) {
+		const strUserId = grUserHasRole.getValue('user');
+
+		if (arrReportedUserIds.includes(strUserId)) {
+			continue;
+		}
+
+		arrReportedUserIds.push(strUserId);
+
+		const grUser = new GlideRecord('sys_user');
+
+		if (grUser.get(strUserId)) {
+			engine.finding.setCurrentSource(grUser);
+			engine.finding.increment();
+		}
+	}
+
+})(engine);
+]]></script>
+        <short_description>Active users with the admin role should be deactivated if they are not used</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:35</sys_created_on>
+        <sys_id>6ebd5ad67d8c468bbd6997ddc5d8b9fe</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Privileged user has not logged in for more than 90 days</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_6ebd5ad67d8c468bbd6997ddc5d8b9fe</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:35</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=6ebd5ad67d8c468bbd6997ddc5d8b9fe"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>6ebd5ad67d8c468bbd6997ddc5d8b9fe</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>3f82a399795e44a2972b374c67030658</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

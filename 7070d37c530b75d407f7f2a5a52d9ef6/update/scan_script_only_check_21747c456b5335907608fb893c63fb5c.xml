@@ -2,58 +2,50 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>System property "com.glide.import_set_api.insert_multiple_optimize" controls whether GlideRecordSecure or GlideRecord is used for the Insert Multiple operation within Import Set API.&#13;
-&#13;
-If this property is set to "false", then GlideRecordSecure will be used to insert records and Table level ACLs will be evaluated.&#13;
-If this property is set to "true", then GlideRecord will be used to insert records and Table level ACLs will not be evaluated.&#13;
-&#13;
-If this property is not set to the recommended value of "false", then a low privilege user may be able to insert data into tables outside the scope of their privileged roles.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-use-of-secure-insert-multiple-operation-within-import-set-api.html&amp;version=latest</documentation_url>
+        <description>The system property com.glide.import_set_api.insert_multiple_optimize defines whether the Insert Multiple operation of the Import Set API inserts records with GlideRecord or with GlideRecordSecure. With true, GlideRecord is used and table level ACLs are not evaluated, so a user with low privileges may insert data through the API into tables outside the scope of their roles. With false, GlideRecordSecure is used and the ACLs apply.
+
+The check reports the system property com.glide.import_set_api.insert_multiple_optimize if its type is neither boolean nor string or its value is not false (case and surrounding spaces are ignored). If the property does not exist, no finding is created, because the documented fallback value false applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-use-of-secure-insert-multiple-operation-within-import-set-api.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Insert Multiple Operation within the Import Set API are not secured</name>
+        <name>Insert Multiple of the Import Set API bypasses table ACLs</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "com.glide.import_set_api.insert_multiple_optimize" is set to "false".</resolution_details>
+        <resolution_details>Set the system property com.glide.import_set_api.insert_multiple_optimize to false and test integrations that use Insert Multiple. If the property must be true, make sure that the REST endpoint ACL "Import Set API Insert Multiple" (sys_id 3101b770ff2211105cf343d0653bf182) is active, audit the users with the import_transformer role and mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_21747c456b5335907608fb893c63fb5c','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'com.glide.import_set_api.insert_multiple_optimize';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'com.glide.import_set_api.insert_multiple_optimize';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
-	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
-	}	
-})(engine);]]></script>
-        <short_description>Insert Multiple Operation within the Import Set API are not secured</short_description>
+
+		engine.finding.increment();
+	}
+})(engine);
+]]></script>
+        <short_description>Insert Multiple of the Import Set API must use GlideRecordSecure</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-22 04:03:44</sys_created_on>
         <sys_id>21747c456b5335907608fb893c63fb5c</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Insert Multiple Operation within the Import Set API are not secured</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_21747c456b5335907608fb893c63fb5c</sys_update_name>
@@ -61,4 +53,15 @@ If this property is not set to the recommended value of "false", then a low priv
         <sys_updated_on>2024-01-14 14:35:15</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=21747c456b5335907608fb893c63fb5c"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>21747c456b5335907608fb893c63fb5c</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>d30d80af218447b8a61e2320586abfae</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

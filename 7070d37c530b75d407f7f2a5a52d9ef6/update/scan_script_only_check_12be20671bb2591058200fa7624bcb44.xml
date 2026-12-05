@@ -2,53 +2,50 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.user.unlock_timeout_in_mins" is not set to the recommended value of "15", then it may be easier to brute force accounts in a faster timeframe. This property unlocks the user account after the time period that is specified for the "glide.user.unlock_timeout_in_mins" property. If no value is specified, then the system unlocks the user account after the default period of 15 minutes.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=t_LockoutForFailedLogins.html</documentation_url>
+        <description>After too many failed login attempts, a user account is locked and, with the Script Action "SNC User Lockout Check with Auto Unlock", unlocked automatically after the number of minutes defined in the system property glide.user.unlock_timeout_in_mins. The shorter this period, the more passwords an attacker can try in the same time, which makes brute force attacks on user accounts more effective.
+
+The check reports the system property glide.user.unlock_timeout_in_mins if it does not have the type integer or if its value is not a number of at least 15. If the property does not exist, no finding is reported, because the instance then uses the documented default unlock period of 15 minutes. Whether the Script Action is active is not checked.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-managing-unlock-timeout-after-failed-logins.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Unlock Timeout after Failed Logins is too short</name>
+        <name>Unlock timeout after failed logins is shorter than 15 minutes</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.user.unlock_timeout_in_mins" is set to "15" or more.</resolution_details>
+        <resolution_details>Set the system property glide.user.unlock_timeout_in_mins to 15 or higher and make sure that it has the type integer. Also make sure that the Script Action "SNC User Lockout Check with Auto Unlock" is present and active.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_12be20671bb2591058200fa7624bcb44','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'glide.user.unlock_timeout_in_mins';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = _strPropertyType !== 'integer' || isNaN(_numPropertyValue) || _numPropertyValue < 15;
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.user.unlock_timeout_in_mins';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
+
+		blnHasFinding = strPropertyType !== 'integer' || isNaN(numPropertyValue) || numPropertyValue < 15;
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
-	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
-	}	
-	
-})(engine);]]></script>
-        <short_description>Unlock Timeout after Failed Logins is too short</short_description>
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>A user account locked after failed logins should be unlocked after 15 minutes at</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:09:46</sys_created_on>
         <sys_id>12be20671bb2591058200fa7624bcb44</sys_id>
         <sys_mod_count>9</sys_mod_count>
         <sys_name>Unlock Timeout after Failed Logins is too short</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_12be20671bb2591058200fa7624bcb44</sys_update_name>
@@ -56,4 +53,15 @@
         <sys_updated_on>2024-01-14 11:47:28</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=12be20671bb2591058200fa7624bcb44"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>12be20671bb2591058200fa7624bcb44</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>1c78359a75384bd39e4c5bd6bfea8a1c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

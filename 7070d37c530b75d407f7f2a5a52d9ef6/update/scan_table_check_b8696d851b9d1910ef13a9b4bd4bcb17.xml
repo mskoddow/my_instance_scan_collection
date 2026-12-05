@@ -3,33 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>performance</category>
-        <conditions table="sys_trigger">name=Import Set Deleter^state=-1^EQ<item endquery="false" field="name" goto="false" newquery="false" operator="=" or="false" value="Import Set Deleter"/>
+        <conditions table="sys_trigger">name=Import Set Deleter^state=-1<item endquery="false" field="name" goto="false" newquery="false" operator="=" or="false" value="Import Set Deleter"/>
             <item display_value="Error" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="-1"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>Key deleter job import set deleter should be enabled to ensure the relevant tables are kept as trimmed as necessary. Should this job remain disabled for a long time, the tables will grow to be very large and transaction performance will decrease over time. This can also lead to disk space capacity issues as the instance is not cleaning up the temporary/transient records.</description>
+        <description>The scheduled job "Import Set Deleter" cleans up old import set data every day. By default it deletes all Import Sets older than 7 days together with the related rows in the import set (staging) tables. If the job does not run for a long time, these tables grow very large, imports and other transactions become slower over time, and the database can run out of disk space because temporary records are no longer removed.
+
+The check reports the record of the table sys_trigger with the name "Import Set Deleter" when its State has the value -1. In this state the scheduler does not run the job.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0961966</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>"Import Set Deleter" Schedule is not running</name>
+        <name>Scheduled job "Import Set Deleter" is not running</name>
         <priority>2</priority>
-        <resolution_details>Set the "state" field of "Import Set Deleter" schedule to "Ready".</resolution_details>
+        <resolution_details>Set the State of the "Import Set Deleter" record in sys_trigger to "Ready". If the job was stopped deliberately, clarify the reason before you enable it again. If the import set tables already hold more than 5 million records in total, have them cleaned up first, in coordination with ServiceNow Customer Service and Support, before you enable the job.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_b8696d851b9d1910ef13a9b4bd4bcb17','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>"Import Set Deleter" Schedule is not running</short_description>
+        <script/>
+        <short_description>The scheduled job "Import Set Deleter" must be running</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-12 05:27:05</sys_created_on>
         <sys_id>b8696d851b9d1910ef13a9b4bd4bcb17</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>"Import Set Deleter" Schedule is not running</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_b8696d851b9d1910ef13a9b4bd4bcb17</sys_update_name>

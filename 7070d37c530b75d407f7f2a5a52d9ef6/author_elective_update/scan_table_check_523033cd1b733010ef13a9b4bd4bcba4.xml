@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="DELETE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>manageability</category>
+        <conditions table="ecc_queue">state=ready^sys_created_onRELATIVELT@minute@ago@5^EQ<item display_value="ready" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="ready"/>
+            <item endquery="false" field="sys_created_on" goto="false" newquery="false" operator="RELATIVE" or="false" value="LT@minute@ago@5"/>
+            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        </conditions>
+        <description>External Communication Channel (ECC) Queue is a connection point between an instance and the MID Server. Jobs that the MID Server needs to perform are saved in this queue until the MID Server is ready to handle them. The default polling interval is set to 40 seconds. When there are unprocessed queue records, this can indicate a large volume of queue records, a processing issue in general, or a MID Server issue.</description>
+        <documentation_url/>
+        <finding_type>scan_finding</finding_type>
+        <name>Unprocessed ECC Queues</name>
+        <priority>1</priority>
+        <resolution_details>Investigate the unprocessed queue records.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_523033cd1b733010ef13a9b4bd4bcba4','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function (engine) {
+
+    // Add your code here
+
+})(engine);]]></script>
+        <short_description>Unprocessed ECC Queues</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2021-11-12 05:30:51</sys_created_on>
+        <sys_id>523033cd1b733010ef13a9b4bd4bcba4</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>Unprocessed ECC Queues</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_523033cd1b733010ef13a9b4bd4bcba4</sys_update_name>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2024-01-14 11:47:34</sys_updated_on>
+        <table>ecc_queue</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="DELETE" query="documentkey=523033cd1b733010ef13a9b4bd4bcba4"/>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</application>
+        <file_path/>
+        <instance_id>87c0d5413bc34ad8677f04e0b5e45ae6</instance_id>
+        <instance_name>dev276713</instance_name>
+        <name>scan_table_check_523033cd1b733010ef13a9b4bd4bcba4</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="scan_table_check"&gt;
+    &lt;scan_table_check action="INSERT_OR_UPDATE"&gt;
+        &lt;active&gt;true&lt;/active&gt;
+        &lt;advanced&gt;false&lt;/advanced&gt;
+        &lt;category&gt;manageability&lt;/category&gt;
+        &lt;conditions table="ecc_queue"&gt;state=ready^sys_created_onRELATIVELT@minute@ago@5^EQ&lt;item display_value="ready" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="ready"/&gt;
+            &lt;item endquery="false" field="sys_created_on" goto="false" newquery="false" operator="RELATIVE" or="false" value="LT@minute@ago@5"/&gt;
+            &lt;item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/&gt;
+        &lt;/conditions&gt;
+        &lt;description&gt;External Communication Channel (ECC) Queue is a connection point between an instance and the MID Server. Jobs that the MID Server needs to perform are saved in this queue until the MID Server is ready to handle them. The default polling interval is set to 40 seconds. When there are unprocessed queue records, this can indicate a large volume of queue records, a processing issue in general, or a MID Server issue.&lt;/description&gt;
+        &lt;documentation_url/&gt;
+        &lt;finding_type&gt;scan_finding&lt;/finding_type&gt;
+        &lt;name&gt;Unprocessed ECC Queues&lt;/name&gt;
+        &lt;priority&gt;1&lt;/priority&gt;
+        &lt;resolution_details&gt;Investigate the unprocessed queue records.&lt;/resolution_details&gt;
+        &lt;run_condition&gt;gs.getProperty('scan_table_check_523033cd1b733010ef13a9b4bd4bcba4','')==''&lt;/run_condition&gt;
+        &lt;score_max&gt;100&lt;/score_max&gt;
+        &lt;score_min&gt;0&lt;/score_min&gt;
+        &lt;score_scale&gt;1&lt;/score_scale&gt;
+        &lt;script&gt;&lt;![CDATA[(function (engine) {
+
+    // Add your code here
+
+})(engine);]]&gt;&lt;/script&gt;
+        &lt;short_description&gt;Unprocessed ECC Queues&lt;/short_description&gt;
+        &lt;sys_class_name&gt;scan_table_check&lt;/sys_class_name&gt;
+        &lt;sys_created_by&gt;admin&lt;/sys_created_by&gt;
+        &lt;sys_created_on&gt;2021-11-12 05:30:51&lt;/sys_created_on&gt;
+        &lt;sys_id&gt;523033cd1b733010ef13a9b4bd4bcba4&lt;/sys_id&gt;
+        &lt;sys_mod_count&gt;2&lt;/sys_mod_count&gt;
+        &lt;sys_name&gt;Unprocessed ECC Queues&lt;/sys_name&gt;
+        &lt;sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6"&gt;7070d37c530b75d407f7f2a5a52d9ef6&lt;/sys_package&gt;
+        &lt;sys_policy/&gt;
+        &lt;sys_scope display_value="My Instance Scan Collection"&gt;7070d37c530b75d407f7f2a5a52d9ef6&lt;/sys_scope&gt;
+        &lt;sys_update_name&gt;scan_table_check_523033cd1b733010ef13a9b4bd4bcba4&lt;/sys_update_name&gt;
+        &lt;sys_updated_by&gt;maik.skoddow&lt;/sys_updated_by&gt;
+        &lt;sys_updated_on&gt;2024-01-14 11:47:34&lt;/sys_updated_on&gt;
+        &lt;table&gt;ecc_queue&lt;/table&gt;
+        &lt;use_manifest&gt;false&lt;/use_manifest&gt;
+    &lt;/scan_table_check&gt;
+    &lt;sys_translated_text action="delete_multiple" query="documentkey=523033cd1b733010ef13a9b4bd4bcba4"/&gt;
+&lt;/record_update&gt;</payload>
+        <payload_hash>594520680</payload_hash>
+        <record_name>Unprocessed ECC Queues</record_name>
+        <reverted_from/>
+        <source>ca34e190c3011f98dc481173e40131b2</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>maik.skoddow</sys_created_by>
+        <sys_created_on>2026-12-05 04:23:16</sys_created_on>
+        <sys_id>44646914c3011f98dc481173e4013126</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2447128080000001</sys_recorded_at>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:23:16</sys_updated_on>
+        <type>Table Check</type>
+        <update_guid>8c6469145f011f98310f7178ba08d725</update_guid>
+        <update_guid_history>8c6469145f011f98310f7178ba08d725:0,3eab194314b09b582f752a7d4f1ada4f:1259482899</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:51</sys_created_on>
+        <sys_db_object display_value="" name="scan_table_check">scan_table_check</sys_db_object>
+        <sys_id>0e9d1e5d4242445c841d2c112692c604</sys_id>
+        <sys_metadata>523033cd1b733010ef13a9b4bd4bcba4</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Unprocessed ECC Queues</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_scope_delete display_value="">14b3df53d11f4ff78b7d8d95376a25f1</sys_scope_delete>
+        <sys_update_name>scan_table_check_523033cd1b733010ef13a9b4bd4bcba4</sys_update_name>
+        <sys_update_version display_value="scan_table_check_523033cd1b733010ef13a9b4bd4bcba4">44646914c3011f98dc481173e4013126</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:51</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

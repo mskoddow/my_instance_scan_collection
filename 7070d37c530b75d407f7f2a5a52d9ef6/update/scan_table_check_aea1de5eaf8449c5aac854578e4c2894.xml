@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>manageability</category>
+        <conditions table="sys_app">js_level=traditional<item display_value="Compatibility Mode" endquery="false" field="js_level" goto="false" newquery="false" operator="=" or="false" value="traditional"/>
+        </conditions>
+        <description>In the JavaScript mode "Compatibility", scripts of an application run with the legacy behavior of the script engine, in which errors may slip through undetected. Modern JavaScript features of ECMAScript 2021 (ES12) are not available.
+
+The check reports custom applications (table sys_app) whose JavaScript mode is "Compatibility".</description>
+        <documentation_url>https://www.servicenow.com/docs/r/api-reference/scripts/c_JS_modes.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Custom scoped application runs in JavaScript compatibility mode</name>
+        <priority>3</priority>
+        <resolution_details>Change the JavaScript mode of the application to ECMAScript 2021 (ES12) and test its scripts.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_aea1de5eaf8449c5aac854578e4c2894','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>Custom applications should not use the JavaScript compatibility mode</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:46</sys_created_on>
+        <sys_id>aea1de5eaf8449c5aac854578e4c2894</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Custom scoped application runs in JavaScript compatibility mode</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_aea1de5eaf8449c5aac854578e4c2894</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:46</sys_updated_on>
+        <table>sys_app</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=aea1de5eaf8449c5aac854578e4c2894"/>
+</record_update>

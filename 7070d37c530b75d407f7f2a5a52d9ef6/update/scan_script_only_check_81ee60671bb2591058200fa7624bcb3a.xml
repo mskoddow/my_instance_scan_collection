@@ -2,53 +2,50 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.security.diag_txns_acl" is not set to the recommended value of "true", then All users (authenticated or not) have access to diagnostic pages such as stats.do, xmlstats.do, threads.do and replication.do pages. These endpoints are intended to be used for monitoring instance health. Information exposed by these endpoints may be useful to potential attackers.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=performance-monitoring-acl.html</documentation_url>
+        <description>Pages such as stats.do, xmlstats.do, threads.do and replication.do are intended for monitoring the health of the instance. If the system property glide.security.diag_txns_acl is not true, all users, authenticated or not, can access these pages. Information about versions, nodes, threads, the database and the load helps an attacker to explore the instance and prepare targeted attacks.
+
+The check verifies the system property glide.security.diag_txns_acl. It reports the property if its type is not boolean or string or its value is not true. A missing property is not reported, because the documented fallback value true applies then.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-performance-monitoring-acl.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Status &amp; Performance Pages are exposed to everyone</name>
+        <name>Diagnostic pages such as stats.do are accessible without authorization</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.security.diag_txns_acl" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.security.diag_txns_acl to true, or delete it so that the fallback value true applies. Afterwards make sure that monitoring tools that query these pages use an authorized user.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_81ee60671bb2591058200fa7624bcb3a','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.security.diag_txns_acl';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.security.diag_txns_acl';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
-	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>Status &amp; Performance Pages are exposed to everyone</short_description>
+})(engine);
+]]></script>
+        <short_description>Diagnostic and performance monitoring pages must only be accessible to authorize</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:10:30</sys_created_on>
         <sys_id>81ee60671bb2591058200fa7624bcb3a</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Status &amp; Performance Pages are exposed to everyone</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_81ee60671bb2591058200fa7624bcb3a</sys_update_name>
@@ -58,13 +55,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=81ee60671bb2591058200fa7624bcb3a"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>81ee60671bb2591058200fa7624bcb3a</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:42:12</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
         <sys_id>6d29b8ad83815210c1321429feaad3cb</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:42:12</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

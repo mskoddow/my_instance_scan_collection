@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The MID Server parameter mid.log.command_audit.enable controls whether a MID Server writes an audit log of the commands it executes on the systems of the network, e.g. during Discovery or orchestration. Without this log, misuse of the MID Server, e.g. through manipulated probes, cannot be detected or investigated.
+
+The check reports every MID Server with status "Up" whose effective value of the parameter mid.log.command_audit.enable is not true. The value of a MID Server specific parameter (table ecc_agent_property) takes precedence over a parameter for all MID Servers; without any parameter the documented default value false applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enable-mid-audit-log-plugin-applicability-mid-server.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>MID Server command audit log is disabled</name>
+        <priority>3</priority>
+        <resolution_details>Create the MID Server parameter mid.log.command_audit.enable with the value true for all MID Servers, or for the reported MID Servers (MID Server &gt; Properties).</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_45316012b004487b8ae3cfbedd9f9516','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strParameterName = 'mid.log.command_audit.enable';
+
+	//parameter for all MID Servers (empty MID Server reference)
+	const grGlobalParameter = new GlideRecord('ecc_agent_property');
+	let strGlobalValue      = 'false';
+
+	grGlobalParameter.addQuery('name', strParameterName);
+	grGlobalParameter.addNullQuery('ecc_agent');
+	grGlobalParameter.setLimit(1);
+	grGlobalParameter.query();
+
+	if (grGlobalParameter.next()) {
+		strGlobalValue = String(grGlobalParameter.getValue('value') || '').toLowerCase().trim();
+	}
+
+	const grMidServer = new GlideRecord('ecc_agent');
+
+	grMidServer.addQuery('status', 'Up');
+	grMidServer.query();
+
+	while (grMidServer.next()) {
+		const grParameter = new GlideRecord('ecc_agent_property');
+		let strValue      = strGlobalValue;
+
+		grParameter.addQuery('name', strParameterName);
+		grParameter.addQuery('ecc_agent', grMidServer.getUniqueValue());
+		grParameter.setLimit(1);
+		grParameter.query();
+
+		if (grParameter.next()) {
+			strValue = String(grParameter.getValue('value') || '').toLowerCase().trim();
+		}
+
+		if (strValue !== 'true') {
+			engine.finding.setCurrentSource(grMidServer);
+			engine.finding.increment();
+		}
+	}
+
+})(engine);
+]]></script>
+        <short_description>MID Servers must log the commands they execute</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:32</sys_created_on>
+        <sys_id>45316012b004487b8ae3cfbedd9f9516</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MID Server command audit log is disabled</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_45316012b004487b8ae3cfbedd9f9516</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:32</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=45316012b004487b8ae3cfbedd9f9516"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>45316012b004487b8ae3cfbedd9f9516</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>ddb4617630da4095990b5af462fc0aa1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

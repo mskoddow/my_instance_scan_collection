@@ -10,6 +10,7 @@
         <condition>current.sys_scope=='7070d37c530b75d407f7f2a5a52d9ef6' &amp;&amp; gs.getProperty(current.getTableName()+'_'+current.getUniqueValue(),'')==''</condition>
         <form_action>true</form_action>
         <form_button>true</form_button>
+        <form_button_icon/>
         <form_button_v2>false</form_button_v2>
         <form_context_menu>false</form_context_menu>
         <form_link>false</form_link>
@@ -21,6 +22,7 @@
         <list_action>false</list_action>
         <list_banner_button>false</list_banner_button>
         <list_button>false</list_button>
+        <list_button_icon/>
         <list_choice>false</list_choice>
         <list_context_menu>false</list_context_menu>
         <list_link>false</list_link>
@@ -70,7 +72,9 @@ if (typeof window === 'undefined') {
 		action.setRedirectURL(current.getLink());
 	}
 }]]></script>
+        <show_form_icon_only>false</show_form_icon_only>
         <show_insert>false</show_insert>
+        <show_list_icon_only>false</show_list_icon_only>
         <show_multiple_update>false</show_multiple_update>
         <show_query>false</show_query>
         <show_update>true</show_update>
@@ -83,7 +87,7 @@ if (typeof window === 'undefined') {
         <sys_mod_count>7</sys_mod_count>
         <sys_name>Disable Scan Check</sys_name>
         <sys_overrides/>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>sys_ui_action_3e10cec383491210c1321429feaad3cb</sys_update_name>
@@ -95,12 +99,12 @@ if (typeof window === 'undefined') {
     </sys_ui_action>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>3e10cec383491210c1321429feaad3cb</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-09 10:51:49</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:46</sys_created_on>
         <sys_id>e2124e8783491210c1321429feaad32b</sys_id>
-        <sys_mod_count>1</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-11 11:24:26</sys_updated_on>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:46</sys_updated_on>
         <table>sys_ui_action</table>
         <use_es_latest>false</use_es_latest>
     </sys_es_latest_script>

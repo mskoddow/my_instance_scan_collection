@@ -2,40 +2,43 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Even when the "Advanced" checkbox is unchecked on any ACLs, the code in the "Script" field is still executing, and it is still impacting the behavior of the ACL (and impacting system performance).</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=t_CreateAnACLRule.html&amp;version=latest</documentation_url>
+        <description>The Script field of an ACL is only displayed on the form when the Advanced option is selected. If Advanced is cleared later, the code remains in the Script field and can still be evaluated, which affects the result of the ACL and the performance of every access check on the secured object. Because the code is no longer visible on the form, it is easily overlooked in reviews and can grant or deny access unnoticed.
+
+The check reports active ACLs (sys_security_acl) with Advanced = false and a Script field that contains anything other than whitespace.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/access-control/t_CreateAnACLRule.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Hidden ACL Scripts which could be executed</name>
+        <name>ACL with Advanced = false contains a hidden script</name>
         <priority>2</priority>
-        <resolution_details>Examine the findings and decide how to deal with the code within the "Script" field.</resolution_details>
+        <resolution_details>Review the code in the Script field of the reported ACL. If it is needed, set Advanced = true so that the script is visible and maintainable. If it is not needed, set Advanced = true temporarily, clear the Script field and set Advanced = false again.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_6bd444b097e26110b05bb08fe153af4a','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-    var _grACL = new GlideRecord('sys_security_acl');
+	const grACL = new GlideRecord('sys_security_acl');
 
-	_grACL.addActiveQuery();
-	_grACL.addEncodedQuery('advanced=false^scriptISNOTEMPTY');
-	_grACL.query();
-	
-	while (_grACL.next()) {
-		if (_grACL.script.toString().replace(/\s/g,'').length > 0) {
-			engine.finding.setCurrentSource(_grACL);
+	grACL.addActiveQuery();
+	grACL.addEncodedQuery('advanced=false^scriptISNOTEMPTY');
+	grACL.query();
+
+	while (grACL.next()) {
+		if (grACL.script.toString().replace(/\s/g,'').length > 0) {
+			engine.finding.setCurrentSource(grACL);
 			engine.finding.increment();
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Hidden ACL Scripts which could be executed</short_description>
+})(engine);
+]]></script>
+        <short_description>ACLs with Advanced = false should not contain a script</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-29 03:10:26</sys_created_on>
         <sys_id>6bd444b097e26110b05bb08fe153af4a</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Hidden ACL Scripts which could be executed</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_6bd444b097e26110b05bb08fe153af4a</sys_update_name>
@@ -43,4 +46,15 @@
         <sys_updated_on>2024-01-17 02:53:12</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=6bd444b097e26110b05bb08fe153af4a"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>6bd444b097e26110b05bb08fe153af4a</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>a39ac8b12123419e9000bf4f77e2f2c4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

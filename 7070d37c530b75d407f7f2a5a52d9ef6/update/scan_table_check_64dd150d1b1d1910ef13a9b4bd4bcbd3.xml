@@ -3,33 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>manageability</category>
-        <conditions table="sys_trigger">name=Flow Engine Event Handler^state=-1^EQ<item endquery="false" field="name" goto="false" newquery="false" operator="=" or="false" value="Flow Engine Event Handler"/>
+        <conditions table="sys_trigger">name=Flow Engine Event Handler^state=-1<item endquery="false" field="name" goto="false" newquery="false" operator="=" or="false" value="Flow Engine Event Handler"/>
             <item display_value="Error" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="-1"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>When flow engine context records are queued, the actual flow has not started yet. (A)synchronous flows should be handled by the flow engine event handler schedule which runs every 2 seconds. If this job is not running, actual flows are not started.</description>
+        <description>Flows that run asynchronously in the background are first queued as flow contexts. The scheduled job "Flow Engine Event Handler" runs every few seconds and starts these queued flows. If the job is in the state Error, it is no longer executed and the queued flows do not start. Automations, approvals and notifications that depend on flows then stop without anyone noticing.
+
+The check reports records of the sys_trigger table with Name = "Flow Engine Event Handler" and State = -1 (Error).</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0756569</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>"Flow Engine Event Handler" Schedule is not running</name>
+        <name>Scheduled job "Flow Engine Event Handler" is not running</name>
         <priority>1</priority>
-        <resolution_details>Set the flow engine event handler state field to "Ready".</resolution_details>
+        <resolution_details>Set the field "State" of the scheduled job "Flow Engine Event Handler" to "Ready" and verify that queued flow contexts are processed again. Check the system logs to find out why the job changed to the Error state.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_64dd150d1b1d1910ef13a9b4bd4bcbd3','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>"Flow Engine Event Handler" Schedule is not running</short_description>
+        <script/>
+        <short_description>The scheduled job "Flow Engine Event Handler" must not be in the state Error</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-12 04:36:33</sys_created_on>
         <sys_id>64dd150d1b1d1910ef13a9b4bd4bcbd3</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>"Flow Engine Event Handler" Schedule is not running</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_64dd150d1b1d1910ef13a9b4bd4bcbd3</sys_update_name>

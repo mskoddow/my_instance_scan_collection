@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_linter_check">
+    <scan_linter_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>manageability</category>
+        <description>A sys_id written into a script refers to a specific record of one instance. If the record does not exist on another instance, has been recreated or should be configurable, the script silently fails or processes the wrong record. Hard-coded sys_ids also hide which record is meant.
+
+The check reports every string literal in scripts that consists of exactly 32 hexadecimal characters. Out-of-the-box artifacts without customer changes are skipped, as are records of tables listed in the comma-separated system property my_instance_scan_collection.table_exclusion_list.</description>
+        <documentation_url>https://developer.servicenow.com/dev.do#!/guides/latest/now-platform/tpb-guide/scripting_technical_best_practices</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Script contains hard-coded sys_ids</name>
+        <priority>3</priority>
+        <resolution_details>Store the sys_id in a system property, or look up the record by a meaningful field such as its name, and read it in the script. If a hard-coded sys_id is intended, e.g. for a baseline record that never changes, mute the finding.</resolution_details>
+        <run_condition>gs.getProperty('scan_linter_check_46a61e153e634f41966e9e4cbfcc2bea','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	//only include customized artifacts as we cannot take care of OOTB artifacts
+	const grArtifact = new GlideRecord('sys_metadata');
+
+	grArtifact.addQuery('sys_id', engine.current.getUniqueValue());
+	grArtifact.setLimit(1);
+	grArtifact.query();
+
+	if (new global.UpdateVersionAPI().getCustomerFileIds(grArtifact).length == 0) {
+		return;
+	}
+
+	//don't continue if current table is on the exclusion list
+	const strPropertyName     = 'my_instance_scan_collection.table_exclusion_list';
+	const strExcludedTables   = String(gs.getProperty(strPropertyName, '')).trim();
+
+	if (strExcludedTables.length > 0) {
+		const arrExcludedTables      = strExcludedTables.split(',');
+		const arrFinalExcludedTables = [];
+
+		for (let numIndex = 0; numIndex < arrExcludedTables.length; numIndex++) {
+			const strExcludedTableName = arrExcludedTables[numIndex].trim();
+
+			if (strExcludedTableName.length > 0) {
+				if (gs.tableExists(strExcludedTableName)) {
+					arrFinalExcludedTables.push(strExcludedTableName);
+				}
+			}
+		}
+
+		if (arrFinalExcludedTables.length > 0) {
+			if (arrFinalExcludedTables.indexOf(engine.current.getTableName()) !== -1) {
+				return;
+			}
+		}
+	}
+
+	engine.rootNode.visit(node => {
+		//string literal consisting of exactly 32 hexadecimal characters
+		if (node.getTypeName() === 'STRING' && /^['"]?[0-9a-f]{32}['"]?$/i.test(String(node.toSource()))) {
+			engine.finding.incrementWithNode(node);
+		}
+	});
+
+})(engine);
+]]></script>
+        <short_description>Scripts should not contain hard-coded sys_ids</short_description>
+        <sys_class_name>scan_linter_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:27</sys_created_on>
+        <sys_id>46a61e153e634f41966e9e4cbfcc2bea</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Script contains hard-coded sys_ids</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_linter_check_46a61e153e634f41966e9e4cbfcc2bea</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:27</sys_updated_on>
+    </scan_linter_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=46a61e153e634f41966e9e4cbfcc2bea"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>46a61e153e634f41966e9e4cbfcc2bea</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>f8d7b28984ca4c2db698c5b0a8af5360</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_linter_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

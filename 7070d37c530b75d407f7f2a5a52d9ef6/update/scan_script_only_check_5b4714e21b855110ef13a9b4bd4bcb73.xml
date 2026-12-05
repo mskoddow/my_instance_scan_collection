@@ -2,38 +2,46 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Check if there is at least one active user with the "security_admin" role in the instance.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=security-admin-role.html&amp;version=latest</documentation_url>
+        <description>The security_admin role is an elevated privilege role that is required to create and change ACLs and to change High Security Settings. If no active user has this role, nobody on the instance can close security gaps or react to an incident in these areas without involving ServiceNow support.
+
+The check reports a finding if the table sys_user_has_role contains no assignment of the role security_admin to a user who is active and not locked out. The finding is linked to the security_admin role record.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/security-admin-role.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>No active User has "security_admin" Role</name>
+        <name>No active user has the security_admin role</name>
         <priority>1</priority>
-        <resolution_details>If no user has the "security_admin" role, reach out to ServiceNow support to have this role added to a user.</resolution_details>
+        <resolution_details>Assign the security_admin role to at least one active user, ideally to a small, named group of administrators, because the role grants elevated privileges. If no user can assign the role any more, contact ServiceNow support.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_5b4714e21b855110ef13a9b4bd4bcb73','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grUserHasRole = new GlideRecord('sys_user_has_role');
-	
-	_grUserHasRole.addEncodedQuery('role.name=security_admin^user.active=true^user.locked_out=false');
-	_grUserHasRole.setLimit(1);
-	_grUserHasRole.query();
+	const grUserHasRole = new GlideRecord('sys_user_has_role');
 
-	if (!_grUserHasRole.next()) {
-		engine.finding.setCurrentSource(_grUserHasRole);
+	grUserHasRole.addEncodedQuery('role.name=security_admin^user.active=true^user.locked_out=false');
+	grUserHasRole.setLimit(1);
+	grUserHasRole.query();
+
+	if (!grUserHasRole.next()) {
+		const grRole = new GlideRecord('sys_user_role');
+
+		if (grRole.get('name', 'security_admin')) {
+			engine.finding.setCurrentSource(grRole);
+		}
+
 		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>No active User has "security_admin" Role</short_description>
+})(engine);
+]]></script>
+        <short_description>At least one active user who is not locked out must have the security_admin role</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-04 05:03:37</sys_created_on>
         <sys_id>5b4714e21b855110ef13a9b4bd4bcb73</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>No active User has "security_admin" Role</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_5b4714e21b855110ef13a9b4bd4bcb73</sys_update_name>
@@ -41,4 +49,15 @@
         <sys_updated_on>2024-01-14 11:47:35</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=5b4714e21b855110ef13a9b4bd4bcb73"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>5b4714e21b855110ef13a9b4bd4bcb73</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:32</sys_created_on>
+        <sys_id>77ec9156d15b4f869593c9623b47063f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:32</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

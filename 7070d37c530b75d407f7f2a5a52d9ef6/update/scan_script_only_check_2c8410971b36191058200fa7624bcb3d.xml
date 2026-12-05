@@ -2,54 +2,48 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If system property "glide.authenticate.multisso.debug" is not set to the recommended value of "false", then MultiSSO debug is enabled which could lead to unintended sensitive information leak.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=r_InstalledWithMultiProviderSSO.html</documentation_url>
+        <description>If the system property glide.authenticate.multisso.debug is set to true, Multi-Provider SSO writes debug messages about the authentication process to the system log. These messages can contain user identifiers and other security-relevant data that become accessible to everyone who can read the log.
+
+The check reports the system property glide.authenticate.multisso.debug if its value is not false or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is not reported, because the platform then uses the fallback value false. The check only runs when the plugin com.snc.integration.sso.multi.installer (Multi-Provider SSO) is active. The check only runs on production instances, i.e. when the value of the system property sn_appclient.instance_type starts with "prod".</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/authentication/r_InstalledWithMultiProviderSSO.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Enabled MultiSSO Debug Logging on PROD</name>
+        <name>Multi-Provider SSO debug logging is enabled on a production instance</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.authenticate.multisso.debug" is set to "false".</resolution_details>
-        <run_condition>gs.getProperty('scan_script_only_check_2c8410971b36191058200fa7624bcb3d','')=='' &amp;&amp; GlidePluginManager.isActive('com.snc.integration.sso.multi.installer') &amp;&amp; gs.getProperty('sn_appclient.instance_type') == 'production'</run_condition>
+        <resolution_details>Set the system property glide.authenticate.multisso.debug to false, or delete it so that the fallback value false applies. Enable it only temporarily for troubleshooting SSO problems and reset it afterwards.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_2c8410971b36191058200fa7624bcb3d','')=='' &amp;&amp; GlidePluginManager.isActive('com.snc.integration.sso.multi.installer') &amp;&amp; String(gs.getProperty('sn_appclient.instance_type', '')).toLowerCase().indexOf('prod') == 0</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-	
-	var _strPropertyName = 'glide.authenticate.multisso.debug';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+
+	const strPropertyName = 'glide.authenticate.multisso.debug';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
-		engine.finding.increment();		
-	}
-	
-})(engine);]]></script>
-        <short_description>Enabled MultiSSO Debug Logging on PROD</short_description>
+
+})(engine);
+]]></script>
+        <short_description>Multi-Provider SSO debug logging must not be enabled on production instances</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:36:44</sys_created_on>
         <sys_id>2c8410971b36191058200fa7624bcb3d</sys_id>
         <sys_mod_count>8</sys_mod_count>
         <sys_name>Enabled MultiSSO Debug Logging on PROD</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_2c8410971b36191058200fa7624bcb3d</sys_update_name>
@@ -59,13 +53,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=2c8410971b36191058200fa7624bcb3d"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>2c8410971b36191058200fa7624bcb3d</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:22:29</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
         <sys_id>30a4702983815210c1321429feaad37e</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:22:29</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

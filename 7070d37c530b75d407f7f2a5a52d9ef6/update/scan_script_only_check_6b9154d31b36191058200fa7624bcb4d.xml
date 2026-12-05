@@ -2,56 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Determines whether an application administration apps can inherit global access control list (ACL) rules. Useful when there are no scoped admin application ACLs defined for the record scope.
+        <description>Applications with application administration are managed by their own application administrators. The system property glide.security.scoped_administration.honor_global_acl defines whether global ACLs apply to such applications when no ACLs of the application are defined for the record scope. If it is not set to true, the global ACLs do not apply in this case, and a user with low privileges in the application could access sensitive records.
 
-If "glide.security.scoped_administration.honor_global_acl" is not set to the recommended value of "true",  then a low privilege user with permissions to the application could potentially access sensitive records.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=ACL-access-checks.html</documentation_url>
+The check reports the system property glide.security.scoped_administration.honor_global_acl if its type is neither boolean nor string or its value is not true (case and surrounding spaces are ignored). A missing property is also reported, because the documented fallback value is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/application-development/ACL-access-checks.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Global ACL Inheritance for administered scoped Applications is not activated</name>
+        <name>Application administration apps do not inherit global ACLs</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "glide.security.scoped_administration.honor_global_acl" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.security.scoped_administration.honor_global_acl to true and create it if it does not exist. Then verify access in applications with application administration and create ACLs of the application where needed.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_6b9154d31b36191058200fa7624bcb4d','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.security.scoped_administration.honor_global_acl';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.security.scoped_administration.honor_global_acl';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 })(engine);
 ]]></script>
-        <short_description>Global ACL Inheritance for administered scoped Applications is not activated</short_description>
+        <short_description>Application administration apps should inherit global ACLs when no scoped ACLs a</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:24:07</sys_created_on>
         <sys_id>6b9154d31b36191058200fa7624bcb4d</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Global ACL Inheritance for administered scoped Applications is not activated</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_6b9154d31b36191058200fa7624bcb4d</sys_update_name>
@@ -61,13 +61,13 @@ If "glide.security.scoped_administration.honor_global_acl" is not set to the rec
     <sys_translated_text action="delete_multiple" query="documentkey=6b9154d31b36191058200fa7624bcb4d"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>6b9154d31b36191058200fa7624bcb4d</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:34:45</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
         <sys_id>a4773c2d83815210c1321429feaad3b4</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:34:45</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

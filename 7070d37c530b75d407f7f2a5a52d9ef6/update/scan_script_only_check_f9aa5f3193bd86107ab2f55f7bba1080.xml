@@ -2,92 +2,96 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>It is likely that almost every ServiceNow customer will encounter the issue of orphaned attachments on their instance. This can occur for a number of reasons, including incorrect configuration of the Table Cleaner, the addition of attachments to a new record that is subsequently abandoned, or incorrect manual data cleanups. These orphan attachments are of no use and cannot be used by anyone. They consume valuable table space and negatively impact performance. They will also contribute to database footprint over licensing.</description>
+        <description>Orphaned attachments are attachments whose record no longer exists. They are created, for example, by an incorrect Table Cleaner configuration, by attachments added to a new record that is never saved, or by incorrect manual data cleanups. Nobody can use these attachments anymore, but they still occupy storage, increase the database footprint and can affect performance.
+
+The check reports every attachment (table sys_attachment) with a file name and a table name, except attachments of tables starting with "invisible." and of the table sys_attachment itself. The prefix "ZZ_YY" of the table name is removed before the check. An attachment is reported if its table does not exist on the instance, or if the table does not contain a record with the sys_id of the attachment (Table sys ID). The record lookup runs in the scope of the application that owns the table. The finding details contain the referenced table.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Orphaned Attachments</name>
+        <name>Attachment is orphaned</name>
         <priority>3</priority>
-        <resolution_details>Verify that referenced target records still exist in the system. If not, the corresponding attachments are orphaned and may no longer be needed. </resolution_details>
+        <resolution_details>Verify that the referenced records really no longer exist. If so, delete the orphaned attachments after checking that they are not needed anymore, and find out why they were created, e.g. a Table Cleaner configuration that deletes records without their attachments.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_f9aa5f3193bd86107ab2f55f7bba1080','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grAttachment    = new GlideRecord('sys_attachment');
-	var _grScriptInclude = new GlideRecord('sys_script_include');
-	var _grDbObject      = new GlideRecord('sys_db_object');
-	var _objEval         = new GlideScopedEvaluator();
-	var _objCachedScopes = {};
+	const grAttachment    = new GlideRecord('sys_attachment');
+	const grScriptInclude = new GlideRecord('sys_script_include');
+	const grDbObject      = new GlideRecord('sys_db_object');
+	const objEval         = new GlideScopedEvaluator();
+	const objCachedScopes = {};
 
-	_grScriptInclude.addEncodedQuery('sys_scope=global');
-	_grScriptInclude.setLimit(1);
-	_grScriptInclude.query();
-	_grScriptInclude.next();
+	grScriptInclude.addEncodedQuery('sys_scope=global');
+	grScriptInclude.setLimit(1);
+	grScriptInclude.query();
+	grScriptInclude.next();
 
-	_grAttachment.addEncodedQuery(
+	grAttachment.addEncodedQuery(
 		'file_nameISNOTEMPTY'+
 		'^table_nameISNOTEMPTY' +
 		'^table_nameNOT LIKEinvisible.' +
 		'^table_name!=sys_attachment'
 	);
-	_grAttachment.query();
+	grAttachment.query();
 
+	while (grAttachment.next()) {
+		let strTableName  = grAttachment.getValue('table_name');
+		const strTableSysID = grAttachment.getValue('table_sys_id');
 
-	while (_grAttachment.next()) {
-		var _strTableName  = _grAttachment.getValue('table_name');
-		var _strTableSysID = _grAttachment.getValue('table_sys_id');
-
-		if (_strTableName.startsWith('ZZ_YY')) {
-			_strTableName = _strTableName.substring(5);
+		if (strTableName.startsWith('ZZ_YY')) {
+			strTableName = strTableName.substring(5);
 		}
 
-		if (gs.tableExists(_strTableName)) {
-			var _strScope = _objCachedScopes[_strTableName] || null;
+		if (gs.tableExists(strTableName)) {
+			let strScope = objCachedScopes[strTableName] || null;
 
-			if (_strScope === null && _grDbObject.get('name', _strTableName)) {
-				_strScope                       = _grDbObject.getValue('sys_scope') || null;
-				_objCachedScopes[_strTableName] = _strScope;
+			if (strScope === null && grDbObject.get('name', strTableName)) {
+				strScope                       = grDbObject.getValue('sys_scope') || null;
+				objCachedScopes[strTableName] = strScope;
 			}
 
-			if (_strScope !== null) {
-				_grScriptInclude.setValue('sys_scope', _strScope);
+			if (strScope !== null) {
+				grScriptInclude.setValue('sys_scope', strScope);
 
-				_grScriptInclude.script = 
-					"result = new GlideRecord('" + _strTableName + "').get('" + _strTableSysID + "');";
+				grScriptInclude.setValue(
+					'script',
+					`result = new GlideRecord('${strTableName}').get('${strTableSysID}');`
+				);
 
-				_objEval.putVariable('result', null);
-				_objEval.evaluateScript(_grScriptInclude, 'script');
+				objEval.putVariable('result', null);
+				objEval.evaluateScript(grScriptInclude, 'script');
 
-				if (!_objEval.getVariable('result')) {
-					engine.finding.setCurrentSource(_grAttachment);
-					engine.finding.increment();
+				if (!objEval.getVariable('result')) {
 					engine.finding.setValue(
 						'finding_details',
-						'Referenced table: ' + _strTableName
-					);					
+						`Referenced table: ${strTableName}`
+					);
+					engine.finding.setCurrentSource(grAttachment);
+					engine.finding.increment();
 				}
 			}
 		}
 		else {
-			engine.finding.setCurrentSource(_grAttachment);
-			engine.finding.increment();
 			engine.finding.setValue(
 				'finding_details',
-				'Referenced table "' + _strTableName + '" does not exist in that instance!'
+				`Referenced table "${strTableName}" does not exist in that instance!`
 			);
+			engine.finding.setCurrentSource(grAttachment);
+			engine.finding.increment();
 		}
-	}			
+	}
 
-})(engine);]]></script>
-        <short_description>Orphaned Attachments</short_description>
+})(engine);
+]]></script>
+        <short_description>Attachments must belong to an existing record</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-04-27 07:06:35</sys_created_on>
         <sys_id>f9aa5f3193bd86107ab2f55f7bba1080</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Orphaned Attachments</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_f9aa5f3193bd86107ab2f55f7bba1080</sys_update_name>
@@ -95,4 +99,15 @@
         <sys_updated_on>2024-05-10 04:23:49</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=f9aa5f3193bd86107ab2f55f7bba1080"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>f9aa5f3193bd86107ab2f55f7bba1080</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:40</sys_created_on>
+        <sys_id>19a41c528a704ac093440bcea92c9d90</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:40</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

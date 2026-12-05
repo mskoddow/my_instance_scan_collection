@@ -2,59 +2,51 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.ui.attachment.download_mime_types" does include dangerous items such as "text/html,image/svg,image/svg+xml,application/xml", then dangerous files could be rendered inline in the browser which could lead to Cross Site Scripting attacks (XSS). This property is the list of comma separated attachment mime types which will not render inline in the browser. For example, including text/html will force html files to be downloaded to the client as attachments rather than viewed inline in the browser. Maintaining this list properly will prevent cross site scripting attacks.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=download-mime-types.html</documentation_url>
+        <description>The system property glide.ui.attachment.download_mime_types contains a comma-separated list of MIME types whose attachments are always downloaded and never rendered inline in the browser. If dangerous types such as text/html, image/svg, image/svg+xml or application/xml are missing, the browser renders such files inline in the context of the instance. Crafted attachments can then run script code (cross-site scripting, XSS) and, for example, hijack sessions.
+
+The check reports the system property glide.ui.attachment.download_mime_types if its comma-separated list does not contain all of text/html, image/svg, image/svg+xml and application/xml (case-insensitive, spaces around the commas are ignored). The missing MIME types are listed in the finding details. A missing property is not reported, because the platform then falls back to exactly this list. The check only runs when the system property glide.ui.attachment.force_download_all_mime_types is false or does not exist, because otherwise all attachments are downloaded anyway.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-downloadable-mime-types.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Downloadable Mime Type Denylist does not include recommended Values</name>
+        <name>Downloadable MIME type list is missing dangerous MIME types</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.ui.attachment.download_mime_types" includes the dangerous items "text/html,image/svg,image/svg+xml,application/xml".</resolution_details>
+        <resolution_details>Add the missing MIME types text/html, image/svg, image/svg+xml and application/xml to the system property glide.ui.attachment.download_mime_types. Alternatively, set the system property glide.ui.attachment.force_download_all_mime_types to true so that all attachments are downloaded.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_e0d418971b36191058200fa7624bcb63','')=='' &amp;&amp;(gs.getProperty('glide.ui.attachment.force_download_all_mime_types', 'false') === 'false')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _arrExpectedMimeTypes = ['text/html', 'image/svg', 'image/svg+xml', 'application/xml'];
-	var _strPropertyName      = 'glide.ui.attachment.download_mime_types';
-	var _grProperty           = new GlideRecord('sys_properties');
-	var _hasFinding           = false;
+	const arrExpectedMimeTypes = ['text/html', 'image/svg', 'image/svg+xml', 'application/xml'];
+	const strPropertyName      = 'glide.ui.attachment.download_mime_types';
+	const grProperty           = new GlideRecord('sys_properties');
+	let blnHasFinding           = false;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyValue  = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _arrPropertyValues = _strPropertyValue.split(',');
+	//a missing property is not a finding as the platform falls back to the complete list of expected MIME types
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyValue  = String(grProperty.getValue('value') || '').toLowerCase();
+		const arrPropertyValues = strPropertyValue.split(',').map((strMimeType) => strMimeType.trim());
+		const arrMissingTypes   = arrExpectedMimeTypes.filter((strMimeType) => !arrPropertyValues.includes(strMimeType));
 
-		if (_arrPropertyValues.length > 0) {
-			for (var _numIndex = 0; _numIndex < _arrExpectedMimeTypes.length; _numIndex++) {
-				if (_arrPropertyValues.indexOf(_arrExpectedMimeTypes[_numIndex]) === -1) {
-					_hasFinding = true;
-				} 
-			}
-		} 
-		else {
-			_hasFinding = true;
+		if (arrMissingTypes.length > 0) {
+			blnHasFinding = true;
+			engine.finding.setValue('finding_details', `Missing MIME types: ${arrMissingTypes.join(', ')}`);
 		}
 	}
-	else {
-		_hasFinding = true;
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
 	}
-
-
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-
-		engine.finding.increment();		
-	}
-})(engine);]]></script>
-        <short_description>Downloadable Mime Type Denylist does not include recommended Values</short_description>
+})(engine);
+]]></script>
+        <short_description>Dangerous MIME types must always be downloaded instead of rendered inline</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:38:07</sys_created_on>
         <sys_id>e0d418971b36191058200fa7624bcb63</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Downloadable Mime Type Denylist does not include recommended Values</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_e0d418971b36191058200fa7624bcb63</sys_update_name>
@@ -62,4 +54,15 @@
         <sys_updated_on>2024-01-14 11:47:44</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=e0d418971b36191058200fa7624bcb63"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>e0d418971b36191058200fa7624bcb63</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>ac05a2ceb29946e2b6debb1c0b7b8a88</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

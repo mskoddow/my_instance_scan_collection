@@ -3,41 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>performance</category>
-        <conditions table="sys_import_set">state=loading^sys_updated_onRELATIVELT@hour@ago@24^EQ<item display_value="Loading" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="loading"/>
+        <conditions table="sys_import_set">state=loading^sys_updated_onRELATIVELT@hour@ago@24<item display_value="Loading" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="loading"/>
             <item endquery="false" field="sys_updated_on" goto="false" newquery="false" operator="RELATIVE" or="false" value="LT@hour@ago@24"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>Import sets enable administrators to import data from various data sources, and then map that data into ServiceNow tables. While the duration for processing import data  can very from a few seconds to several hours, it's very uncommon for import sets to run more than 24 hours.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=c_TroubleshootImportSetPerformance.html&amp;version=latest</documentation_url>
+        <description>Import Sets load data from data sources into staging tables, from which transform maps copy it into the target tables. Depending on the data volume, processing takes from a few seconds to several hours; an Import Set that is still loading after 24 hours is unusual. Usually a performance problem is the cause, e.g. slow transform scripts, Business Rules running during the transform, coalescing on non-indexed fields or very large import set tables, or the import was interrupted and is stuck. Such imports bind resources of the application nodes and the database and delay subsequent imports.
+
+The check reports Import Sets [sys_import_set] with State = Loading whose last update (sys_updated_on) is more than 24 hours ago.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/integrate-applications/system-import-sets/c_TroubleshootImportSetPerformance.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Long running Import Sets</name>
+        <name>Import Set has been in state "Loading" for more than 24 hours</name>
         <priority>2</priority>
-        <resolution_details>Review below performance issues to troubleshoot and improve the performance of import sets:
-- Running business rules during transform;
-- Slow transform scripts;
-- Importing data that has not changed;
-- Coalescing on non-indexed fields;
-- Running imports simultaneously;
-- Large import set tables;
-- Altering table schema during import;
-- Importing very large data sets.</resolution_details>
+        <resolution_details>Review the reported Import Set and its data source or scheduled import. Investigate the typical causes of slow imports: Business Rules running during the transform, slow transform scripts, importing unchanged data, coalescing on non-indexed fields, imports running simultaneously, large import set tables, schema changes during the import and very large data volumes in one run. If the Import Set is permanently stuck, cancel the import and run it again after the cause is fixed.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_344ba5891b9d1910ef13a9b4bd4bcbb8','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>Long running Import Sets</short_description>
+        <script/>
+        <short_description>Import Sets must not stay in state "Loading" for more than 24 hours</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-12 05:35:16</sys_created_on>
         <sys_id>344ba5891b9d1910ef13a9b4bd4bcbb8</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Long running Import Sets</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_344ba5891b9d1910ef13a9b4bd4bcbb8</sys_update_name>

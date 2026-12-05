@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The system property "glide.sys.domain.include_domain_condition_on_join" controls whether join queries are given domain separated conditions or not, in order to ensure they apply domain separation functionality for dot walked fields. If this system property is not set to the recommended value of "true" on an instance using domain separation, then sensitive information could be disclosed that is not to be shared with a specific domain.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-apply-domain-separation.html&amp;version=latest</documentation_url>
+        <description>On instances with domain separation, the property controls whether join queries, as created for dot-walked fields, also get domain conditions. Without these conditions, dot-walked fields can show data from other domains that is not meant for the user.
+
+The check verifies the system property glide.sys.domain.include_domain_condition_on_join. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported; without the property the platform falls back to false. The check only runs when the domain separation plugin com.glide.domain.msp_extensions.installer is active.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-apply-domain-separation.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Domain Separation on Dot Walked Fields is not enabled</name>
+        <name>Domain separation is not applied to dot-walked fields</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.sys.domain.include_domain_condition_on_join" is set to "true"</resolution_details>
+        <resolution_details>Set the system property glide.sys.domain.include_domain_condition_on_join to true and create it if it does not exist. Test the change on a non-production instance first, because components that rely on cross-domain queries can be affected. Note that this is a safe harbor property: once it has been changed, the value cannot be reverted.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_bf63b6ce83c51610c1321429feaad3b8','')=='' &amp;&amp; GlidePluginManager.isActive('com.glide.domain.msp_extensions.installer')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.sys.domain.include_domain_condition_on_join';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'glide.sys.domain.include_domain_condition_on_join';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Domain Separation on Dot Walked Fields is not enabled</short_description>
+        <short_description>Domain separation must also apply to dot-walked fields</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-10-06 11:53:25</sys_created_on>
         <sys_id>bf63b6ce83c51610c1321429feaad3b8</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Domain Separation on Dot Walked Fields is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_bf63b6ce83c51610c1321429feaad3b8</sys_update_name>
@@ -60,13 +62,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=bf63b6ce83c51610c1321429feaad3b8"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>bf63b6ce83c51610c1321429feaad3b8</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-06 11:54:33</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
         <sys_id>5cb3b28e83c51610c1321429feaad3a0</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-06 11:54:33</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

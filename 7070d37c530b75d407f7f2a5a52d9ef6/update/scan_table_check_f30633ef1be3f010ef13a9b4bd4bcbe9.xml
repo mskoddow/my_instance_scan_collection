@@ -3,36 +3,33 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>performance</category>
-        <conditions table="sys_script">active=true^filter_conditionISEMPTY^conditionISEMPTY^role_conditions=^advanced=false^EQ<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+        <conditions table="sys_script">active=true^filter_conditionISEMPTY^conditionISEMPTY^role_conditionsISEMPTY^advanced=false<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
             <item endquery="false" field="filter_condition" goto="false" newquery="false" operator="ISEMPTY" or="false" value=""/>
             <item endquery="false" field="condition" goto="false" newquery="false" operator="ISEMPTY" or="false" value=""/>
-            <item endquery="false" field="role_conditions" goto="false" newquery="false" operator="=" or="false" value=""/>
+            <item endquery="false" field="role_conditions" goto="false" newquery="false" operator="ISEMPTY" or="false" value=""/>
             <item endquery="false" field="advanced" goto="false" newquery="false" operator="=" or="false" value="false"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>A business rule is triggered whenever a user opens a list or form view or when a user inserts/updates or deletes a record. Without any conditions added, it will always evaluate to true and triggerred at all times. This can add to the performance increasing server processing time and hence it is recommended to restrict business rule execution by either adding a condition or filter condition or a role condition and preventing its execution unless it is necessary.</description>
+        <description>A Business Rule without a condition, filter condition or role condition runs on every database operation it is configured for, e.g. on every insert or update of its table, regardless of whether its actions are needed. This adds server processing time to every transaction on the table and can slow down forms, lists, imports and integrations.
+
+The check reports active Business Rules (table sys_script) with Advanced = false whose Filter Conditions, Condition and Role conditions fields are all empty. Business Rules with Advanced = true are not reported.</description>
         <documentation_url>https://developer.servicenow.com/dev.do#!/guides/latest/now-platform/tpb-guide/business_rules_technical_best_practices#use-conditions-in-business-rules</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Business Rules without any Condition, Filter Conditions and Role Conditions</name>
+        <name>Business Rule has no condition, filter condition or role condition</name>
         <priority>3</priority>
-        <resolution_details>Define a condition on the Condition field or the Filter Condition or the Role Condition, the system will first evaluate these conditions and only then proceed to the execution of business rule script. If the condition fails, then the script wont execute. This will improve system performance and user experience.</resolution_details>
+        <resolution_details>Add a filter condition, a condition or a role condition so that the Business Rule only runs when its actions are needed. The system evaluates these conditions first and skips the Business Rule when they are not met. If the Business Rule must run on every operation, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_f30633ef1be3f010ef13a9b4bd4bcbe9','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>Business Rules without any Condition, Filter Conditions and Role Conditions</short_description>
+        <script/>
+        <short_description>Business Rules should be restricted by a condition, filter condition or role con</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2021-11-07 14:05:28</sys_created_on>
         <sys_id>f30633ef1be3f010ef13a9b4bd4bcbe9</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Business Rules without any Condition, Filter Conditions and Role Conditions</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_f30633ef1be3f010ef13a9b4bd4bcbe9</sys_update_name>

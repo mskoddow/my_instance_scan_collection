@@ -2,53 +2,50 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "password_reset.captcha.ignore" is not set to the recommended value of "false", then a CAPTCHA challenge-response will not be used during the password reset process. CAPTCHAs help prevent automation attacks by prompting the user for a challenge-response that is not easily answered by automated systems. The CAPTCHA is disabled, an attacker may be more successful during  automated attacks against the password reset feature.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=password-reset-global-properties.html</documentation_url>
+        <description>If the system property password_reset.captcha.ignore is set to true, the password reset process does not use a CAPTCHA challenge-response. A CAPTCHA requires an answer that automated systems cannot easily provide. Without it, automated attacks against the password reset, for example trying large numbers of user names or verification data, have a much higher chance of success.
+
+The check verifies that the system property password_reset.captcha.ignore has the type true | false or string and the value false. Case and leading or trailing spaces are ignored. Any other value or type is reported. If the property does not exist, no finding is reported, because the documented fallback value is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enable-captcha-in-password-reset.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Usage of Captchas for Password Reset is not enabled</name>
+        <name>CAPTCHA for password reset is disabled</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "password_reset.captcha.ignore" is set to "false".</resolution_details>
+        <resolution_details>Set the system property password_reset.captcha.ignore to false. Check with the system property password_reset.captcha.google.enabled which CAPTCHA service is used.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_ca3c38571bb6191058200fa7624bcbf5','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'password_reset.captcha.ignore';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+	const strPropertyName = 'password_reset.captcha.ignore';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
-	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>Usage of Captchas for Password Reset is not enabled</short_description>
+})(engine);
+]]></script>
+        <short_description>The password reset process must use a CAPTCHA challenge</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 15:30:15</sys_created_on>
         <sys_id>ca3c38571bb6191058200fa7624bcbf5</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Usage of Captchas for Password Reset is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_ca3c38571bb6191058200fa7624bcbf5</sys_update_name>
@@ -58,13 +55,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=ca3c38571bb6191058200fa7624bcbf5"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>ca3c38571bb6191058200fa7624bcbf5</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:54:08</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
         <sys_id>acebfce183c15210c1321429feaad3ed</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:54:08</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

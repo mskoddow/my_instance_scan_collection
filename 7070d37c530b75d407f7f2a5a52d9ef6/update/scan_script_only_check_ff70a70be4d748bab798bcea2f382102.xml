@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>manageability</category>
+        <description>Several active users with the same email address cause problems wherever users are identified by their email address: inbound emails are assigned to the wrong user, notifications reach the wrong person, and Single Sign-On or the account linking of Virtual Agent can map a login to the wrong account.
+
+The check reports every email address that is used by more than one active user (table sys_user). The finding refers to one of the users, and the finding details contain the email address and the number of users.</description>
+        <documentation_url>https://appomni.com/ao-labs/bodysnatcher-agentic-ai-security-vulnerability-in-servicenow/</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Several active users share the same email address</name>
+        <priority>3</priority>
+        <resolution_details>Correct the email addresses of the affected users, or deactivate duplicate user records.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_ff70a70be4d748bab798bcea2f382102','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const gaEmail = new GlideAggregate('sys_user');
+
+	gaEmail.addQuery('active', true);
+	gaEmail.addNotNullQuery('email');
+	gaEmail.addAggregate('COUNT');
+	gaEmail.groupBy('email');
+	gaEmail.addHaving('COUNT', '>', '1');
+	gaEmail.query();
+
+	while (gaEmail.next()) {
+		const strEmail = gaEmail.getValue('email');
+		const numUsers = parseInt(gaEmail.getAggregate('COUNT'), 10);
+		const grUser   = new GlideRecord('sys_user');
+
+		grUser.addQuery('active', true);
+		grUser.addQuery('email', strEmail);
+		grUser.orderBy('sys_created_on');
+		grUser.setLimit(1);
+		grUser.query();
+
+		if (grUser.next()) {
+			engine.finding.setCurrentSource(grUser);
+		}
+
+		engine.finding.setValue(
+			'finding_details',
+			`${numUsers} active users have the email address "${strEmail}"`
+		);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The email address of active users should be unique</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:43</sys_created_on>
+        <sys_id>ff70a70be4d748bab798bcea2f382102</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Several active users share the same email address</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_ff70a70be4d748bab798bcea2f382102</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:43</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=ff70a70be4d748bab798bcea2f382102"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ff70a70be4d748bab798bcea2f382102</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:40</sys_created_on>
+        <sys_id>a780f367808843afbee74ff28d5da1fc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:40</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

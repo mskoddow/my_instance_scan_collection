@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>System properties of the type password2 store their value encrypted and do not display it on the form. Secrets in properties of other types are stored in plain text and can be read by everyone who can read the property, e.g. in lists, exports, update sets or clones.
+
+The check reports system properties whose name ends with password, secret, token, api_key or apikey, whose type is neither password nor password2 and whose value is not empty. Values that are true, false or a whole number are not reported, because they are settings rather than secrets.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-administration/r_AvailableSystemProperties.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>System property holding a secret is not stored encrypted</name>
+        <priority>2</priority>
+        <resolution_details>Change the type of the reported properties to password2 and enter the secret again, or move the secret to a credential record. Change the secret if it has been exposed.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_ea62ee82086a40968b097eeac9bf9f57','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const grProperty = new GlideRecord('sys_properties');
+
+	grProperty.addEncodedQuery(
+		'typeNOT INpassword,password2^valueISNOTEMPTY^' +
+		'nameENDSWITHpassword^ORnameENDSWITHsecret^ORnameENDSWITHtoken^ORnameENDSWITHapi_key^ORnameENDSWITHapikey'
+	);
+	grProperty.query();
+
+	while (grProperty.next()) {
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		//boolean and numeric values are settings, not secrets
+		if (strPropertyValue.length === 0 ||
+			strPropertyValue === 'true' ||
+			strPropertyValue === 'false' ||
+			/^-?\d+$/.test(strPropertyValue))
+		{
+			continue;
+		}
+
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>System properties that hold passwords, secrets, tokens or API keys must be of ty</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:41</sys_created_on>
+        <sys_id>ea62ee82086a40968b097eeac9bf9f57</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>System property holding a secret is not stored encrypted</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_ea62ee82086a40968b097eeac9bf9f57</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:41</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=ea62ee82086a40968b097eeac9bf9f57"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ea62ee82086a40968b097eeac9bf9f57</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:39</sys_created_on>
+        <sys_id>f6bb2ca34e9449bb98de876ebc4a5ab1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:39</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

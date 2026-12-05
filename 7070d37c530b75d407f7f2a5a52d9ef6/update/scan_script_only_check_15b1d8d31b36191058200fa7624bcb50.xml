@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.ui.security.codetag.allow_script" is not set to the recommended value of "false", then this property allows rendered HTML in journal fields and forms which opens room for XSS attacks. Malicious HTML needs to be put between code tags for example [code][/code].</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=allow-javascript-tags-in-embedded-html.html</documentation_url>
+        <description>With the [code] tag, users can embed HTML in journal fields and forms that is rendered instead of being displayed as text. If the system property glide.ui.security.codetag.allow_script is not false, this HTML may also contain JavaScript. An attacker can then write script code into a comment or field that runs in the browser of every user who opens the record (stored cross-site scripting), for example to hijack sessions, steal credentials or perform actions on behalf of the victim. If the property does not exist, the platform uses the fallback value true.
+
+The check reports the system property glide.ui.security.codetag.allow_script if it is not of type true|false or string or if its value is not false. If the property does not exist, the check also reports a finding and notes this in the finding details.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-allow-javascript-tags-in-embedded-html.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Javascript Tags in Embedded HTML are not denied</name>
+        <name>JavaScript in HTML embedded with the [code] tag is allowed</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.ui.security.codetag.allow_script" is set to "false".</resolution_details>
+        <resolution_details>Create the system property glide.ui.security.codetag.allow_script (type true|false) if it does not exist, and set it to false. Before doing so, check whether existing content intentionally uses JavaScript in [code] tags and replace it with a safe alternative. ServiceNow documents this property as a safe harbor property: once changed, the value cannot be reverted.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_15b1d8d31b36191058200fa7624bcb50','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'glide.ui.security.codetag.allow_script';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.ui.security.codetag.allow_script';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Javascript Tags in Embedded HTML are not denied</short_description>
+        <short_description>JavaScript in HTML embedded with the [code] tag must not be allowed</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:24:31</sys_created_on>
         <sys_id>15b1d8d31b36191058200fa7624bcb50</sys_id>
         <sys_mod_count>7</sys_mod_count>
         <sys_name>Javascript Tags in Embedded HTML are not denied</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_15b1d8d31b36191058200fa7624bcb50</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:14</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=15b1d8d31b36191058200fa7624bcb50"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>15b1d8d31b36191058200fa7624bcb50</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>cd9e08670e1f4fd9b4e3685894dbe049</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

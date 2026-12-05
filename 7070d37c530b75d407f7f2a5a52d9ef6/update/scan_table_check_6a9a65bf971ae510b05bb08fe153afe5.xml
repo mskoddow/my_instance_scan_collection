@@ -4,39 +4,51 @@
         <advanced>true</advanced>
         <category>security</category>
         <conditions/>
-        <description>OOB ServiceNow does not restrict accessing UI pages and admins need to create explicit ACLs to block internal users from accessing any UI Page. When there is no ACL for an UI Page, by default the UI Page can be accessed by all the logged-in internal users. If there are no script-level permission checks, such as gs.hasRole('user_admin'), any logged-in user can access this UI page and may be able to perform actions for which they do not have permissions</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=r_UIPages.html&amp;version=latest</documentation_url>
+        <description>If no specific ACL of type ui_page exists for a UI page, access is only controlled by the generic STAR (*) ACL for UI pages and by permission checks in the scripts of the page. Without such checks, typically every logged-in user can open the page and run its server-side logic, including actions the user is not authorized for. ServiceNow therefore classifies UI pages without a corresponding ACL as high risk.
+
+The check reports UI pages (table sys_ui_page) for which no active ACL with Type = ui_page exists whose name equals the page name or, for pages of scoped applications, the fully scoped page name (scope and page name, e.g. x_myapp_mypage). A STAR (*) ACL is not taken into account, and baseline UI pages are reported as well.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/api-reference/scripts/r_UIPages.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Missing Access Controls on UI Pages</name>
+        <name>UI page has no ACL</name>
         <priority>2</priority>
-        <resolution_details>UI Pages  should have ACL's implemented.</resolution_details>
+        <resolution_details>Create an ACL with Type = ui_page, Operation = read and the fully scoped name of the UI page, and assign the roles that need the page. You can create it from the Access Controls related list of the UI page form. If the page must be available to all users, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_6a9a65bf971ae510b05bb08fe153afe5','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (finding, current) {
+        <script><![CDATA[(function(finding, current) {
 
-	var _grACL = new GlideRecord('sys_security_acl');
+	const strName  = current.getValue('name') ?? '';
+	const strScope = current.sys_scope.scope.toString();
+	const arrNames = [strName];
 
-	_grACL.addQuery('type', 'ui_page');
-	_grACL.addQuery('name', current.getValue('name'));
-	_grACL.addActiveQuery();
-	_grACL.query();
+	// ACLs on UI pages of scoped applications use the fully scoped page name, e.g. x_myapp_mypage
+	if (strScope && strScope !== 'global' && !strName.startsWith(`${strScope}_`)) {
+		arrNames.push(`${strScope}_${strName}`);
+	}
 
-	if (!_grACL.hasNext()) {
+	const grACL = new GlideRecord('sys_security_acl');
+
+	grACL.addQuery('type', 'ui_page');
+	grACL.addQuery('name', 'IN', arrNames.join(','));
+	grACL.addActiveQuery();
+	grACL.query();
+
+	if (!grACL.hasNext()) {
 		engine.finding.setCurrentSource(current);
 		engine.finding.increment();
 	}
 
-})(finding, current);]]></script>
-        <short_description>Missing Access Controls on UI Pages</short_description>
+})(finding, current);
+]]></script>
+        <short_description>Every UI page should be protected by an ACL</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-26 07:50:30</sys_created_on>
         <sys_id>6a9a65bf971ae510b05bb08fe153afe5</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Missing Access Controls on UI Pages</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_6a9a65bf971ae510b05bb08fe153afe5</sys_update_name>
@@ -46,4 +58,15 @@
         <use_manifest>false</use_manifest>
     </scan_table_check>
     <sys_translated_text action="delete_multiple" query="documentkey=6a9a65bf971ae510b05bb08fe153afe5"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>6a9a65bf971ae510b05bb08fe153afe5</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:41</sys_created_on>
+        <sys_id>a54b4d985b944671b3e5a645324c9128</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:41</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

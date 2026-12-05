@@ -3,33 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>manageability</category>
-        <conditions table="sys_trigger">job_id=d8e37da5c0a80064009ff6d19882218a^state=-1^EQ<item display_table="sys_job" display_value="SMTP Sender" endquery="false" field="job_id" goto="false" newquery="false" operator="=" or="false" value="d8e37da5c0a80064009ff6d19882218a"/>
+        <conditions table="sys_trigger">job_id=d8e37da5c0a80064009ff6d19882218a^state=-1<item display_table="sys_job" display_value="SMTP Sender" endquery="false" field="job_id" goto="false" newquery="false" operator="=" or="false" value="d8e37da5c0a80064009ff6d19882218a"/>
             <item display_value="Error" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="-1"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>The "SMTP Sender" schedules are responsible for sending email messages to the SMTP server. If these jobs are not running, then no email will be sent from the instance.</description>
+        <description>The scheduled job "SMTP Sender" sends outgoing emails to the SMTP server. If the job is in the state Error, it is no longer executed. Notifications, approval requests and messages to customers then remain in the outbox without users noticing.
+
+The check reports records of the sys_trigger table with Job ID = d8e37da5c0a80064009ff6d19882218a (job definition "SMTP Sender") and State = -1 (Error). The check only runs when email sending is enabled, i.e. when the system property glide.email.smtp.active is true.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0523599</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>"SMTP Sender" Schedule is not running</name>
+        <name>Scheduled job "SMTP Sender" is not running</name>
         <priority>1</priority>
-        <resolution_details>Set the "SMTP Sender" schedule's "State" field to "Ready". </resolution_details>
+        <resolution_details>Set the field "State" of the scheduled job "SMTP Sender" to "Ready" and verify that outgoing emails are sent again. Check the system logs to find out why the job changed to the Error state.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_e748b54c1ba55110ef13a9b4bd4bcb8c','')=='' &amp;&amp;(gs.getProperty('glide.email.smtp.active', '') === 'true')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>"SMTP Sender" Schedule is not running</short_description>
+        <script/>
+        <short_description>The scheduled job "SMTP Sender" must not be in the state Error</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-21 14:14:02</sys_created_on>
         <sys_id>e748b54c1ba55110ef13a9b4bd4bcb8c</sys_id>
         <sys_mod_count>7</sys_mod_count>
         <sys_name>"SMTP Sender" Schedule is not running</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_e748b54c1ba55110ef13a9b4bd4bcb8c</sys_update_name>

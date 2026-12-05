@@ -2,34 +2,36 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>It's a good practice to leave the default admin account enabled, leaving the admin role(s) intact, leaving fields like enable multifactor authentication and web service access only untouched. The default admin account is your fallback account in case no admin accounts are working anymore (e.g. user record deleted or deactivated, roles removed).
-The default admin account is out-of-the-box also used on several places like scheduled jobs that might fail.</description>
+        <description>The default administrator account "admin" is the fallback account of the instance when no other administrator account works anymore, for example because user records were deleted or deactivated or their roles were removed. In addition, several baseline records reference this account, for example as the user that runs scheduled jobs, and these can fail when the account is missing.
+
+The check reports a finding when the table sys_user contains no user with User ID "admin".</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0610548</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>User "admin" is missing</name>
+        <name>User "admin" does not exist</name>
         <priority>1</priority>
-        <resolution_details>Restore the "admin" user account.</resolution_details>
+        <resolution_details>Restore the deleted user "admin", preferably from the deleted records (table sys_audit_delete), so that references to the original sys_id work again. If that is not possible, create the user with User ID "admin" and the role "admin" and review the scheduled jobs and other records that referenced the old user. Keep the account active, keep its admin role and do not change settings such as multi-factor authentication or "Web service access only".</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_ad7f32501bdd9110ef13a9b4bd4bcb9e','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grUser = new GlideRecord('sys_user');
+	const grUser = new GlideRecord('sys_user');
 
-	if (!_grUser.get('user_name', 'admin')) {
+	if (!grUser.get('user_name', 'admin')) {
 		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>User "admin" is missing</short_description>
+
+})(engine);
+]]></script>
+        <short_description>The default user "admin" must exist</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-10 03:47:42</sys_created_on>
         <sys_id>ad7f32501bdd9110ef13a9b4bd4bcb9e</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>User "admin" is missing</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_ad7f32501bdd9110ef13a9b4bd4bcb9e</sys_update_name>
@@ -37,4 +39,15 @@ The default admin account is out-of-the-box also used on several places like sch
         <sys_updated_on>2024-01-14 11:47:41</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=ad7f32501bdd9110ef13a9b4bd4bcb9e"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ad7f32501bdd9110ef13a9b4bd4bcb9e</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>3d1fcc7bff9245e9b6007cae9b4a2877</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

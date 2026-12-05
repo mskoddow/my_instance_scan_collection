@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_check_suite_check">
+    <scan_check_suite_check action="DELETE">
+        <check display_value="Role Based Multi-Factor Authentication is not enabled">9b9f20a71bb2591058200fa7624bcb04</check>
+        <score_weight>1</score_weight>
+        <suite display_value="[My Instance Scan Collection] Security">1cbeb4822f3b11106daa821df699b63a</suite>
+        <sys_class_name>scan_check_suite_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2022-11-07 06:09:18</sys_created_on>
+        <sys_id>27553d811bc75110ef13a9b4bd4bcb66</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_check_suite_check_27553d811bc75110ef13a9b4bd4bcb66</sys_update_name>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2022-12-17 13:09:17</sys_updated_on>
+    </scan_check_suite_check>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</application>
+        <file_path/>
+        <instance_id>87c0d5413bc34ad8677f04e0b5e45ae6</instance_id>
+        <instance_name>dev276713</instance_name>
+        <name>scan_check_suite_check_27553d811bc75110ef13a9b4bd4bcb66</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_check_suite_check">
+    <scan_check_suite_check action="INSERT_OR_UPDATE">
+        <check display_value="Role Based Multi-Factor Authentication is not enabled">9b9f20a71bb2591058200fa7624bcb04</check>
+        <score_weight>1</score_weight>
+        <suite display_value="[My Instance Scan Collection] Security">1cbeb4822f3b11106daa821df699b63a</suite>
+        <sys_class_name>scan_check_suite_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2022-11-07 06:09:18</sys_created_on>
+        <sys_id>27553d811bc75110ef13a9b4bd4bcb66</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_check_suite_check_27553d811bc75110ef13a9b4bd4bcb66</sys_update_name>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2022-12-17 13:09:17</sys_updated_on>
+    </scan_check_suite_check>
+</record_update>]]></payload>
+        <payload_hash>777042193</payload_hash>
+        <record_name>9b9f20a71bb2591058200fa7624bcb04</record_name>
+        <reverted_from/>
+        <source>ca34e190c3011f98dc481173e40131b2</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>maik.skoddow</sys_created_by>
+        <sys_created_on>2026-12-05 04:22:53</sys_created_on>
+        <sys_id>3a4425d0c3011f98dc481173e4013171</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a24470d0ec0000001</sys_recorded_at>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:22:53</sys_updated_on>
+        <type>Suite Check</type>
+        <update_guid>724425d00f011f98394ccf81fb243a71</update_guid>
+        <update_guid_history>724425d00f011f98394ccf81fb243a71:0,faab194361b09b5843944087672bd10d:927462816</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:51</sys_created_on>
+        <sys_db_object display_value="" name="scan_check_suite_check">scan_check_suite_check</sys_db_object>
+        <sys_id>7abd89ed79ef4aa2a81a4a37a0bb7864</sys_id>
+        <sys_metadata>27553d811bc75110ef13a9b4bd4bcb66</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_scope_delete display_value="">14b3df53d11f4ff78b7d8d95376a25f1</sys_scope_delete>
+        <sys_update_name>scan_check_suite_check_27553d811bc75110ef13a9b4bd4bcb66</sys_update_name>
+        <sys_update_version display_value="scan_check_suite_check_27553d811bc75110ef13a9b4bd4bcb66">3a4425d0c3011f98dc481173e4013171</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:51</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

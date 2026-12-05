@@ -3,34 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>security</category>
-        <conditions table="sc_cat_item_producer">roles=NULL^EQ<item endquery="false" field="roles" goto="false" newquery="false" operator="=" or="false" value="NULL"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        <conditions table="sc_cat_item_producer">active=true^roles=NULL<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item endquery="false" field="roles" goto="false" newquery="false" operator="=" or="false" value="NULL"/>
         </conditions>
-        <description>If appropriate roles are not assigned to record producers then, an unauthorized users can access it by directly navigating to the URL and thereby revealing unnecessary and sensitive information.</description>
+        <description>A record producer without roles can be opened by every user who knows its URL, even if it is not shown in the Service Catalog. Through the record producer, users can create records in its target table, and its variables and scripts can reveal information that is not meant for all users.
+
+The check reports active record producers (sc_cat_item_producer) whose Roles field is empty. User criteria are not taken into account.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Securing Record Producers</name>
+        <name>Record producer is not restricted to any role</name>
         <priority>2</priority>
-        <resolution_details>Record producers should be assigned appropriate roles</resolution_details>
+        <resolution_details>Enter the roles that may use the record producer in its Roles field, or restrict access with user criteria (Available For / Not Available For). If the record producer is intended for all users, or access is already controlled by user criteria, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_9917b5481ba55110ef13a9b4bd4bcbb0','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (finding, current) {
-		if(current.roles == ''){
-		finding.setCurrentSource(current);
-		finding.increment();
-		}
-
-})(finding, current);]]></script>
-        <short_description>Securing Record Producers</short_description>
+        <script/>
+        <short_description>Record producers must be restricted to authorized roles</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-21 14:08:42</sys_created_on>
         <sys_id>9917b5481ba55110ef13a9b4bd4bcbb0</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>Securing Record Producers</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_9917b5481ba55110ef13a9b4bd4bcbb0</sys_update_name>

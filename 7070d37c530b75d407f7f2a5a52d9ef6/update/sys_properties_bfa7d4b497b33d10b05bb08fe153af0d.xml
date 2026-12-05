@@ -6,14 +6,14 @@
         <is_private>false</is_private>
         <name>my_instance_scan_collection.table_exclusion_list</name>
         <read_roles/>
-        <suffix/>
+        <suffix>my_instance_scan_collection.table_exclusion_list</suffix>
         <sys_class_name>sys_properties</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-15 03:52:14</sys_created_on>
         <sys_id>bfa7d4b497b33d10b05bb08fe153af0d</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>my_instance_scan_collection.table_exclusion_list</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>sys_properties_bfa7d4b497b33d10b05bb08fe153af0d</sys_update_name>

@@ -2,57 +2,62 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>user_experience</category>
-        <description>Task SLA timings are not updating on view of a task form </description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=t_ConfigureSLAProperties.html</documentation_url>
+        <description>The system property glide.sla.calculate_on_display controls whether the Task SLA records of a task are recalculated when the task form is displayed. If it is false (the default value), the SLA timings shown on the form, for example elapsed time and elapsed percentage, are only as current as the last scheduled SLA calculation, so agents can see outdated values. Enabling the property keeps the values up to date but can increase the load time of task forms.
+
+The check verifies the system property glide.sla.calculate_on_display. It expects the type boolean or string and the value true. A finding is reported when the property has a different type or value, or when it does not exist, because the default value false then applies. If the table task_sla does not exist, nothing is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/it-service-management/service-level-management/t_ConfigureSLAProperties.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Task SLA Timings are not updated on Form Load</name>
+        <name>Task SLAs are not recalculated when a task form is displayed</name>
         <priority>3</priority>
-        <resolution_details>SLA Engine system property "glide.sla.calculate_on_display" is currently set to "false". 
-This property recalculates Task SLA records when a Task form is displayed. This ensures that the task SLAs calculations are up to date but, this may increase form load time. 
-Please review and if you wish to have SLA timings refresh set this property to "true"</resolution_details>
+        <resolution_details>Set the system property glide.sla.calculate_on_display to true (Service Level Management &gt; Properties &gt; SLA Engine) and create it if it does not exist. Monitor the load time of task forms afterwards. If outdated SLA timings on forms are acceptable and form performance has priority, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_327fe67a97497110b05bb08fe153af06','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.sla.calculate_on_display';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	// the property only has an effect while Service Level Management is available
+	if (!gs.tableExists('task_sla')) {
+		return;
+	}
+
+	const strPropertyName = 'glide.sla.calculate_on_display';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Task SLA Timings are not updated on Form Load</short_description>
+        <short_description>The system property glide.sla.calculate_on_display should be set to true</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-09-07 03:09:18</sys_created_on>
         <sys_id>327fe67a97497110b05bb08fe153af06</sys_id>
         <sys_mod_count>8</sys_mod_count>
         <sys_name>Task SLA Timings are not updated on Form Load</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_327fe67a97497110b05bb08fe153af06</sys_update_name>
@@ -60,4 +65,15 @@ Please review and if you wish to have SLA timings refresh set this property to "
         <sys_updated_on>2024-01-14 14:35:15</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=327fe67a97497110b05bb08fe153af06"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>327fe67a97497110b05bb08fe153af06</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>6fbc3b91d0c647919278a6da07dc91a1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

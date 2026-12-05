@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>true</advanced>
+        <category>manageability</category>
+        <conditions table="ecc_agent">status=Up<item endquery="false" field="status" goto="false" newquery="false" operator="=" or="false" value="Up"/>
+        </conditions>
+        <description>MID Servers upgrade themselves to the version of the system property mid.buildstamp of the instance. A MID Server with a different version, e.g. because the automatic upgrade failed or because it is pinned with mid.version.override or mid.pinned.version, can be incompatible with the instance, so that Discovery, integrations and orchestration do not run correctly.
+
+The check reports MID Servers (table ecc_agent) with status "Up" whose version differs from the value of the system property mid.buildstamp. The finding details contain both versions.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/servicenow-platform/mid-server/c_UpgradeAndTestMIDServer.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>MID Server version differs from the instance version</name>
+        <priority>2</priority>
+        <resolution_details>Find out why the reported MID Server was not upgraded, e.g. in the MID Server logs or the MID Server issues, and upgrade it. Remove a version pinning with mid.version.override or mid.pinned.version, which ServiceNow does not recommend.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_ec43e6eb3ce1421e9f904320be8f6d30','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strInstanceVersion = String(gs.getProperty('mid.buildstamp', '') || '').trim();
+	const strMidVersion      = String(engine.current.getValue('version') || '').trim();
+
+	//without the version of the instance no comparison is possible
+	if (strInstanceVersion.length === 0) {
+		return;
+	}
+
+	if (strMidVersion !== strInstanceVersion) {
+		engine.finding.setValue(
+			'finding_details',
+			`MID Server version "${strMidVersion}" differs from mid.buildstamp "${strInstanceVersion}"`
+		);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Running MID Servers should have the version provided by the instance</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:46</sys_created_on>
+        <sys_id>ec43e6eb3ce1421e9f904320be8f6d30</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MID Server version differs from the instance version</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_ec43e6eb3ce1421e9f904320be8f6d30</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:46</sys_updated_on>
+        <table>ecc_agent</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=ec43e6eb3ce1421e9f904320be8f6d30"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ec43e6eb3ce1421e9f904320be8f6d30</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:43</sys_created_on>
+        <sys_id>d0d75f41ee59400997258e1dab122a55</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:43</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If system property "glide.security.groupby_acl_check" is not set to the recommended value of "true", then make sure that a table has "groupby_acl_check" attribute set in order to honor groupby ACLs. In other case there will be no ACLs check on groupby columns of a table. This could lead to information disclosure.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-enforce-groupby-acls.html&amp;version=latest</documentation_url>
+        <description>Grouped lists and reports show the values of the grouping column and the number of records per value. Without an ACL check on group by columns, users can see values of fields they are not allowed to read through the grouping. If the system property glide.security.groupby_acl_check is not set to true, ACLs on group by columns are only honored for tables that have the attribute groupby_acl_check set to true.
+
+The check reports the system property glide.security.groupby_acl_check if its value is not true or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is also reported, and the finding details state that the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-groupby-acls.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Enforcing GroupBy ACLs is not enforced</name>
+        <name>ACLs on group by columns are not enforced</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "glide.security.groupby_acl_check" is set to "true"</resolution_details>
+        <resolution_details>Set the system property glide.security.groupby_acl_check to true, and create it with type boolean if it does not exist. Note that the attribute groupby_acl_check of a table takes precedence over the property.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_20b42a9297333550b05bb08fe153af88','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.security.groupby_acl_check';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'glide.security.groupby_acl_check';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Enforcing GroupBy ACLs is not enforced</short_description>
+        <short_description>ACLs on group by columns must be honored for all tables</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-20 05:57:52</sys_created_on>
         <sys_id>20b42a9297333550b05bb08fe153af88</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>Enforcing GroupBy ACLs is not enforced</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_20b42a9297333550b05bb08fe153af88</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-20 05:58:13</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=20b42a9297333550b05bb08fe153af88"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>20b42a9297333550b05bb08fe153af88</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>cda66522d45d4b70846bed8a33781a5f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

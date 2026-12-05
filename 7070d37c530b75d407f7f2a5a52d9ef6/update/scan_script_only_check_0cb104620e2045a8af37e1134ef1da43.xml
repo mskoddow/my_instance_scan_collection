@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>user_experience</category>
+        <description>The system property glide.integrations.active.session.life_span limits the lifespan of integration sessions regardless of their activity, and the system property glide.integration.session_timeout defines after how many minutes of inactivity they end. If the maximum lifespan is not greater than the inactivity timeout, sessions end while they are still in use, which causes failed requests, repeated logins and additional load.
+
+The check reports the system property glide.integrations.active.session.life_span if its value is greater than 0 and not greater than the value of glide.integration.session_timeout. Without the property glide.integration.session_timeout, its documented default value 1 is used. The value 0 means that the lifespan is not limited and is not reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/csh?topicname=managing-integration-sessions.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Integration session lifespan is shorter than the integration inactivity timeout</name>
+        <priority>4</priority>
+        <resolution_details>Set the system property glide.integrations.active.session.life_span to a value greater than glide.integration.session_timeout.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_0cb104620e2045a8af37e1134ef1da43','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.integrations.active.session.life_span';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented default value 0 (no limit) applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strLifeSpan = String(grProperty.getValue('value') || '').trim();
+	const strTimeout  = String(gs.getProperty('glide.integration.session_timeout', '1') || '').trim();
+
+	if (!/^\d+$/.test(strLifeSpan)) {
+		return;
+	}
+
+	const numLifeSpan = parseInt(strLifeSpan, 10);
+	const numTimeout  = /^\d+$/.test(strTimeout) ? parseInt(strTimeout, 10) : 1;
+
+	if (numLifeSpan > 0 && numLifeSpan <= numTimeout) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.setValue(
+			'finding_details',
+			`Lifespan ${numLifeSpan} minutes, inactivity timeout ${numTimeout} minutes`
+		);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The maximum lifespan of integration sessions should be greater than their inacti</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:28</sys_created_on>
+        <sys_id>0cb104620e2045a8af37e1134ef1da43</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Integration session lifespan is shorter than the integration inactivity timeout</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_0cb104620e2045a8af37e1134ef1da43</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:28</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=0cb104620e2045a8af37e1134ef1da43"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>0cb104620e2045a8af37e1134ef1da43</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>62d53d93b9a147d09feece0fd010d8cd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

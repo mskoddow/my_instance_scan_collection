@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="DELETE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>performance</category>
+        <conditions table="sys_properties">name=sn_atf.runner.enabled^type=boolean^value=true^EQ<item endquery="false" field="name" goto="false" newquery="false" operator="=" or="false" value="sn_atf.runner.enabled"/>
+            <item display_value="true | false" endquery="false" field="type" goto="false" newquery="false" operator="=" or="false" value="boolean"/>
+            <item endquery="false" field="value" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        </conditions>
+        <description>The default value of the system property "sn_atf.runner.enabled"  is false so that tests don't accidentally run on production systems. </description>
+        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=atf-enable-tests.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Enabled ATF Executions on PROD</name>
+        <priority>2</priority>
+        <resolution_details>Update the value to 'true' only on sub-production instances where you wish to run automated tests, but never on production instances.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_6cccb8531bb75510ef13a9b4bd4bcba0','')=='' &amp;&amp;(gs.getProperty('sn_appclient.instance_type') == 'production')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function (engine) {
+
+    // Add your code here
+
+})(engine);]]></script>
+        <short_description>Enabled ATF Executions on PROD</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>maik.skoddow</sys_created_by>
+        <sys_created_on>2022-12-21 08:35:23</sys_created_on>
+        <sys_id>6cccb8531bb75510ef13a9b4bd4bcba0</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Enabled ATF Executions on PROD</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_6cccb8531bb75510ef13a9b4bd4bcba0</sys_update_name>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2024-01-14 11:47:37</sys_updated_on>
+        <table>sys_properties</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="DELETE" query="documentkey=6cccb8531bb75510ef13a9b4bd4bcba0"/>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</application>
+        <file_path/>
+        <instance_id>87c0d5413bc34ad8677f04e0b5e45ae6</instance_id>
+        <instance_name>dev276713</instance_name>
+        <name>scan_table_check_6cccb8531bb75510ef13a9b4bd4bcba0</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="scan_table_check"&gt;
+    &lt;scan_table_check action="INSERT_OR_UPDATE"&gt;
+        &lt;active&gt;true&lt;/active&gt;
+        &lt;advanced&gt;false&lt;/advanced&gt;
+        &lt;category&gt;performance&lt;/category&gt;
+        &lt;conditions table="sys_properties"&gt;name=sn_atf.runner.enabled^type=boolean^value=true^EQ&lt;item endquery="false" field="name" goto="false" newquery="false" operator="=" or="false" value="sn_atf.runner.enabled"/&gt;
+            &lt;item display_value="true | false" endquery="false" field="type" goto="false" newquery="false" operator="=" or="false" value="boolean"/&gt;
+            &lt;item endquery="false" field="value" goto="false" newquery="false" operator="=" or="false" value="true"/&gt;
+            &lt;item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/&gt;
+        &lt;/conditions&gt;
+        &lt;description&gt;The default value of the system property "sn_atf.runner.enabled"  is false so that tests don't accidentally run on production systems. &lt;/description&gt;
+        &lt;documentation_url&gt;https://docs.servicenow.com/csh?version=latest&amp;amp;topicname=atf-enable-tests.html&lt;/documentation_url&gt;
+        &lt;finding_type&gt;scan_finding&lt;/finding_type&gt;
+        &lt;name&gt;Enabled ATF Executions on PROD&lt;/name&gt;
+        &lt;priority&gt;2&lt;/priority&gt;
+        &lt;resolution_details&gt;Update the value to 'true' only on sub-production instances where you wish to run automated tests, but never on production instances.&lt;/resolution_details&gt;
+        &lt;run_condition&gt;gs.getProperty('scan_table_check_6cccb8531bb75510ef13a9b4bd4bcba0','')=='' &amp;amp;&amp;amp;(gs.getProperty('sn_appclient.instance_type') == 'production')&lt;/run_condition&gt;
+        &lt;score_max&gt;100&lt;/score_max&gt;
+        &lt;score_min&gt;0&lt;/score_min&gt;
+        &lt;score_scale&gt;1&lt;/score_scale&gt;
+        &lt;script&gt;&lt;![CDATA[(function (engine) {
+
+    // Add your code here
+
+})(engine);]]&gt;&lt;/script&gt;
+        &lt;short_description&gt;Enabled ATF Executions on PROD&lt;/short_description&gt;
+        &lt;sys_class_name&gt;scan_table_check&lt;/sys_class_name&gt;
+        &lt;sys_created_by&gt;maik.skoddow&lt;/sys_created_by&gt;
+        &lt;sys_created_on&gt;2022-12-21 08:35:23&lt;/sys_created_on&gt;
+        &lt;sys_id&gt;6cccb8531bb75510ef13a9b4bd4bcba0&lt;/sys_id&gt;
+        &lt;sys_mod_count&gt;3&lt;/sys_mod_count&gt;
+        &lt;sys_name&gt;Enabled ATF Executions on PROD&lt;/sys_name&gt;
+        &lt;sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6"&gt;7070d37c530b75d407f7f2a5a52d9ef6&lt;/sys_package&gt;
+        &lt;sys_policy/&gt;
+        &lt;sys_scope display_value="My Instance Scan Collection"&gt;7070d37c530b75d407f7f2a5a52d9ef6&lt;/sys_scope&gt;
+        &lt;sys_update_name&gt;scan_table_check_6cccb8531bb75510ef13a9b4bd4bcba0&lt;/sys_update_name&gt;
+        &lt;sys_updated_by&gt;maik.skoddow&lt;/sys_updated_by&gt;
+        &lt;sys_updated_on&gt;2024-01-14 11:47:37&lt;/sys_updated_on&gt;
+        &lt;table&gt;sys_properties&lt;/table&gt;
+        &lt;use_manifest&gt;false&lt;/use_manifest&gt;
+    &lt;/scan_table_check&gt;
+    &lt;sys_translated_text action="delete_multiple" query="documentkey=6cccb8531bb75510ef13a9b4bd4bcba0"/&gt;
+&lt;/record_update&gt;</payload>
+        <payload_hash>601311385</payload_hash>
+        <record_name>Enabled ATF Executions on PROD</record_name>
+        <reverted_from/>
+        <source>ca34e190c3011f98dc481173e40131b2</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>maik.skoddow</sys_created_by>
+        <sys_created_on>2026-12-05 04:23:16</sys_created_on>
+        <sys_id>98646914c3011f98dc481173e4013184</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2447129e30000001</sys_recorded_at>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:23:16</sys_updated_on>
+        <type>Table Check</type>
+        <update_guid>d064691496011f986d8aec9002aa9584</update_guid>
+        <update_guid_history>d064691496011f986d8aec9002aa9584:0,beab1943a5b09b58f3ec2fa59e3f2f56:1259482899</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:51</sys_created_on>
+        <sys_db_object display_value="" name="scan_table_check">scan_table_check</sys_db_object>
+        <sys_id>5dcfa454a4954b59a52eea9bb72293f1</sys_id>
+        <sys_metadata>6cccb8531bb75510ef13a9b4bd4bcba0</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Enabled ATF Executions on PROD</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_scope_delete display_value="">14b3df53d11f4ff78b7d8d95376a25f1</sys_scope_delete>
+        <sys_update_name>scan_table_check_6cccb8531bb75510ef13a9b4bd4bcba0</sys_update_name>
+        <sys_update_version display_value="scan_table_check_6cccb8531bb75510ef13a9b4bd4bcba0">98646914c3011f98dc481173e4013184</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:51</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

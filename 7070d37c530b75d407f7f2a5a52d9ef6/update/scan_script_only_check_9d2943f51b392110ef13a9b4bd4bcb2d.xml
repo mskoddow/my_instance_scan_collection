@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.security.csrf_previous.allow" is not set to the recommended value of "false", usage of an expired secure token to identify and validate incoming requests is allowed. Therefore this token im important to prevent cross-site request forgery attacks.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=anti-csrf-token.html</documentation_url>
+        <description>The anti-CSRF token protects against cross-site request forgery: every state-changing request must contain a secure token that is tied to the user session. The system property glide.security.csrf_previous.allow allows the instance to accept an expired token as well. This extends the time window in which a captured token can be reused in replay or CSRF attacks to perform unauthorized actions on behalf of legitimate users.
+
+The check verifies that the system property glide.security.csrf_previous.allow has the type true | false or string and the value false. Case and leading or trailing spaces are ignored. Any other value or type is reported. A missing property is reported as well, because the documented fallback value is true.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-block-expired-csrf-tokens.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Usage of an expired Secure Token is enabled</name>
+        <name>Expired anti-CSRF tokens are accepted</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.security.csrf_previous.allow" is set to "false".</resolution_details>
+        <resolution_details>Set the system property glide.security.csrf_previous.allow to false. If the property does not exist, create it with the type true | false.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_9d2943f51b392110ef13a9b4bd4bcb2d','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.security.csrf_previous.allow';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.security.csrf_previous.allow';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Usage of an expired Secure Token is enabled</short_description>
+        <short_description>Expired anti-CSRF tokens must not be accepted to validate requests</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-03-26 13:03:26</sys_created_on>
         <sys_id>9d2943f51b392110ef13a9b4bd4bcb2d</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Usage of an expired Secure Token is enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_9d2943f51b392110ef13a9b4bd4bcb2d</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:18</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=9d2943f51b392110ef13a9b4bd4bcb2d"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9d2943f51b392110ef13a9b4bd4bcb2d</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>52b16a24550241abb89d91158797d42d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

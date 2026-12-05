@@ -2,33 +2,40 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>The "ml.admin" user is required for ML update request schedule for Solution/Clustering/Similarity Definitions.  If the "ml.admin" user does not exist, is inactive/locked out or has not the "ml_admin" role, ML update request schedule for Solution/Clustering/Similarity Definitions fails.</description>
+        <description>The user "ml.admin" runs the scheduled ML update requests for the Predictive Intelligence solution definitions (classification, clustering and similarity). If the user is missing, this schedule fails and the solutions are no longer updated.
+
+The check reports a finding when the plugin com.glide.platform_ml (Predictive Intelligence) is active and the table sys_user contains no user with User ID "ml.admin".</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0998555</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>User "ml.admin" is missing</name>
+        <name>User "ml.admin" does not exist</name>
         <priority>2</priority>
-        <resolution_details>Restore the "ml.admin" user account</resolution_details>
+        <resolution_details>Restore the user "ml.admin", preferably from the deleted records or from an instance in baseline state, and assign the role "ml_admin" to it. If Predictive Intelligence is not used on the instance, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_171a0d721b411510ef13a9b4bd4bcbbd','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grUser = new GlideRecord('sys_user');
-	
-	if (!_grUser.get('user_name', 'ml.admin')) {
+	if (!GlidePluginManager.isActive('com.glide.platform_ml')) {
+		return;
+	}
+
+	const grUser = new GlideRecord('sys_user');
+
+	if (!grUser.get('user_name', 'ml.admin')) {
 		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>User "ml.admin" is missing</short_description>
+})(engine);
+]]></script>
+        <short_description>The user "ml.admin" must exist</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-08-05 03:24:07</sys_created_on>
         <sys_id>171a0d721b411510ef13a9b4bd4bcbbd</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>User "ml.admin" is missing</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_171a0d721b411510ef13a9b4bd4bcbbd</sys_update_name>
@@ -36,4 +43,15 @@
         <sys_updated_on>2024-01-14 11:47:29</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=171a0d721b411510ef13a9b4bd4bcbbd"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>171a0d721b411510ef13a9b4bd4bcbbd</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>5f60d03b3c6e4ce7a208e9086461329a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

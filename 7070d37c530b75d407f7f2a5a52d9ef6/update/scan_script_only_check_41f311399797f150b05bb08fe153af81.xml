@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>When the system property "glide.sg.device_encryption_enabled" is set to true, the ServiceNow mobile app will check that device encryption is enabled and that device passcode is enabled. If encryption or passcode is not enabled, the user will not be allowed to log into the instance on mobile. This property enforces FIPS 140-2 Encryption. Mobile device encryption and passcode are important security features for ensuring an unauthorized user cannot access the content of the device even if the device is physically obtained.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-enforce-device-encryption-and-passcode-requirements.html&amp;version=latest</documentation_url>
+        <description>If the property is active, the ServiceNow mobile app checks whether device encryption and a device passcode are enabled and denies the login to the instance otherwise. Without this check, instance data can be stored on unencrypted or unlocked devices and read by unauthorized persons if a device is lost or stolen. The property supports the FIPS 140-2 encryption requirements.
+
+The check verifies the system property glide.sg.device_encryption_enabled. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-device-encryption-and-passcode-requirements.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Device Encryption and Passcode Requirements are not enforced</name>
+        <name>Mobile app does not enforce device encryption and passcode</name>
         <priority>3</priority>
-        <resolution_details>Ensure system property "glide.sg.device_encryption_enabled" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.sg.device_encryption_enabled to true and create it if it does not exist. Inform the users beforehand, because devices without encryption or passcode can then no longer access the instance through the mobile app.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_41f311399797f150b05bb08fe153af81','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'glide.sg.device_encryption_enabled';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.sg.device_encryption_enabled';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
-		engine.finding.increment();		
-	}	
 
-})(engine);]]></script>
-        <short_description>Device Encryption and Passcode Requirements are not enforced</short_description>
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The mobile app must require device encryption and a device passcode</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-24 14:16:45</sys_created_on>
         <sys_id>41f311399797f150b05bb08fe153af81</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Device Encryption and Passcode Requirements are not enforced</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_41f311399797f150b05bb08fe153af81</sys_update_name>
@@ -57,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:16</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=41f311399797f150b05bb08fe153af81"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>41f311399797f150b05bb08fe153af81</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>0e2bd4fe5b7946d499bbb126fd421ff5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

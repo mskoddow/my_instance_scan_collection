@@ -2,43 +2,46 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>performance</category>
-        <description>Synchronous usage of AJAX calls (getXMLWait) pauses the browser interaction until data is retrieved from the server side and thereby reducing user experience. Using them in an onLoad or onChange client side scripts is not a best practice recommendation and can create performance issues for your users</description>
+        <description>getXMLWait() sends a GlideAjax request synchronously: the browser waits for the server response, and the user cannot interact with the page in the meantime. In onLoad and onChange Client Scripts this makes forms appear slow or frozen, especially with slow network connections or long-running server code.
+
+The check reports active custom Client Scripts (sys_script_client records that are not part of the baseline according to UpdateVersionAPI) whose script contains the text getXMLWait.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0517273</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Usage of synchronous AJAX Calls in Client Scripts</name>
+        <name>Client Script uses the synchronous GlideAjax call getXMLWait()</name>
         <priority>2</priority>
-        <resolution_details>Replace getXMLWait with Asynchronous GlideAjax calls ie use getXML or getXMLAnswer with a callback function</resolution_details>
+        <resolution_details>Replace getXMLWait() with an asynchronous call, i.e. getXMLAnswer() or getXML() with a callback function, and move the code that depends on the response into the callback. If a synchronous call is unavoidable, for example in an onSubmit Client Script that has to validate before the form is submitted, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_97f14c331b27f010ef13a9b4bd4bcb33','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-	
-    var objUpdateVersionAPI = new global.UpdateVersionAPI();
-    var grFindings          = new GlideRecord('sys_script_client');
-	
-    grFindings.addEncodedQuery('active=true^scriptLIKEgetxmlwait');
-    grFindings.query();
-	
+
+	const objUpdateVersionAPI = new global.UpdateVersionAPI();
+	const grFindings          = new GlideRecord('sys_script_client');
+
+	grFindings.addEncodedQuery('active=true^scriptLIKEgetxmlwait');
+	grFindings.query();
+
 	//exclude OOTB scripts as they would create too many findings
-    var arrCustomArtifacts = objUpdateVersionAPI.getCustomerFileIds(grFindings); 
-	
-	for (var index = 0; index < arrCustomArtifacts.length; index++) {		
-		if (grFindings.get(arrCustomArtifacts[index])) {		
+	const arrCustomArtifacts = objUpdateVersionAPI.getCustomerFileIds(grFindings);
+
+	for (let index = 0; index < arrCustomArtifacts.length; index++) {
+		if (grFindings.get(arrCustomArtifacts[index])) {
 			engine.finding.setCurrentSource(grFindings);
 			engine.finding.increment();
 		}
 	}
-	
-})(engine);]]></script>
-        <short_description>Usage of synchronous AJAX Calls in Client Scripts</short_description>
+
+})(engine);
+]]></script>
+        <short_description>Client Scripts should not use synchronous GlideAjax calls</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2021-11-07 14:57:35</sys_created_on>
         <sys_id>97f14c331b27f010ef13a9b4bd4bcb33</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Usage of synchronous AJAX Calls in Client Scripts</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_97f14c331b27f010ef13a9b4bd4bcb33</sys_update_name>
@@ -46,4 +49,15 @@
         <sys_updated_on>2024-01-14 11:47:39</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=97f14c331b27f010ef13a9b4bd4bcb33"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>97f14c331b27f010ef13a9b4bd4bcb33</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>b793ce4867b0453d9ccf8ecc31ff0d31</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

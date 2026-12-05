@@ -3,31 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>performance</category>
-        <conditions table="sys_script_client">scriptLIKEnew gliderecord<item endquery="false" field="script" goto="false" newquery="false" operator="LIKE" or="false" value="new gliderecord"/>
+        <conditions table="sys_script_client">active=true^scriptLIKEnew gliderecord<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item endquery="false" field="script" goto="false" newquery="false" operator="LIKE" or="false" value="new gliderecord"/>
         </conditions>
-        <description>Using the "GlideRecord" API to fetch server data is no longer recommended due to its performance impact. It will retrieve all fields in the requested GlideRecord when most cases only require one field.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=client-script-best-practices.html</documentation_url>
+        <description>The client-side GlideRecord API retrieves all fields of the requested records from the server, although most cases need only one field. ServiceNow no longer recommends it because of its performance impact, and a query without a callback also blocks the browser until the server responds.
+
+The check reports active Client Scripts (table sys_script_client) whose script contains new GlideRecord (case-insensitive).</description>
+        <documentation_url>https://www.servicenow.com/docs/r/api-reference/scripts/client-script-best-practices.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Usage of GlideRecord API in Client Scripts</name>
+        <name>Client Script uses the client-side GlideRecord API</name>
         <priority>2</priority>
-        <resolution_details>Use client data as much as possible to eliminate the need for time-consuming server lookups. The best way to get information from the server are g_scratchpad, and asynchronous GlideAjax lookup.</resolution_details>
+        <resolution_details>Use data that is already available on the client wherever possible. Retrieve the remaining server data with g_scratchpad values set by a display Business Rule, or with an asynchronous GlideAjax call to a client-callable Script Include that returns only the needed values.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_8927a2ac97c32d10b05bb08fe153afc8','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>Usage of GlideRecord API in Client Scripts</short_description>
+        <script/>
+        <short_description>Client Scripts should not use GlideRecord to retrieve server data</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-23 16:42:17</sys_created_on>
         <sys_id>8927a2ac97c32d10b05bb08fe153afc8</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Usage of GlideRecord API in Client Scripts</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_8927a2ac97c32d10b05bb08fe153afc8</sys_update_name>

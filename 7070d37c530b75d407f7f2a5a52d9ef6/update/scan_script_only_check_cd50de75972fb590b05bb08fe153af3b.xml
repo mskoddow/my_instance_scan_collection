@@ -2,65 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>When the system property "com.glide.security.protected_table.enabled" is set to "true", The Protected Tables plugin will be utilized to prevent higher privilege users on an instance from tampering with log tables. The following logging tables will have special protections when this property is set to 'true':&#13;
-&#13;
-syslog (config not modifiable)&#13;
-syslog_transaction&#13;
-sys_outbound_http_log&#13;
-sysevent&#13;
-sys_audit&#13;
-sys_push_notification&#13;
-protected_table_configuration (config not modifiable)&#13;
-&#13;
-The integrity of logs is important for determining malicious activity on an instance by a customer admin.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-enable-protected-tables-plugin.html&amp;version=latest</documentation_url>
+        <description>Log and audit tables are the basis for tracing attacks or misuse on the instance. Without additional protection, users with high privileges such as admin can modify or delete entries in these tables and cover their tracks. If the system property com.glide.security.protected_table.enabled is set to true, the Protected Tables plugin protects the tables syslog, syslog_transaction, sys_outbound_http_log, sysevent, sys_audit, sys_push_notification, protected_table_configuration and syslog_app_scope against tampering.
+
+The check reports the system property com.glide.security.protected_table.enabled if its value is not true or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is also reported, because the platform then uses the fallback value false; the finding details state that the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enable-protected-tables-plugin.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Extended Protection for Log Tables is not enabled</name>
+        <name>Protection of log tables against tampering is disabled</name>
         <priority>3</priority>
-        <resolution_details>Make sure the system property "com.glide.security.protected_table.enabled" is set to "true"</resolution_details>
+        <resolution_details>Set the system property com.glide.security.protected_table.enabled to true, and create it with type boolean if it does not exist. Check beforehand whether custom scripts or scheduled jobs modify or delete records in the protected log tables, and adapt them.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_cd50de75972fb590b05bb08fe153af3b','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'com.glide.security.protected_table.enabled';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'com.glide.security.protected_table.enabled';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Extended Protection for Log Tables is not enabled</short_description>
+        <short_description>Log tables must be protected against tampering by the Protected Tables plugin</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-06 04:56:13</sys_created_on>
         <sys_id>cd50de75972fb590b05bb08fe153af3b</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Extended Protection for Log Tables is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_cd50de75972fb590b05bb08fe153af3b</sys_update_name>
@@ -68,4 +60,15 @@ The integrity of logs is important for determining malicious activity on an inst
         <sys_updated_on>2024-01-14 14:35:19</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=cd50de75972fb590b05bb08fe153af3b"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>cd50de75972fb590b05bb08fe153af3b</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
+        <sys_id>9d4363d558e64262a32ac946464c2482</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The tables sys_whitelist_member and sys_whitelist_package allow scripts to call additional Java classes and packages directly. Their entries refer to Java namespaces that have not been approved by the ServiceNow security teams, so that dangerous APIs may be exposed to the scripting engine and every script author can use them.
+
+The check reports every record of the tables sys_whitelist_member and sys_whitelist_package.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-java-packages-allowlist.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Java package allowlist contains entries</name>
+        <priority>2</priority>
+        <resolution_details>Replace the Java calls in scripts with the corresponding GlideScriptable APIs and install the Packages call removal tool (com.glide.script.packages_call_removal). The tables can only be edited by ServiceNow Customer Service and Support.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_25af2808f8234a4f9cd7642ad76d4da5','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const arrAllowlistTables = ['sys_whitelist_member', 'sys_whitelist_package'];
+
+	arrAllowlistTables.forEach((strTable) => {
+		const grAllowlist = new GlideRecord(strTable);
+
+		if (!grAllowlist.isValid()) {
+			return;
+		}
+
+		grAllowlist.query();
+
+		while (grAllowlist.next()) {
+			engine.finding.setCurrentSource(grAllowlist);
+			engine.finding.increment();
+		}
+	});
+
+})(engine);
+]]></script>
+        <short_description>The Java package allowlist tables must be empty</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:30</sys_created_on>
+        <sys_id>25af2808f8234a4f9cd7642ad76d4da5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Java package allowlist contains entries</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_25af2808f8234a4f9cd7642ad76d4da5</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:30</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=25af2808f8234a4f9cd7642ad76d4da5"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>25af2808f8234a4f9cd7642ad76d4da5</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>3672c5a81b8444cb967ba9879bb46f6e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

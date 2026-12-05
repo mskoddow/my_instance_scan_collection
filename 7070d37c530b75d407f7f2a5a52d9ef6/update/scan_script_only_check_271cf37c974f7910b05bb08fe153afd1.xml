@@ -2,71 +2,74 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The Password2 fields may use triple-DES encryption, which is not recommended for encryption after December 31, 2023, according to NIST 800-131A Rev 2. This check will help you to identify the Password2 fields which may use 3DES during encryption operation.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=password2-3des-deprecation.html&amp;version=latest</documentation_url>
+        <description>Password2 fields store passwords and credentials encrypted. Since the Rome release, password2 data is protected with AES through the Key Management Framework (KMF), but some configurations and fallbacks in the password2 logic can still use the GlideEncrypter with Triple DES (3DES). According to NIST SP 800-131A Rev. 2, 3DES must not be used for encryption after December 31, 2023. Fields that still use 3DES protect the stored secrets with an outdated algorithm and prevent the complete deprecation of 3DES on the instance.
+
+The check reports dictionary entries (sys_dictionary) of type password2 whose attributes indicate legacy encryption: either is_legacy_password2=true without use_instance_level_glideencrypter=true, or use_legacy_glideencrypter=true without is_legacy_password2=true. Excluded are entries whose table name contains var__m_, entries in scopes that already have a crypto module below the password2 crypto module (sys_kmf_crypto_module with parent_crypto_module 7d7ee9e3b7030010ebf7082e7e11a979) and entries without customer changes according to global.UpdateVersionAPI. Each field is reported with its table name in the finding details.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/platform-encryption/password2-3des-deprecation.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Deprecated 3DES Usages in Password2 Fields</name>
+        <name>Password2 field may still use 3DES encryption</name>
         <priority>1</priority>
-        <resolution_details>Assess usage of these fields in instance to instance data transfer and enable Crypto Module Key Exchange for Complete Password2 3DES Usage deprecation</resolution_details>
+        <resolution_details>Check whether the field is used to transfer password2 data between instances, for example through XML exports, data sources or clones, and enable KMF Key Exchange or KMF Resource Exchange where needed. Then deprecate 3DES for password2 fields as described in the documentation and in KB1704481, so that the values are encrypted with AES.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_271cf37c974f7910b05bb08fe153afd1','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-    
-	var _arrPW2ModuleScopes = [];
-	var _grCryptoModule     = new GlideRecord('sys_kmf_crypto_module');
-	var _grDictionary       = new GlideRecord('sys_dictionary');
-		
-	_grCryptoModule.addQuery('parent_crypto_module', '7d7ee9e3b7030010ebf7082e7e11a979');
-	_grCryptoModule.query();
-	
-	while (_grCryptoModule.next()) {
-		_arrPW2ModuleScopes.push(_grCryptoModule.getValue('sys_package'));
-	}	
 
-	_grDictionary.addQuery('internal_type', 'password2');
-	_grDictionary.addEncodedQuery(
-		'attributesLIKEis_legacy_password2=true^attributesNOT LIKEuse_instance_level_glideencrypter=true^NQ' +
-		'attributesLIKEuse_legacy_glideencrypter=true^attributesNOT LIKEis_legacy_password2=true'
+	const arrPW2ModuleScopes = [];
+	const grCryptoModule     = new GlideRecord('sys_kmf_crypto_module');
+	const grDictionary       = new GlideRecord('sys_dictionary');
+
+	grCryptoModule.addQuery('parent_crypto_module', '7d7ee9e3b7030010ebf7082e7e11a979');
+	grCryptoModule.query();
+
+	while (grCryptoModule.next()) {
+		arrPW2ModuleScopes.push(grCryptoModule.getValue('sys_package'));
+	}
+
+	//both OR groups need the common conditions, as conditions outside an ^NQ group only apply to one of them
+	const strCommonQuery = 'internal_type=password2^nameNOT LIKEvar__m_';
+
+	grDictionary.addEncodedQuery(
+		`${strCommonQuery}^attributesLIKEis_legacy_password2=true^attributesNOT LIKEuse_instance_level_glideencrypter=true^NQ` +
+		`${strCommonQuery}^attributesLIKEuse_legacy_glideencrypter=true^attributesNOT LIKEis_legacy_password2=true`
 	);
-	_grDictionary.addQuery('name', 'DOES NOT CONTAIN', 'var__m_');
-	_grDictionary.query();
-	
-	while (_grDictionary.next()) {
-		var _strScope     = _grDictionary.getValue('sys_scope');
-		var _strTablename = _grDictionary.getValue('name');
+	grDictionary.query();
+
+	while (grDictionary.next()) {
+		const strScope     = grDictionary.getValue('sys_scope');
+		const strTablename = grDictionary.getValue('name');
 
 		//if the Password2 field is already considered in the new KMF do nothing
-		if(_arrPW2ModuleScopes.indexOf(_strScope) > -1) {
+		if (arrPW2ModuleScopes.includes(strScope)) {
 			continue;
 		}
-
 
 		//only include customer artifacts as we cannot take care of OOTB artifacts
-		var _grArtifact = new GlideRecord('sys_metadata');
+		const grArtifact = new GlideRecord('sys_metadata');
 
-		_grArtifact.addQuery('sys_id', _grDictionary.getUniqueValue());
-		_grArtifact.setLimit(1);
-		_grArtifact.query();
+		grArtifact.addQuery('sys_id', grDictionary.getUniqueValue());
+		grArtifact.setLimit(1);
+		grArtifact.query();
 
-		if (new global.UpdateVersionAPI().getCustomerFileIds(_grArtifact).length == 0) {
+		if (new global.UpdateVersionAPI().getCustomerFileIds(grArtifact).length == 0) {
 			continue;
 		}
 
-		engine.finding.setCurrentSource(_grDictionary);
-		engine.finding.setValue('finding_details', "Table Name: " + _strTablename);
+		engine.finding.setCurrentSource(grDictionary);
+		engine.finding.setValue('finding_details', `Table Name: ${strTablename}`);
 		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>Deprecated 3DES Usages in Password2 Fields</short_description>
+})(engine);
+]]></script>
+        <short_description>Password2 fields must not be encrypted with 3DES</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-09 13:41:51</sys_created_on>
         <sys_id>271cf37c974f7910b05bb08fe153afd1</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Deprecated 3DES Usages in Password2 Fields</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_271cf37c974f7910b05bb08fe153afd1</sys_update_name>
@@ -74,4 +77,15 @@
         <sys_updated_on>2024-01-16 06:49:30</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=271cf37c974f7910b05bb08fe153afd1"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>271cf37c974f7910b05bb08fe153afd1</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>d9a1329c625243eb8cd7a5edb13ebef9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

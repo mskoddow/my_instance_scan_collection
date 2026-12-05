@@ -2,53 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>user_experience</category>
-        <description>Catalog Items are showing in Mobile App even though the availability setting has been set to "Desktop only". As property "glide.sc.mobile.include_desktop_only_items" is set to "true", the "'Desktop only" catalog items are added to the mobile applications.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=config-now-mob-properties.html</documentation_url>
+        <description>Catalog items with Availability set to "Desktop only" are intended to be ordered in the desktop interface only. When the system property glide.sc.mobile.include_desktop_only_items is set to true, Now Mobile still shows these items in its search and browse experience, so that mobile users can find and order catalog items that were not designed or tested for mobile devices.
+
+The check verifies the system property glide.sc.mobile.include_desktop_only_items. It reports a finding when the property does not exist, its value is not false or its type is neither boolean nor string. For a missing property the finding details state that the system property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/config-now-mob-properties.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>'Desktop only' Catalog Items are showing up on the Mobile Apps</name>
+        <name>"Desktop only" catalog items are included in Now Mobile</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.sc.mobile.include_desktop_only_items" is set to "false".</resolution_details>
+        <resolution_details>Set the system property glide.sc.mobile.include_desktop_only_items to false (Service Catalog &gt; Catalog Administration &gt; Properties, section Mobile), or create it with type true | false and value false if it is missing. If desktop-only items are intentionally offered in Now Mobile, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_da3d6d6d97ba2110b05bb08fe153afd5','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.sc.mobile.include_desktop_only_items';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+	const strPropertyName = 'glide.sc.mobile.include_desktop_only_items';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>'Desktop only' Catalog Items are showing up on the Mobile Apps</short_description>
+})(engine);
+]]></script>
+        <short_description>Catalog items with availability "Desktop only" should not be included in Now Mob</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-14 04:46:08</sys_created_on>
         <sys_id>da3d6d6d97ba2110b05bb08fe153afd5</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>'Desktop only' Catalog Items are showing up on the Mobile Apps</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_da3d6d6d97ba2110b05bb08fe153afd5</sys_update_name>
@@ -56,4 +59,15 @@
         <sys_updated_on>2024-01-14 14:35:20</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=da3d6d6d97ba2110b05bb08fe153afd5"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>da3d6d6d97ba2110b05bb08fe153afd5</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>6f2372ec0ca14eba8a52fd1ec9516ed4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

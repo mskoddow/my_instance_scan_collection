@@ -3,34 +3,31 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>manageability</category>
-        <conditions table="sys_user">user_name=sn_ua.downloader^active=false^ORlocked_out=true^EQ<item endquery="false" field="user_name" goto="false" newquery="false" operator="=" or="false" value="sn_ua.downloader"/>
+        <conditions table="sys_user">user_name=sn_ua.downloader^active=false^ORlocked_out=true<item endquery="false" field="user_name" goto="false" newquery="false" operator="=" or="false" value="sn_ua.downloader"/>
             <item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="false"/>
             <item endquery="false" field="locked_out" goto="false" newquery="false" operator="=" or="true" value="true"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>This "sn_ua.downloader" user has been created as a part of an enhancement to isolate usage analytics operations to run using a separately defined user and not using system. This user will have fewer permissions compared to the system. User "sn_ua.downloader" will have all the permissions needed to handle existing Usage Analytics related calls and data. Inactivating the user or removing the admin role associated will impact the usage analytics calls such as UAUsageStatusDownloader, UAEntitlementDownloader, etcetera.</description>
+        <description>The user "sn_ua.downloader" was introduced so that Usage Analytics operations no longer run as system but under a separate user with fewer permissions. It has all permissions needed for the Usage Analytics calls and data. If the user is inactive or locked out, Usage Analytics calls such as UAUsageStatusDownloader or UAEntitlementDownloader fail, and the instance no longer records usage and entitlement data correctly.
+
+The check reports the record of the table sys_user with User ID "sn_ua.downloader" if Active = false or Locked out = true.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB1117374</documentation_url>
         <finding_type>scan_finding</finding_type>
         <name>User "sn_ua.downloader" is inactive or locked out</name>
         <priority>2</priority>
-        <resolution_details>Set the "Active" field to "true" and the "Locked out" field to "false" for the "sn_ua.downloader" user.</resolution_details>
+        <resolution_details>Set Active to true and Locked out to false on the user "sn_ua.downloader". Do not remove the roles of the user.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_5716c53a1b011510ef13a9b4bd4bcbd7','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>User "sn_ua.downloader" is inactive or locked out</short_description>
+        <script/>
+        <short_description>The user "sn_ua.downloader" must be active and not locked out</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-08-05 03:06:38</sys_created_on>
         <sys_id>5716c53a1b011510ef13a9b4bd4bcbd7</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>User "sn_ua.downloader" is inactive or locked out</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_5716c53a1b011510ef13a9b4bd4bcbd7</sys_update_name>

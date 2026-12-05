@@ -2,59 +2,65 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>user_experience</category>
-        <description>If a table has more than one display value then any reference fields pointing to that table may display the wrong value or even remain blank. This might happen, for example, if a child table has its own display value defined, even though the parent table already has a display value configured for another field.</description>
+        <description>The display field of a table (dictionary entry with Display = true) defines the value that reference fields show for records of this table. If a table has more than one display field, for example because a child table defines its own display field although the parent table already has one, reference fields can show an unexpected value or remain empty. If a table has no display field, the platform chooses the displayed value on its own, which is often not meaningful for users.
+
+The check reports custom tables (sys_db_object records that are not part of the baseline according to UpdateVersionAPI) where the number of fields marked as display field, including the fields inherited from parent tables, is not exactly one. Tables that cannot be instantiated as GlideRecord are skipped.</description>
         <documentation_url>https://hishowcase.service-now.com/kb?id=kb_article_view&amp;sysparm_article=KB0693859</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Tables with more than one or no "Display" Field</name>
+        <name>Table has more than one or no display field</name>
         <priority>3</priority>
-        <resolution_details>Make sure your custom base tables have only field configured with "display" = "true".
-
-In case your custom table is a child of a parent table, which already has a display value configured (for example in the "task" table the display field is "number") use a dictionary override for configuring a different display field.</resolution_details>
+        <resolution_details>Mark exactly one field of the table as display field (Display = true in its dictionary entry). For a child table whose parent table already has a display field, use a dictionary override on the child table to change the display field instead of setting Display = true on a second field. If the configuration is intended, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_a507f9fb97f26910b05bb08fe153afac','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grDbObject = GlideRecord('sys_db_object');
+	const grDbObject = new GlideRecord('sys_db_object');
 
-	_grDbObject.query();
+	grDbObject.query();
 
 	//reduce the result set to all custom records as we cannot fix all the OOTB records
-	var _arrCustomArtifactSysIDs = new global.UpdateVersionAPI().getCustomerFileIds(_grDbObject); 
-	var _numFindings             = _arrCustomArtifactSysIDs.length || 0;
+	const arrCustomArtifactSysIDs = new global.UpdateVersionAPI().getCustomerFileIds(grDbObject);
+	const numFindings             = arrCustomArtifactSysIDs.length || 0;
 
-	for (var _numIndex1 = 0; _numIndex1 < _numFindings; _numIndex1++) {
-		if (_grDbObject.get(_arrCustomArtifactSysIDs[_numIndex1])) {
-			var _strTableName     = _grDbObject.getValue('name');
-			var _grTable          = new GlideRecord(_strTableName);
-			var _listElements     = _grTable.getElements();
-			var _numDisplayFields = 0;
+	for (let numIndex1 = 0; numIndex1 < numFindings; numIndex1++) {
+		if (grDbObject.get(arrCustomArtifactSysIDs[numIndex1])) {
+			const strTableName     = grDbObject.getValue('name');
+			const grTable          = new GlideRecord(strTableName);
 
-			for (var _numIndex2 = 0; _numIndex2 < _listElements.size(); _numIndex2++) {
-				var _objElement = _listElements.get(_numIndex2);
+			if (!grTable.isValid()) {
+				continue;
+			}
 
-				if (_objElement.getED().isDisplay()) {
-					_numDisplayFields++;
+			const listElements     = grTable.getElements();
+			let numDisplayFields = 0;
+
+			for (let numIndex2 = 0; numIndex2 < listElements.size(); numIndex2++) {
+				const objElement = listElements.get(numIndex2);
+
+				if (objElement.getED().isDisplay()) {
+					numDisplayFields++;
 				}
 			}
 
-			if (_numDisplayFields !== 1) {
-				engine.finding.setCurrentSource(_grDbObject);
+			if (numDisplayFields !== 1) {
+				engine.finding.setCurrentSource(grDbObject);
 				engine.finding.increment();
 			}
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Tables with more than one or no "Display" Field</short_description>
+})(engine);
+]]></script>
+        <short_description>Custom tables should have exactly one display field</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-21 05:27:11</sys_created_on>
         <sys_id>a507f9fb97f26910b05bb08fe153afac</sys_id>
         <sys_mod_count>8</sys_mod_count>
         <sys_name>Tables with more than one or no "Display" Field</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_a507f9fb97f26910b05bb08fe153afac</sys_update_name>
@@ -62,4 +68,15 @@ In case your custom table is a child of a parent table, which already has a disp
         <sys_updated_on>2024-01-17 04:08:30</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=a507f9fb97f26910b05bb08fe153afac"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>a507f9fb97f26910b05bb08fe153afac</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>90f26f3b9151452b8aa149eb4bf9a0b7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

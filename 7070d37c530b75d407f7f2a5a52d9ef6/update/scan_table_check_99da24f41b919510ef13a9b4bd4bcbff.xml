@@ -3,33 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>manageability</category>
-        <conditions table="wf_workflow_version">active=true^checked_out_byISNOTEMPTY^EQ<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+        <conditions table="wf_workflow_version">active=true^checked_out_byISNOTEMPTY<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
             <item endquery="false" field="checked_out_by" goto="false" newquery="false" operator="ISNOTEMPTY" or="false" value=""/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>Checked out workflows in a production instance is a situation that theoretically should not exist. This could indicate that a system administrator (unintentional) is working on the workflow, while this should only be done in sub-production instances.</description>
+        <description>A workflow is checked out in the Workflow Editor before it is edited, which creates a separate version in the table wf_workflow_version. On a production instance this state should not exist, because changes to workflows belong on a development instance and are transported with Update Sets. A checked-out workflow indicates that someone is developing directly on production. Such changes are not tested and can collide with the next deployment.
+
+The check reports records of the table wf_workflow_version with Active = true and a value in the field "Checked out by". The check only runs on production instances, i.e. when the value of the system property sn_appclient.instance_type starts with "prod".</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Checked out Workflows in PROD</name>
+        <name>Workflow is checked out on a production instance</name>
         <priority>2</priority>
-        <resolution_details>Remove the related checked out wf_workflow_version records.</resolution_details>
-        <run_condition>gs.getProperty('scan_table_check_99da24f41b919510ef13a9b4bd4bcbff','')=='' &amp;&amp;(gs.getProperty('sn_appclient.instance_type') == 'production')</run_condition>
+        <resolution_details>Find out from the user in "Checked out by" why the workflow is checked out on production. Discard the checkout in the Workflow Editor or delete the checked-out workflow version, and make the change on a development instance.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_99da24f41b919510ef13a9b4bd4bcbff','')=='' &amp;&amp;(String(gs.getProperty('sn_appclient.instance_type', '')).toLowerCase().indexOf('prod') == 0)</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>Checked out Workflows in PROD</short_description>
+        <script/>
+        <short_description>Workflows must not be checked out on production instances</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-11 06:15:18</sys_created_on>
         <sys_id>99da24f41b919510ef13a9b4bd4bcbff</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Checked out Workflows in PROD</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_99da24f41b919510ef13a9b4bd4bcbff</sys_update_name>

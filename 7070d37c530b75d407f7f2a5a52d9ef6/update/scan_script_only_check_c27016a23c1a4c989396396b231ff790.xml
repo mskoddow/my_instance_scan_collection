@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The system property sn_mid_infra.registration_key.max_use_count limits how often a registration key of the MID Server IPKI can be used. A high limit gives an attacker who obtained a key more attempts to register a rogue MID Server.
+
+The check verifies the system property sn_mid_infra.registration_key.max_use_count. A finding is reported when the property is neither of type string nor of type integer, or its value is not a whole number between 0 and 5. A missing property is not reported, because the property is not available on instances of older releases.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/new-hardening-settings-for-baseline-nine.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>MID IPKI registration key allows more than 5 uses</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property sn_mid_infra.registration_key.max_use_count to 5 or a lower whole number. ServiceNow recommends a value between 3 and 5.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_c27016a23c1a4c989396396b231ff790','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'sn_mid_infra.registration_key.max_use_count';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// the property is not available on instances of older releases
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+	const numPropertyValue = parseInt(strPropertyValue, 10);
+
+	const blnHasFinding =
+		!['integer', 'string'].includes(strPropertyType) ||
+		!/^-?\d+$/.test(strPropertyValue) ||
+		isNaN(numPropertyValue) ||
+		numPropertyValue > 5 ||
+		numPropertyValue < 0;
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>A MID Server registration key should be usable at most 5 times</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:39</sys_created_on>
+        <sys_id>c27016a23c1a4c989396396b231ff790</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MID IPKI registration key allows more than 5 uses</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_c27016a23c1a4c989396396b231ff790</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:39</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=c27016a23c1a4c989396396b231ff790"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>c27016a23c1a4c989396396b231ff790</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
+        <sys_id>6a31a116f9fc4e6bbf53f26ac1a356c4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

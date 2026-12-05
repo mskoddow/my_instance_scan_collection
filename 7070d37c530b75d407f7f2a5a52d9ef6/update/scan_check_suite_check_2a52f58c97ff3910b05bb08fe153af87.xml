@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="scan_check_suite_check">
     <scan_check_suite_check action="INSERT_OR_UPDATE">
-        <check display_value="The &quot;one-time out of band&quot; Verifier Lifetime exceeds the recommended Value">2f42f98c97ff3910b05bb08fe153af50</check>
+        <check display_value="One-time out-of-band code validity is not set to 10 minutes or less">2f42f98c97ff3910b05bb08fe153af50</check>
         <score_weight>1</score_weight>
         <suite display_value="[My Instance Scan Collection] Security">1cbeb4822f3b11106daa821df699b63a</suite>
         <sys_class_name>scan_check_suite_check</sys_class_name>
@@ -9,7 +9,7 @@
         <sys_id>2a52f58c97ff3910b05bb08fe153af87</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name/>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_check_suite_check_2a52f58c97ff3910b05bb08fe153af87</sys_update_name>

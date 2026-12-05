@@ -8,39 +8,42 @@
             <item endquery="false" field="super_class.name" goto="false" newquery="false" operator="!=" or="false" value="sys_import_set_row"/>
             <item endquery="false" field="sys_scope.scope" goto="false" newquery="false" operator="!=" or="false" value="polaris_app_shell"/>
         </conditions>
-        <description>Tables should be secured with access controls, data in the table should be limited access to only necessary audience.</description>
+        <description>ACLs (access control rules) restrict which users can create, read, write and delete the records and fields of a table. A table without ACLs of its own is only protected by the ACLs of its parent tables or by the generic "*" ACLs. These rules are usually broad and were not designed for the data of the new table, so users may get more access to its records than intended, for example every user who matches a wildcard or parent-table ACL.
+
+The check reports tables (sys_db_object) for which no active ACL (sys_security_acl) exists whose name equals the table name or starts with the table name followed by a dot (table-level and field-level ACLs). Excluded are tables whose name contains "m2m", tables created by the user "system", tables that directly extend sys_import_set_row (Import Set row tables) and tables of the scope polaris_app_shell. ACLs of parent tables and wildcard ACLs are not taken into account.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0753582</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Missing ACLs on Tables</name>
+        <name>Table is not secured by any ACL of its own</name>
         <priority>2</priority>
-        <resolution_details>Make sure that all tables should have ACL's. Rules for access control lists (ACLs) restrict access to data by requiring users to pass a set of requirements before they can interact with it.</resolution_details>
+        <resolution_details>Create ACLs for the table that grant the create, read, write and delete operations only to the roles that need them. Prefer conditions and roles over ACL scripts. If the table is intentionally secured only by the ACLs of a parent table, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_58fc0e0c1bd11110ef13a9b4bd4bcb96','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grACL = new GlideRecord('sys_security_acl');
+	const strTableName = engine.current.getValue('name');
+	const grACL        = new GlideRecord('sys_security_acl');
 
-	_grACL.addQuery('name', 'CONTAINS', engine.current.name);
-	_grACL.addActiveQuery();
-	_grACL.setLimit(1);
-	_grACL.query();
+	grACL.addQuery('name', strTableName).addOrCondition('name', 'STARTSWITH', `${strTableName}.`);
+	grACL.addActiveQuery();
+	grACL.setLimit(1);
+	grACL.query();
 
-	if (!_grACL.next()) {
-		engine.finding.setCurrentSource(current);
+	if (!grACL.hasNext()) {
 		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Missing ACLs on Tables</short_description>
+})(engine);
+]]></script>
+        <short_description>Every table should be secured by its own ACLs</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-09 05:28:30</sys_created_on>
         <sys_id>58fc0e0c1bd11110ef13a9b4bd4bcb96</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Missing ACLs on Tables</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_58fc0e0c1bd11110ef13a9b4bd4bcb96</sys_update_name>
@@ -52,13 +55,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=58fc0e0c1bd11110ef13a9b4bd4bcb96"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>58fc0e0c1bd11110ef13a9b4bd4bcb96</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-09-30 03:10:04</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:41</sys_created_on>
         <sys_id>3a12cac8834dd210c1321429feaad3f3</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-09-30 03:10:04</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:41</sys_updated_on>
         <table>scan_table_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

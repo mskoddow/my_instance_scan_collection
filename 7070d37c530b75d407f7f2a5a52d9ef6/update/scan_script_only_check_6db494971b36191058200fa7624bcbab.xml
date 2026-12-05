@@ -2,54 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.db.loguser" is not set to the recommended value of "false", then sensitive server-side error messages could be displayed to end-users.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:disabling-sql-error-messages&amp;version=latest</documentation_url>
+        <description>If the system property glide.db.loguser is not false, server-side SQL error messages can be rendered in the browser of end users. Such messages can contain stack traces, table and column names and the structure of queries. An attacker can use this information to prepare targeted attacks such as SQL injection. The documented fallback value is true, so instances without the property are affected.
+
+The check verifies the system property glide.db.loguser. It reports a finding when the property has a type other than "true | false" or "string", or when its value is not false. A missing property is also reported, and the finding details state that the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/disabling-sql-error-messages.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Output of SQL Error Messages is enabled</name>
+        <name>SQL error messages are displayed in the browser</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "glide.db.loguser" is set to "false".</resolution_details>
+        <resolution_details>Set the system property glide.db.loguser to false, and create it with type "true | false" if it does not exist.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_6db494971b36191058200fa7624bcbab','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.db.loguser';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.db.loguser';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {	
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 })(engine);
 ]]></script>
-        <short_description>Output of SQL Error Messages is enabled</short_description>
+        <short_description>SQL error messages must not be displayed to end users</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:37:38</sys_created_on>
         <sys_id>6db494971b36191058200fa7624bcbab</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Output of SQL Error Messages is enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_6db494971b36191058200fa7624bcbab</sys_update_name>
@@ -57,4 +59,15 @@
         <sys_updated_on>2024-01-14 14:35:17</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=6db494971b36191058200fa7624bcbab"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>6db494971b36191058200fa7624bcbab</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>b02cb46669a14f3e92bb5cd59d1ebb22</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

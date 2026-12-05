@@ -2,31 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This plugin restricts access to specific IP ranges. Unless public access is intended for the instance, administrators should limit access to their assigned IP net blocks. &#13;
-An exclusion list (Deny) or an inclusion list (Allow) of IP addresses can be created through IP Address Access Control (ip_access_list.do). </description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-restrict-access-to-specific-ip-ranges-plugin.html&amp;version=latest</documentation_url>
+        <description>The plugin IP Address Access Control (com.snc.ipauthenticator) restricts access to the instance to specific IP ranges. Allow and deny rules are maintained in the IP Address Access Controls [ip_access] table (ip_access_list.do). Without the plugin or without any active rule, the instance is reachable from every IP address on the internet, so stolen credentials can be used from anywhere and the attack surface grows. Unless public access is intended, administrators should limit access to the network ranges of their organization.
+
+The check reports a finding if the plugin com.snc.ipauthenticator is not active. If the plugin is active, the check reports a finding if the table ip_access contains no record with Active = true. The finding details state which of the two conditions applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-restrict-access-to-specific-ip-ranges-plugin.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>IP Address Access Control Plugin is not activated</name>
+        <name>IP Address Access Control is not active or has no active rule</name>
         <priority>3</priority>
-        <resolution_details>Ensure the plugin "com.snc.ipauthenticator" is activated.</resolution_details>
+        <resolution_details>Activate the plugin com.snc.ipauthenticator and create the required rules in IP Address Access Control (ip_access_list.do). Create the allow rules for your own network ranges first and only then a deny rule for all other addresses, so that you do not lock yourself out. If public access to the instance is intended, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_dd17d74683c91610c1321429feaad39e','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-  if (!GlidePluginManager.isActive('com.snc.ipauthenticator'))
-    engine.finding.increment();
-	
-})(engine);]]></script>
-        <short_description>IP Address Access Control Plugin is not activated</short_description>
+        <script><![CDATA[(function(engine) {
+
+	if (!GlidePluginManager.isActive('com.snc.ipauthenticator')) {
+		engine.finding.setValue(
+			'finding_details',
+			'Plugin "com.snc.ipauthenticator" is not active'
+		);
+		engine.finding.increment();
+		return;
+	}
+
+	if (!gs.tableExists('ip_access')) {
+		return;
+	}
+
+	const grIpAccess = new GlideRecord('ip_access');
+
+	grIpAccess.addQuery('active', true);
+	grIpAccess.setLimit(1);
+	grIpAccess.query();
+
+	if (!grIpAccess.hasNext()) {
+		engine.finding.setValue(
+			'finding_details',
+			'Table "ip_access" contains no active IP Address Access Control rule'
+		);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The IP Address Access Control plugin must be active and at least one active IP a</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-10-06 14:29:10</sys_created_on>
         <sys_id>dd17d74683c91610c1321429feaad39e</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>IP Address Access Control Plugin is not activated</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_dd17d74683c91610c1321429feaad39e</sys_update_name>
@@ -36,13 +62,13 @@ An exclusion list (Deny) or an inclusion list (Allow) of IP addresses can be cre
     <sys_translated_text action="delete_multiple" query="documentkey=dd17d74683c91610c1321429feaad39e"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>dd17d74683c91610c1321429feaad39e</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-06 14:29:22</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
         <sys_id>0c27974683c91610c1321429feaad343</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-06 14:29:22</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

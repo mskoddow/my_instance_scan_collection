@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If the system property glide.oauth.enforce_restricted_binding_for_ui is true and restricted binding is enabled on an OAuth entity, the access tokens of that entity cannot be used for UI calls such as incident_list.do. Otherwise a token issued for an integration can be used to access the UI with all rights of the user, which widens the impact of a leaked token.
+
+The check verifies the system property glide.oauth.enforce_restricted_binding_for_ui. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-restricted-binding-functionality-in-case-bearer-authorization.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Restricted binding for bearer authorization is not enforced</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property glide.oauth.enforce_restricted_binding_for_ui to true. In addition, set "Enforce Token Restrictions" to true in the OAuth entities.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_702db1d1f2de4bfb9f1169f265a45bbe','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.oauth.enforce_restricted_binding_for_ui';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>OAuth access tokens with restricted binding must not be usable for UI calls</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:35</sys_created_on>
+        <sys_id>702db1d1f2de4bfb9f1169f265a45bbe</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Restricted binding for bearer authorization is not enforced</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_702db1d1f2de4bfb9f1169f265a45bbe</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:35</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=702db1d1f2de4bfb9f1169f265a45bbe"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>702db1d1f2de4bfb9f1169f265a45bbe</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>ce6b865698934288a592c6d55eb66016</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

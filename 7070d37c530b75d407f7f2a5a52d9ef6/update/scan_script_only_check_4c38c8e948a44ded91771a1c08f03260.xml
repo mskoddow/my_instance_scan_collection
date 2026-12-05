@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>Users with the roles admin or security_admin can change the configuration and security settings of the whole instance. Every additional user with these roles increases the risk that a compromised or misused account damages the instance or exposes its data.
+
+The check reports the roles admin and security_admin (table sys_user_role) if more than 10 active users have them, directly or inherited. The finding details contain the number of users.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/c_ElevatedPrivilege.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>More than 10 users have a high-privilege role</name>
+        <priority>2</priority>
+        <resolution_details>Review the users with the reported role and remove it from users who do not need it. Use more specific roles or elevated privileges for tasks that only occasionally require admin rights.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_4c38c8e948a44ded91771a1c08f03260','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const numMaxUsers        = 10;
+	const arrPrivilegedRoles = ['admin', 'security_admin'];
+
+	arrPrivilegedRoles.forEach((strRoleName) => {
+		const grRole = new GlideRecord('sys_user_role');
+
+		if (!grRole.get('name', strRoleName)) {
+			return;
+		}
+
+		//count each active user only once, regardless of direct or inherited assignments
+		const arrUserIds    = [];
+		const grUserHasRole = new GlideRecord('sys_user_has_role');
+
+		grUserHasRole.addQuery('role', grRole.getUniqueValue());
+		grUserHasRole.addQuery('user.active', true);
+		grUserHasRole.query();
+
+		while (grUserHasRole.next()) {
+			const strUserId = grUserHasRole.getValue('user');
+
+			if (!arrUserIds.includes(strUserId)) {
+				arrUserIds.push(strUserId);
+			}
+		}
+
+		if (arrUserIds.length > numMaxUsers) {
+			engine.finding.setCurrentSource(grRole);
+			engine.finding.setValue(
+				'finding_details',
+				`${arrUserIds.length} active users have the role ${strRoleName}`
+			);
+			engine.finding.increment();
+		}
+	});
+
+})(engine);
+]]></script>
+        <short_description>At most 10 active users should have the role admin or security_admin</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:32</sys_created_on>
+        <sys_id>4c38c8e948a44ded91771a1c08f03260</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>More than 10 users have a high-privilege role</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_4c38c8e948a44ded91771a1c08f03260</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:32</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=4c38c8e948a44ded91771a1c08f03260"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>4c38c8e948a44ded91771a1c08f03260</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>181cdbca03aa4640aae195d2914dc421</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

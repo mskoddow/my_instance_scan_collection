@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property escapes XML values at the parser level for the user interface. It prevents reflected and stored cross-site scripting attacks. If "glide.ui.escape_text" is not set to the recommended value of "true", then XML values will not be escaped at the parser level for the user interface; this will leave jelly templates susceptible to reflected and stored cross site scripting attacks. This property is not applicable in Service Portal.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=escape-xml.html</documentation_url>
+        <description>The system property glide.ui.escape_text makes the instance escape XML values at the parser level before they are transmitted to the browser, converting characters such as &lt;, &gt;, &amp; and quotes into entities. If the property is not set to true, Jelly templates are susceptible to reflected and stored cross-site scripting: injected JavaScript code is executed in the browser of other users. The property does not apply to Service Portal.
+
+The check verifies that the system property glide.ui.escape_text has the type true | false or string and the value true. Case and leading or trailing spaces are ignored. Any other value or type is reported. A missing property is reported as well, because the documented fallback value is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-escape-xml.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>XML values are not escaped</name>
+        <name>Escaping of XML values at parser level is disabled</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.ui.escape_text" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.ui.escape_text to true. If the property does not exist, create it with the type true | false. This is a safe harbor property: once changed, the value cannot be reverted. Test custom UI pages and UI macros for double-escaped output afterwards.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_c5c788671b32591058200fa7624bcb37','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'glide.ui.escape_text';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.ui.escape_text';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>XML values are not escaped</short_description>
+        <short_description>XML values must be escaped at the parser level before they are sent to the brows</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 06:19:34</sys_created_on>
         <sys_id>c5c788671b32591058200fa7624bcb37</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>XML values are not escaped</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_c5c788671b32591058200fa7624bcb37</sys_update_name>
@@ -60,13 +62,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=c5c788671b32591058200fa7624bcb37"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>c5c788671b32591058200fa7624bcb37</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:53:04</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
         <sys_id>c1ab38e183c15210c1321429feaad30b</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:53:04</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

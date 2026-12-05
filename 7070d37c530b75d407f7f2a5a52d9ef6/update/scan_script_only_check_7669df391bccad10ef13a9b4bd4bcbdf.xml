@@ -2,33 +2,36 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>The solution training for predictive intelligence uses the out-of-the-box user account "sharedservice.worker" If that user does not exist, is inactive or is locked out, the solution training will fail due to user authentication.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=troubleshooting-predictive-intelligence.html&amp;version=latest</documentation_url>
+        <description>Predictive Intelligence trains solutions on behalf of the baseline user "sharedservice.worker", which is created when the plugin com.glide.platform_ml is activated. If this user is missing, the solution training fails at authentication.
+
+The check reports a finding when the table sys_user contains no user with User ID "sharedservice.worker". The check only runs when the plugin com.glide.platform_ml (Predictive Intelligence) is active.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/intelligent-experiences/predictive-intelligence/troubleshooting-predictive-intelligence.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>User "sharedservice.worker" is missing</name>
+        <name>User "sharedservice.worker" does not exist</name>
         <priority>2</priority>
-        <resolution_details>Restore the "sharedservice.worker" user account</resolution_details>
+        <resolution_details>Restore the user "sharedservice.worker", preferably from the deleted records or from an instance in baseline state, and assign the roles platform_ml_read, platform_ml_write and platform_ml_create to it. If Predictive Intelligence is not used on the instance, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_7669df391bccad10ef13a9b4bd4bcbdf','')=='' &amp;&amp;(GlidePluginManager.isActive('com.glide.platform_ml'))</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grUser = new GlideRecord('sys_user');
+	const grUser = new GlideRecord('sys_user');
 
-	if (!_grUser.get('user_name', 'sharedservice.worker')) {
+	if (!grUser.get('user_name', 'sharedservice.worker')) {
 		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>User "sharedservice.worker" is missing</short_description>
+
+})(engine);
+]]></script>
+        <short_description>The user "sharedservice.worker" must exist</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-12-29 14:24:40</sys_created_on>
         <sys_id>7669df391bccad10ef13a9b4bd4bcbdf</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>User "sharedservice.worker" is missing</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_7669df391bccad10ef13a9b4bd4bcbdf</sys_update_name>
@@ -36,4 +39,15 @@
         <sys_updated_on>2024-01-14 11:47:38</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=7669df391bccad10ef13a9b4bd4bcbdf"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>7669df391bccad10ef13a9b4bd4bcbdf</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>e968c1150be6455cbdd443a391571ad3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

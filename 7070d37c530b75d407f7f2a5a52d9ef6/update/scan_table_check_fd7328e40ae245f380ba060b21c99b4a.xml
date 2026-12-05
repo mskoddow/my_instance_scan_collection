@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>manageability</category>
+        <conditions table="sys_certificate">active=true^expiresISNOTEMPTY^expiresRELATIVELT@dayofweek@ahead@30<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item endquery="false" field="expires" goto="false" newquery="false" operator="ISNOTEMPTY" or="false" value=""/>
+            <item endquery="false" field="expires" goto="false" newquery="false" operator="RELATIVE" or="false" value="LT@dayofweek@ahead@30"/>
+        </conditions>
+        <description>Certificates in the table sys_certificate are used for outbound TLS connections, SAML, signing and encryption. When a certificate expires, the integrations and logins that depend on it fail, usually without prior warning to the users.
+
+The check reports active records of the table sys_certificate whose expiration date has passed or lies within the next 30 days.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/c_Certificates.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Certificate has expired or expires within 30 days</name>
+        <priority>2</priority>
+        <resolution_details>Renew the reported certificates and replace them in the certificate store in time, or deactivate certificates that are no longer used. Configure "Warn in days to expire" and "Notify on expiration" on the certificates so that the responsible persons are informed.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_fd7328e40ae245f380ba060b21c99b4a','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>Active certificates should be renewed before they expire</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:47</sys_created_on>
+        <sys_id>fd7328e40ae245f380ba060b21c99b4a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Certificate has expired or expires within 30 days</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_fd7328e40ae245f380ba060b21c99b4a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:47</sys_updated_on>
+        <table>sys_certificate</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=fd7328e40ae245f380ba060b21c99b4a"/>
+</record_update>

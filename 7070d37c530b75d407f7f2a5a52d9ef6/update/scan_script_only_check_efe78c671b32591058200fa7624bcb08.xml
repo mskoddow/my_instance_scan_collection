@@ -2,53 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>ACLs are evaluated cumulatively. If there are a number of ACLs on any given field and the Admin Overrides option is false (not selected) on one of them, then the effective admin overrides for all the ACLs are considered to be false. This causes admins to be unable to pass even the ACL where the override should be in effect. If "glide.security.admin.override.accessterm"  is not set to the recommended value of "true" then, even if one of the ACL terms under the ACL rule is "Admin overrides" false, the entire rule evaluates to false.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=t_EvalAdmOverrideAccLevel.html</documentation_url>
+        <description>ACLs are evaluated cumulatively. If several ACLs apply to a field and the Admin overrides option is not selected on one of them, the effective admin override is considered false for all of them. Administrators then fail even the ACLs where the override should be in effect, which causes inconsistent access control and invites workarounds such as overly broad ACLs. If the system property glide.security.admin.override.accessterm is set to true, the admin override is evaluated at the access term level, i.e. for each ACL individually.
+
+The check reports the system property glide.security.admin.override.accessterm if its type is neither boolean nor string or its value is not true (case and surrounding spaces are ignored). A missing property is also reported, because according to the access control documentation the value evaluates to false when the property is not defined.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/access-control/t_EvalAdmOverrideAccLevel.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Honoring Admin Override ACLs is not enabled</name>
+        <name>Admin overrides are not evaluated per ACL</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "glide.security.admin.override.accessterm" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.security.admin.override.accessterm to true and create it (type true | false) if it does not exist. Then verify the access of administrators to fields with several ACLs.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_efe78c671b32591058200fa7624bcb08','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.security.admin.override.accessterm';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+	const strPropertyName = 'glide.security.admin.override.accessterm';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>Honoring Admin Override ACLs is not enabled</short_description>
+})(engine);
+]]></script>
+        <short_description>Admin overrides must be evaluated for each ACL individually</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 06:20:16</sys_created_on>
         <sys_id>efe78c671b32591058200fa7624bcb08</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>Honoring Admin Override ACLs is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_efe78c671b32591058200fa7624bcb08</sys_update_name>
@@ -56,4 +59,15 @@
         <sys_updated_on>2024-01-14 14:35:20</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=efe78c671b32591058200fa7624bcb08"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>efe78c671b32591058200fa7624bcb08</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:39</sys_created_on>
+        <sys_id>2ae889efd186472a9a2d19d203c8fa20</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:39</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

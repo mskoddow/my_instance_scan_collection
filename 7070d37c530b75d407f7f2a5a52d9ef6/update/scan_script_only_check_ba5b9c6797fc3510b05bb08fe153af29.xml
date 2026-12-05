@@ -2,38 +2,41 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>The variable editor doesn't display and gives a null pointer exception when there are mandatory variables that are inactive. Even if the variable is inactive this unexpected behavior is caused if the variable is mandatory</description>
+        <description>A catalog variable that is inactive but still marked as mandatory can break the variable editor: the editor is not displayed on the requested item or catalog task and a null pointer exception occurs. Users and fulfillers then cannot see or edit the variables of the request.
+
+The check reports every catalog variable in the table item_option_new with Active = false and Mandatory = true.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0961747</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Inactive but mandatory Catalog Variables</name>
+        <name>Catalog variable is inactive but mandatory</name>
         <priority>2</priority>
-        <resolution_details>Uncheck mandatory if the variable is inactive</resolution_details>
+        <resolution_details>Clear Mandatory on the reported inactive catalog variables, or delete variables that are no longer needed.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_ba5b9c6797fc3510b05bb08fe153af29','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-    var _grVariable = new GlideRecord("item_option_new");
+	const grVariable = new GlideRecord("item_option_new");
 
-    _grVariable.addQuery("active", false);
-    _grVariable.addQuery("mandatory", true);
-    _grVariable.query();
-    
-    while (_grVariable.next()) {
-        engine.finding.setCurrentSource(_grVariable);
-        engine.finding.increment();
-    }
+	grVariable.addQuery("active", false);
+	grVariable.addQuery("mandatory", true);
+	grVariable.query();
 
-})(engine);]]></script>
-        <short_description>Inactive but mandatory Catalog Variables</short_description>
+	while (grVariable.next()) {
+		engine.finding.setCurrentSource(grVariable);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Inactive catalog variables must not be mandatory</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-08-27 14:04:45</sys_created_on>
         <sys_id>ba5b9c6797fc3510b05bb08fe153af29</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Inactive but mandatory Catalog Variables</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_ba5b9c6797fc3510b05bb08fe153af29</sys_update_name>
@@ -41,4 +44,15 @@
         <sys_updated_on>2024-01-14 11:47:42</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=ba5b9c6797fc3510b05bb08fe153af29"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ba5b9c6797fc3510b05bb08fe153af29</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
+        <sys_id>8d0256d5482244bba8121c0e6a19a287</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

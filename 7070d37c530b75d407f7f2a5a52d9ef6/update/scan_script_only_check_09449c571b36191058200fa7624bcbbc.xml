@@ -2,52 +2,60 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property defines a default behavior for the "retrieveAddress" API. When there are no roles given in property "glide.sc.req_for.roles",  the Client Callable Script Include 'ScriptServiceCatalogGetLocation' can be called by any unprivileged logged-in user and can retrieve the address of any other users in the system. If "glide.sc.req_for.roles.default" is not set to the recommended value of "deny" (allow) and the value of glide.sc.req_for.roles is empty, then any user can request items for other users allowing unauthorized resource access.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=config-default-behavior-request-other-user.html</documentation_url>
+        <description>The system property glide.sc.req_for.roles lists the roles whose users can request catalog items for other users. If this list is empty, the system property glide.sc.req_for.roles.default defines the default behavior: with the value deny, no user except admins can request items for other users; with allow, an empty value, any other value or a missing property, every user can. Every logged-in user can then order items in the name of others and, as users with the right to change Requested for can also retrieve address details of other users, read the addresses of any other user.
+
+The check reports the system property glide.sc.req_for.roles.default if glide.sc.req_for.roles is empty or does not exist and glide.sc.req_for.roles.default does not have the value deny. Case and leading or trailing spaces are ignored, the property type is not evaluated. If glide.sc.req_for.roles.default does not exist, a finding is reported as well and the finding details state that the property is missing. If glide.sc.req_for.roles contains at least one role, no finding is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/config-default-behavior-request-other-user.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Unauthorised Access to Request Items is not denied</name>
+        <name>Any user can request catalog items for other users</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.sc.req_for.roles.default" is set to "deny".</resolution_details>
+        <resolution_details>Set the system property glide.sc.req_for.roles.default to deny and create it if it does not exist, or enter the roles whose users may request items for other users in the system property glide.sc.req_for.roles. If every user is intended to request items for other users, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_09449c571b36191058200fa7624bcbbc','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'glide.sc.req_for.roles.default';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = _strPropertyType !== 'choicelist' || _strPropertyValue !== 'deny';
+        <script><![CDATA[(function(engine) {
+
+	const strRequestForRoles = String(gs.getProperty('glide.sc.req_for.roles', '') ?? '').trim();
+
+	if (strRequestForRoles.length > 0) {
+		return;
+	}
+
+	const strPropertyName = 'glide.sc.req_for.roles.default';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding = strPropertyValue !== 'deny';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>Unauthorised Access to Request Items is not denied</short_description>
+
+})(engine);
+]]></script>
+        <short_description>Requesting catalog items for other users must be denied unless roles are specifi</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:35:41</sys_created_on>
         <sys_id>09449c571b36191058200fa7624bcbbc</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Unauthorised Access to Request Items is not denied</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_09449c571b36191058200fa7624bcbbc</sys_update_name>
@@ -55,4 +63,15 @@
         <sys_updated_on>2024-01-14 11:47:28</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=09449c571b36191058200fa7624bcbbc"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>09449c571b36191058200fa7624bcbbc</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>a6c631b633f44bb3a11463e70e5941b0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

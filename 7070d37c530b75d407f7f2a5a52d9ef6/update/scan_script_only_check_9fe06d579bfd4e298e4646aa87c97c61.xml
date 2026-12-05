@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>Older releases encrypted data with static 3DES keys that are identical on many instances. If the system property glide.security.3des.static_keys_usable is not false, these keys can still be used, so that data encrypted with them is only weakly protected.
+
+The check verifies the system property glide.security.3des.static_keys_usable. The expected value is false and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-prevent-usage-of-3des-keys.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Static 3DES keys are usable</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property glide.security.3des.static_keys_usable to false. Make sure beforehand that no data on the instance still depends on the static 3DES keys, e.g. by re-encrypting Password2 values with the current encryption.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_9fe06d579bfd4e298e4646aa87c97c61','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.security.3des.static_keys_usable';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The static 3DES keys must not be usable</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:38</sys_created_on>
+        <sys_id>9fe06d579bfd4e298e4646aa87c97c61</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Static 3DES keys are usable</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_9fe06d579bfd4e298e4646aa87c97c61</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:38</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=9fe06d579bfd4e298e4646aa87c97c61"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9fe06d579bfd4e298e4646aa87c97c61</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>0065ea09365f4f5f8e00b1df5ee6f285</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

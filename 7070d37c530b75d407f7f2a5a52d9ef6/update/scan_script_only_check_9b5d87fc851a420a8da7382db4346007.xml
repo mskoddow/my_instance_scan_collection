@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>Query ACLs (query_match and query_range) prevent users from filtering on fields they are not allowed to read and thereby inferring their values. If the system property com.glide.security.query_acl.enabled.knowledge_quick_links is not true, these ACLs are not applied to the queries of Knowledge quick links, so that users can query fields without field-level access.
+
+The check reports the system property com.glide.security.query_acl.enabled.knowledge_quick_links if its value is not true or its type is neither boolean nor string. A missing property is not reported, because the documented fallback value true applies when the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-query-acls-for-knowledge-quick-links.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Query ACLs are not enforced for Knowledge quick links</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property com.glide.security.query_acl.enabled.knowledge_quick_links to true, or delete the property so that the fallback value true applies.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_9b5d87fc851a420a8da7382db4346007','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'com.glide.security.query_acl.enabled.knowledge_quick_links';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented fallback value true applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+	const blnHasFinding =
+		!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+		strPropertyValue !== 'true';
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Query ACLs must be enforced for Knowledge quick links</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:37</sys_created_on>
+        <sys_id>9b5d87fc851a420a8da7382db4346007</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Query ACLs are not enforced for Knowledge quick links</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_9b5d87fc851a420a8da7382db4346007</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:37</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=9b5d87fc851a420a8da7382db4346007"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9b5d87fc851a420a8da7382db4346007</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>8a6559631e6841768bddbd2edd1aa70d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

@@ -2,52 +2,54 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>ServiceNow has deprecated the ServiceNow Classic App in July September 15, 2022.
+        <description>The ServiceNow Mobile Classic app was deprecated on September 15, 2022. Existing users can still use it, but without support and without updates. New users cannot install it anymore, because it was removed from the Apple App Store and Google Play. Push notifications sent via this app therefore reach fewer and fewer recipients and will eventually stop working completely.
 
-That means:
-- Only existing classic users will have continued access; however, without support, and without future updates.
-- Starting  September 15, 2022 customers will not be able to add new users to ServiceNow Mobile Classic app because it is removed from the iOS and Google Play stores.</description>
+The check verifies active notifications (table sysevent_email_action) with "Push message only" = true and a filled list of push messages. It reports every assigned push message (table sys_push_notif_msg) whose push app is one of the two Mobile Classic apps (sys_id ab704041ff1102009738ffffffffff33 or c2abd43253020200601fa3fc9ec5875d). Notifications that send emails in addition to push messages are not checked. The check does not report anything if the table sys_push_notif_msg does not exist.</description>
         <documentation_url>https://www.servicenow.com/community/mobile-apps-platform-articles/update-servicenow-classic-mobile-app-deprecation-effective/ta-p/2301729</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Push Notifications using the Mobile Classic App</name>
+        <name>Push notification is sent via the Mobile Classic app</name>
         <priority>2</priority>
-        <resolution_details>Migrate to the "Now Mobile" or the "Agent Mobile" app. Open the documentation link to get more information.</resolution_details>
+        <resolution_details>Move the reported push notifications to the Now Mobile app or the Agent Mobile app and deactivate the push messages of the Mobile Classic app. See the linked article for information on the migration.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_b58571a597fa2110b05bb08fe153af67','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grNotification = new GlideRecord('sysevent_email_action');
+	if (!gs.tableExists('sys_push_notif_msg')) {
+		return;
+	}
 
-	_grNotification.addEncodedQuery('active=true^push_message_only=true^message_listISNOTEMPTY');
-	_grNotification.query();
+	const grNotification = new GlideRecord('sysevent_email_action');
 
-	while (_grNotification.next()) {
-		var _strPushMessages = _grNotification.getValue('message_list');
-		var _grPushMessage  = new GlideRecord('sys_push_notif_msg');
+	grNotification.addEncodedQuery('active=true^push_message_only=true^message_listISNOTEMPTY');
+	grNotification.query();
 
-		_grPushMessage.addEncodedQuery(
-			'push_app=ab704041ff1102009738ffffffffff33^ORpush_app=c2abd43253020200601fa3fc9ec5875d' +
-			'^sys_idIN' + _strPushMessages
+	while (grNotification.next()) {
+		const strPushMessages = grNotification.getValue('message_list');
+		const grPushMessage  = new GlideRecord('sys_push_notif_msg');
+
+		grPushMessage.addEncodedQuery(
+			`push_app=ab704041ff1102009738ffffffffff33^ORpush_app=c2abd43253020200601fa3fc9ec5875d^sys_idIN${strPushMessages}`
 		);
-		_grPushMessage.query();
+		grPushMessage.query();
 
-		while (_grPushMessage.next()) {
-			engine.finding.setCurrentSource(_grPushMessage);
+		while (grPushMessage.next()) {
+			engine.finding.setCurrentSource(grPushMessage);
 			engine.finding.increment();
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Push Notifications using the Mobile Classic App</short_description>
+})(engine);
+]]></script>
+        <short_description>Push notifications must not be sent via the deprecated Mobile Classic app</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-14 05:23:26</sys_created_on>
         <sys_id>b58571a597fa2110b05bb08fe153af67</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Push Notifications using the Mobile Classic App</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_b58571a597fa2110b05bb08fe153af67</sys_update_name>
@@ -55,4 +57,15 @@ That means:
         <sys_updated_on>2024-01-14 11:47:42</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=b58571a597fa2110b05bb08fe153af67"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>b58571a597fa2110b05bb08fe153af67</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>0a9775ca538b4330b21f6d5d2d41a05a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

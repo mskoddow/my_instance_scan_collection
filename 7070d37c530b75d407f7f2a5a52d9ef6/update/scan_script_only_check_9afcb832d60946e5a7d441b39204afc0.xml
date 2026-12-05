@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If unpublished articles are shown in the knowledge portal, the system property glide.knowman.section.view_roles.stagesAndRoles defines which roles see articles in custom workflow states, in the format "workflow state:[roles];". Every additional role gives users access to content that has not been published.
+
+The check reports the system property glide.knowman.section.view_roles.stagesAndRoles if it does not exist, contains no role or contains a role other than admin and knowledge_admin. Roles are read from the brackets of all workflow states; a value without brackets is read as a comma-separated list of roles. Case and whitespace around the entries are ignored.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/servicenow-platform/knowledge-management/r_KnowledgeProperties.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Roles that can view articles in custom states are not restricted</name>
+        <priority>3</priority>
+        <resolution_details>Restrict the roles of all workflow states in the system property glide.knowman.section.view_roles.stagesAndRoles to admin and knowledge_admin.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_9afcb832d60946e5a7d441b39204afc0','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.knowman.section.view_roles.stagesAndRoles';
+	const arrAllowedRoles = ['admin', 'knowledge_admin'];
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase();
+		let arrRoleLists       = [strPropertyValue];
+
+		//format "workflow state:[roles];": collect the role lists of all brackets
+		if (strPropertyValue.indexOf('[') !== -1) {
+			arrRoleLists = (strPropertyValue.match(/\[[^\]]*\]/g) || [])
+				.map((strBracket) => strBracket.slice(1, -1));
+		}
+
+		const arrRoles = arrRoleLists
+			.join(',')
+			.split(',')
+			.map((strRole) => strRole.trim())
+			.filter((strRole) => strRole.length > 0);
+
+		blnHasFinding =
+			arrRoles.length === 0 ||
+			arrRoles.some((strRole) => !arrAllowedRoles.includes(strRole));
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Only admin and knowledge_admin should see articles in custom workflow states in </short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:37</sys_created_on>
+        <sys_id>9afcb832d60946e5a7d441b39204afc0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Roles that can view articles in custom states are not restricted</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_9afcb832d60946e5a7d441b39204afc0</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:37</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=9afcb832d60946e5a7d441b39204afc0"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9afcb832d60946e5a7d441b39204afc0</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>b8f47476c5134799a095e1771a84b1f5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.basicauth.required.jsonv2" is not set to the recommended value of "true", then this will disable Basic Authentication for JSONv2 format export processor. This also happens when combined with a wrong role within the guest_user related property (For example a high privileged user such as Admin). This will lead to unauthenticated access to instance data.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=basic-auth-jsonv2-requests.html</documentation_url>
+        <description>The JSONv2 processor returns table data in JSON format. If the system property glide.basicauth.required.jsonv2 is not true, the processor does not require basic authentication, and requests without login run in the context of the guest user. If the guest user has more privileges than intended through a misconfigured role, for example admin, unauthenticated attackers can retrieve instance data. If the property does not exist, the platform uses the fallback value false.
+
+The check reports the system property glide.basicauth.required.jsonv2 if it is not of type true|false or string or if its value is not true. If the property does not exist, the check also reports a finding and notes this in the finding details.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-jsonv2-request-authorization.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>JSONv2 Request Authorization is not enabled</name>
+        <name>Basic authentication is not required for JSONv2 requests</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.basicauth.required.jsonv2" is set to "true".</resolution_details>
+        <resolution_details>Create the system property glide.basicauth.required.jsonv2 (type true|false) if it does not exist, and set it to true. Before doing so, check whether integrations use the JSONv2 processor without authentication and switch them to authenticated requests. ServiceNow documents this property as a safe harbor property: once changed, the value cannot be reverted.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_cd59c8a71b32591058200fa7624bcba7','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.basicauth.required.jsonv2';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.basicauth.required.jsonv2';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>JSONv2 Request Authorization is not enabled</short_description>
+        <short_description>Requests to the JSONv2 processor must require authentication</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 06:26:23</sys_created_on>
         <sys_id>cd59c8a71b32591058200fa7624bcba7</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>JSONv2 Request Authorization is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_cd59c8a71b32591058200fa7624bcba7</sys_update_name>
@@ -60,13 +62,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=cd59c8a71b32591058200fa7624bcba7"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>cd59c8a71b32591058200fa7624bcba7</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:54:45</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
         <sys_id>ad0c702583c15210c1321429feaad3c1</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:54:45</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

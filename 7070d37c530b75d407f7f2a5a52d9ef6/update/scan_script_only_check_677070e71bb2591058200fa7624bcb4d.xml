@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.stax.whitelist_enabled" is not set to the recommended value of "true", then all external entities are allowed. This could lead to External Entities Expansion (XXE) attacks.</description>
-        <documentation_url>https://docs.servicenow.com/bundle/quebec-platform-administration/page/administer/security/reference/disable-entity-expansion.html</documentation_url>
+        <description>If entity resolution is allowed in the streaming parser XMLDocument2 through the system property glide.stax.allow_entity_resolution, the system property glide.stax.whitelist_enabled defines whether external entities can only be loaded from the fully qualified domain names listed in glide.xml.entity.whitelist. If the property is not set to true, all external entities are resolved. Attackers can use this for XML External Entity (XXE) attacks and expand data exponentially until all resources of the instance are consumed.
+
+The check verifies that the system property glide.stax.whitelist_enabled has the type true | false or string and the value true. Case and leading or trailing spaces are ignored. Any other value or type is reported. A missing property is reported as well, because the documentation states that all external entities are allowed if the property does not exist. The value of glide.stax.allow_entity_resolution is not considered.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-xmldoc2-entity-validation-with-entity-expansion.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>XMLdoc2 entity validation with allowlistDisable Entity Expansion</name>
+        <name>Allowlist for external XML entities in XMLDocument2 is disabled</name>
         <priority>1</priority>
-        <resolution_details>Ensure the property "glide.stax.whitelist_enabled" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.stax.whitelist_enabled to true. If the property does not exist, create it with the type true | false. Add only the trusted fully qualified domain names from which external entities may be loaded to the system property glide.xml.entity.whitelist. If no customization requires entity expansion, also disable it completely by setting glide.stax.allow_entity_resolution to false. Note that these are safe harbor properties whose values cannot be reverted once changed.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_677070e71bb2591058200fa7624bcb4d','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.stax.whitelist_enabled';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.stax.whitelist_enabled';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>XMLdoc2 entity validation with allowlistDisable Entity Expansion</short_description>
+        <short_description>XMLDocument2 should only resolve external XML entities from domains on an allowl</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:17:29</sys_created_on>
         <sys_id>677070e71bb2591058200fa7624bcb4d</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>XMLdoc2 entity validation with allowlistDisable Entity Expansion</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_677070e71bb2591058200fa7624bcb4d</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:17</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=677070e71bb2591058200fa7624bcb4d"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>677070e71bb2591058200fa7624bcb4d</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>2b54807c60f740fa945af885d30c4868</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

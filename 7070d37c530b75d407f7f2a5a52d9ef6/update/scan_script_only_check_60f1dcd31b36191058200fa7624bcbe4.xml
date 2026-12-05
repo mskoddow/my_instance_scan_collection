@@ -2,53 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property enforces sanitization behavior of translated_html fields on a global level for field assignments. If "com.glide.security.check_unsanitized_html" is not set to the recommended value of "enforce", then an attacker could be able to execute arbitrary javascript in the victim's browser (XSS attacks).</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=check-unsanitized-html.html</documentation_url>
+        <description>Fields of type translated_html contain HTML that is rendered in the browser. The system property com.glide.security.check_unsanitized_html controls on a global level whether values are sanitized when they are assigned to such fields. Without the value enforce, unsanitized content is at most logged, so an attacker can inject JavaScript through such fields that runs in the browser of other users (cross-site scripting).
+
+The check verifies the system property com.glide.security.check_unsanitized_html. It reports the property if its type is not string or its value is not enforce. A missing property is also reported, because the documented fallback value is log_only.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-check-unsanitized-html.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Sanitization of translated HTML Fields is disabled</name>
+        <name>Sanitization of translated HTML fields is not enforced</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "com.glide.security.check_unsanitized_html" is set to "enforce".</resolution_details>
+        <resolution_details>Set the system property com.glide.security.check_unsanitized_html to enforce, and create it with type string if it is missing. This is a safe harbor property: once changed, the value cannot be reverted. Use the value log_only beforehand to see in the log which content would be sanitized, and test the affected forms.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_60f1dcd31b36191058200fa7624bcbe4','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'com.glide.security.check_unsanitized_html';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'com.glide.security.check_unsanitized_html';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			_strPropertyType !== 'string' || 
-			_strPropertyValue !== 'enforce';
+		blnHasFinding =
+			strPropertyType !== 'string' ||
+			strPropertyValue !== 'enforce';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>Sanitization of translated HTML Fields is disabled</short_description>
+})(engine);
+]]></script>
+        <short_description>Sanitization of translated_html fields must be enforced globally</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:25:33</sys_created_on>
         <sys_id>60f1dcd31b36191058200fa7624bcbe4</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Sanitization of translated HTML Fields is disabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_60f1dcd31b36191058200fa7624bcbe4</sys_update_name>
@@ -58,13 +61,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=60f1dcd31b36191058200fa7624bcbe4"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>60f1dcd31b36191058200fa7624bcbe4</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:32:29</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
         <sys_id>abe63ce983815210c1321429feaad3fb</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:32:29</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

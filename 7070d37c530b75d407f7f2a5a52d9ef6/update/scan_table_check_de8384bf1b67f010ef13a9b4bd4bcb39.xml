@@ -3,41 +3,43 @@
         <active>true</active>
         <advanced>true</advanced>
         <category>manageability</category>
-        <conditions/>
-        <description>When two Script Includes exist with the same name in the same scope, when those script includes are called it is unreliable as to which Script Include will actually be instantiated.</description>
-        <documentation_url>http://docs.servicenow.com/csh?topicname=c_ScriptIncludes.html</documentation_url>
+        <conditions table="sys_script_include">active=true<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+        </conditions>
+        <description>The API name of a Script Include consists of the application scope and the name, e.g. global.MyUtils. If two active Script Includes have the same API name, it is unpredictable which of them is instantiated when the Script Include is called, so the behaviour of the calling scripts can change without any change to their code.
+
+The check reports every active Script Include [sys_script_include] whose API name (api_name) is also used by at least one other active Script Include.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/api-reference/scripts/c_ScriptIncludes.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Duplicated Script Include Names</name>
+        <name>Script Include API name is used more than once</name>
         <priority>2</priority>
-        <resolution_details>Ensure all your Script Includes have unique names. Rename any script include with a duplicate name with a unique name.</resolution_details>
+        <resolution_details>Give each Script Include a unique name within its scope. Rename or deactivate the duplicate and adjust the calling scripts accordingly.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_de8384bf1b67f010ef13a9b4bd4bcb39','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-    var gaScriptInclude = new GlideAggregate('sys_script_include');
-	
-    gaScriptInclude.addQuery('api_name', current.api_name);
-    gaScriptInclude.addAggregate('COUNT');
-    gaScriptInclude.query();
-    gaScriptInclude.next();
+	const gaScriptInclude = new GlideAggregate('sys_script_include');
 
-    if (gaScriptInclude.getAggregate('COUNT') >= 2) {
-        engine.finding.increment();
-		
-		engine.finding.count = gaScriptInclude.getAggregate('COUNT');
+	gaScriptInclude.addQuery('api_name', current.getValue('api_name'));
+	gaScriptInclude.addQuery('active', true);
+	gaScriptInclude.addAggregate('COUNT');
+	gaScriptInclude.query();
+
+	if (gaScriptInclude.next() && parseInt(gaScriptInclude.getAggregate('COUNT'), 10) >= 2) {
+		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>Duplicated Script Include Names</short_description>
+
+})(engine);
+]]></script>
+        <short_description>Script Include API names must be unique</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2021-11-07 15:04:20</sys_created_on>
         <sys_id>de8384bf1b67f010ef13a9b4bd4bcb39</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Duplicated Script Include Names</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_de8384bf1b67f010ef13a9b4bd4bcb39</sys_update_name>
@@ -47,4 +49,15 @@
         <use_manifest>false</use_manifest>
     </scan_table_check>
     <sys_translated_text action="delete_multiple" query="documentkey=de8384bf1b67f010ef13a9b4bd4bcb39"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>de8384bf1b67f010ef13a9b4bd4bcb39</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:42</sys_created_on>
+        <sys_id>dea583b47bc14071819c93e18e6e5a95</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:42</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

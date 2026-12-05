@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>security</category>
+        <conditions table="sys_report">is_published=true^ORrolesLIKEpublic^type!=list<item endquery="false" field="is_published" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item endquery="false" field="roles" goto="false" newquery="false" operator="LIKE" or="true" value="public"/>
+            <item display_value="List" endquery="false" field="type" goto="false" newquery="false" operator="!=" or="false" value="list"/>
+        </conditions>
+        <description>Published reports and reports shared with the role public can be opened by unauthenticated users. Except for list reports, reports display aggregated data without applying the ACLs of the underlying records, so that their content is visible to everyone who knows the URL.
+
+The check reports reports (table sys_report) that are published or whose roles contain "public", except reports of type list.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/now-intelligence/reporting/t_PublishAReport.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Report is published or shared with the public role</name>
+        <priority>2</priority>
+        <resolution_details>Unpublish the reported reports and share them with the required roles, groups or users instead.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_6a304fe662b048159cb4245c24da657e','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>Reports should not be accessible without login</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:45</sys_created_on>
+        <sys_id>6a304fe662b048159cb4245c24da657e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Report is published or shared with the public role</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_6a304fe662b048159cb4245c24da657e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:45</sys_updated_on>
+        <table>sys_report</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=6a304fe662b048159cb4245c24da657e"/>
+</record_update>

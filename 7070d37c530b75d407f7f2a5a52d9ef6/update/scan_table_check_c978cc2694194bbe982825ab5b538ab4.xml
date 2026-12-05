@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>user_experience</category>
+        <conditions table="kb_knowledge">workflow_state=published^valid_toRELATIVELT@dayofweek@ago@1<item display_value="Published" endquery="false" field="workflow_state" goto="false" newquery="false" operator="=" or="false" value="published"/>
+            <item endquery="false" field="valid_to" goto="false" newquery="false" operator="RELATIVE" or="false" value="LT@dayofweek@ago@1"/>
+        </conditions>
+        <description>A published knowledge article whose "Valid to" date has passed is no longer shown to users, but it stays in the state Published. Relevant articles disappear unnoticed, and outdated articles are not retired, which degrades the quality of the knowledge base.
+
+The check reports published knowledge articles (table kb_knowledge) whose "Valid to" date is yesterday or earlier.</description>
+        <documentation_url>https://www.servicenow.com/docs/csh?topicname=article-validity.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Published knowledge article has a "Valid to" date in the past</name>
+        <priority>4</priority>
+        <resolution_details>Review the reported articles and either extend their "Valid to" date or retire them.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_c978cc2694194bbe982825ab5b538ab4','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>Published knowledge articles should be valid or retired</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:46</sys_created_on>
+        <sys_id>c978cc2694194bbe982825ab5b538ab4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Published knowledge article has a "Valid to" date in the past</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_c978cc2694194bbe982825ab5b538ab4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:46</sys_updated_on>
+        <table>kb_knowledge</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=c978cc2694194bbe982825ab5b538ab4"/>
+</record_update>

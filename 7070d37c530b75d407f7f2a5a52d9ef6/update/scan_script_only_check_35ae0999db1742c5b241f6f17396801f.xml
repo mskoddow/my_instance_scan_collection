@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>Accounts that the basic authentication restriction detects for the first time get the default decision of the system property glide.authenticate.basic_auth.restriction.default_decision. Its default "Maintain current login" keeps the basic authentication API login and thereby the bypass of multi-factor authentication. ServiceNow recommends "Revoke Basic Auth API login", which blocks the basic authentication API login and keeps the UI login.
+
+The check reports the system property glide.authenticate.basic_auth.restriction.default_decision if it does not exist or its value does not start with "Revoke" (case is ignored). The check only runs when the basic authentication restriction is active, i.e. when the system property glide.authenticate.basic_auth.restriction.active is true.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enable-basic-auth-restriction.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Default decision for basic auth accounts does not revoke API login</name>
+        <priority>2</priority>
+        <resolution_details>Set the system property glide.authenticate.basic_auth.restriction.default_decision to "Revoke Basic Auth API login".</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_35ae0999db1742c5b241f6f17396801f','')=='' &amp;&amp; gs.getProperty('glide.authenticate.basic_auth.restriction.active','')=='true'</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.authenticate.basic_auth.restriction.default_decision';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding = strPropertyValue.indexOf('revoke') !== 0;
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Accounts detected by the basic authentication restriction should lose the API lo</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:31</sys_created_on>
+        <sys_id>35ae0999db1742c5b241f6f17396801f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Default decision for basic auth accounts does not revoke API login</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_35ae0999db1742c5b241f6f17396801f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:31</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=35ae0999db1742c5b241f6f17396801f"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>35ae0999db1742c5b241f6f17396801f</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>05753d322889412182072df03fba0851</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

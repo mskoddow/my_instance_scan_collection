@@ -2,38 +2,41 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>ServiceNow provides a feature to load the standalone Virtual Agent web client to onto a browser via URL link: https://instance.service-now.com/$sn-va-web-client-app.do or via iFrame (if embedding into a web page). But this web client is by default accessible publicly (even for unauthenticated users) even though the topics are not made public.</description>
+        <description>The standalone Virtual Agent web client can be opened directly through the URL /$sn-va-web-client-app.do or embedded in a web page through an iframe. If the page is registered as public in the table sys_public, unauthenticated visitors can load the client, even if no topics are made public. This increases the attack surface of the instance and can disclose information about the Virtual Agent and its configuration.
+
+The check reports an active record in the table sys_public with Page = $sn-va-web-client-app.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0716436</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Standalone Virtual Agent Page is publicly accessible</name>
+        <name>Standalone Virtual Agent web client is publicly accessible</name>
         <priority>4</priority>
-        <resolution_details>Remove the record with "Page" = "$sn-va-web-client-app" from table "sys_public"</resolution_details>
+        <resolution_details>Deactivate or delete the record with Page = $sn-va-web-client-app in the table sys_public so that unauthenticated visitors are redirected to the login. If a public Virtual Agent is intended, review which topics are available without login and mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_1a0551881b066110ef13a9b4bd4bcbd6','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-    var _grPublicPage = new GlideRecord('sys_public');
+	const grPublicPage = new GlideRecord('sys_public');
 
-	_grPublicPage.addEncodedQuery('pageSTARTSWITH$^page=$sn-va-web-client-app^active=true');
-	_grPublicPage.setLimit(1);
-	_grPublicPage.query();
+	grPublicPage.addEncodedQuery('pageSTARTSWITH$^page=$sn-va-web-client-app^active=true');
+	grPublicPage.setLimit(1);
+	grPublicPage.query();
 
-	if (_grPublicPage.next()) {
-		engine.finding.setCurrentSource(_grPublicPage);
+	if (grPublicPage.next()) {
+		engine.finding.setCurrentSource(grPublicPage);
 		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Standalone Virtual Agent Page is publicly accessible</short_description>
+})(engine);
+]]></script>
+        <short_description>The standalone Virtual Agent web client must not be accessible without login</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-02 04:26:42</sys_created_on>
         <sys_id>1a0551881b066110ef13a9b4bd4bcbd6</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Standalone Virtual Agent Page is publicly accessible</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_1a0551881b066110ef13a9b4bd4bcbd6</sys_update_name>
@@ -41,4 +44,15 @@
         <sys_updated_on>2024-01-14 11:47:29</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=1a0551881b066110ef13a9b4bd4bcbd6"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>1a0551881b066110ef13a9b4bd4bcbd6</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>b8179b7065344c36a75e96fe1dcf39f1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

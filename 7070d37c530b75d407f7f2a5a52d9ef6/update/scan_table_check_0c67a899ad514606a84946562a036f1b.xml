@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>manageability</category>
+        <conditions table="ecc_agent">status=Down^ORvalidated!=true<item endquery="false" field="status" goto="false" newquery="false" operator="=" or="false" value="Down"/>
+            <item display_value="Yes" endquery="false" field="validated" goto="false" newquery="false" operator="!=" or="true" value="true"/>
+        </conditions>
+        <description>A MID Server that is down does not process its queue, so that Discovery, integrations and orchestration activities assigned to it fail or wait. A MID Server that is not validated does not process any work at all, and it may also be an unknown MID Server that registered with the credentials of the MID Server user.
+
+The check reports MID Servers (table ecc_agent) with status "Down" or whose Validated value is not "true".</description>
+        <documentation_url>https://www.servicenow.com/docs/r/it-operations-management/validate-mid-server.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>MID Server is down or not validated</name>
+        <priority>3</priority>
+        <resolution_details>Restart or repair the reported MID Servers, validate MID Servers that are known and trusted, and delete MID Server records that are no longer used.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_0c67a899ad514606a84946562a036f1b','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>MID Servers should be up and validated</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:43</sys_created_on>
+        <sys_id>0c67a899ad514606a84946562a036f1b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MID Server is down or not validated</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_0c67a899ad514606a84946562a036f1b</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:43</sys_updated_on>
+        <table>ecc_agent</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=0c67a899ad514606a84946562a036f1b"/>
+</record_update>

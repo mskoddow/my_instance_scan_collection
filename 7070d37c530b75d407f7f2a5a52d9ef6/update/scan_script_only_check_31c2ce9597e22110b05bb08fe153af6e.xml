@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.angular.legacy" is not set to the recommended value of "false", then older prepatched angularJS versions are used. This could potentially lead to security risks arising from attacks on vulnerabilities discovered in outdated AngularJS library versions. This property was introduced for Quebec to patch angularJS security issues in versions 1.4 and 1.5.11. The system property is a failsafe in case any organizations depend on the non-patched versions of angularJS to run their custom implementations.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=r_AvailableSystemProperties.html</documentation_url>
+        <description>If the system property glide.angular.legacy is not false, the instance uses older, unpatched AngularJS versions. The property was introduced with the Quebec release to patch security issues in AngularJS 1.4 and 1.5.11 and only serves as a fallback for custom implementations that depend on the unpatched versions. With the old versions, known vulnerabilities of the library remain exploitable, for example for cross-site scripting.
+
+The check reports the system property glide.angular.legacy if it is not of type true|false or string or if its value is not false. If the property does not exist, the check also reports a finding and notes this in the finding details.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-legacy-angularjs-behavior.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Legacy AngularJS Behavior is enabled</name>
+        <name>Legacy AngularJS behavior is enabled</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.angular.legacy" is set to "false".</resolution_details>
+        <resolution_details>Create the system property glide.angular.legacy (type true|false) if it does not exist, and set it to false. Afterwards, test custom Service Portal widgets and UI Pages that use AngularJS.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_31c2ce9597e22110b05bb08fe153af6e','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-  
-	var _strPropertyName = 'glide.angular.legacy"';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.angular.legacy';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>Legacy AngularJS Behavior is enabled</short_description>
+
+})(engine);
+]]></script>
+        <short_description>The patched AngularJS libraries must be used (glide.angular.legacy = false)</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-01 01:26:08</sys_created_on>
         <sys_id>31c2ce9597e22110b05bb08fe153af6e</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>Legacy AngularJS Behavior is enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_31c2ce9597e22110b05bb08fe153af6e</sys_update_name>
@@ -57,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:15</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=31c2ce9597e22110b05bb08fe153af6e"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>31c2ce9597e22110b05bb08fe153af6e</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>da5870aadafb46478105b5f001124dd0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

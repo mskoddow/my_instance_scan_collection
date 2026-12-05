@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If the system property glide.security.allow_unauth_roleless_acl is true, unauthenticated users can pass scripted ACLs that do not require a role, e.g. ACLs whose script only checks a condition. Data protected by such ACLs is then accessible without login, which was the cause of publicly reported data exposures of ServiceNow instances.
+
+The check reports the system property glide.security.allow_unauth_roleless_acl if its value is not false or its type is neither boolean nor string. A missing property is not reported, because the platform then uses the documented default value false.</description>
+        <documentation_url>https://appomni.com/ao-labs/a-technical-analysis-and-lessons-from-the-recent-service-now-misconfiguration-risks/</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Unauthenticated users pass roleless scripted ACLs</name>
+        <priority>2</priority>
+        <resolution_details>Set the system property glide.security.allow_unauth_roleless_acl to false, or delete the property so that the default value false applies.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_e1234217e43c47ff8c23c1b0db2fc9a8','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.security.allow_unauth_roleless_acl';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented default value false applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+	const blnHasFinding =
+		!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+		strPropertyValue !== 'false';
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Unauthenticated users must not pass scripted ACLs without roles</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:41</sys_created_on>
+        <sys_id>e1234217e43c47ff8c23c1b0db2fc9a8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Unauthenticated users pass roleless scripted ACLs</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_e1234217e43c47ff8c23c1b0db2fc9a8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:41</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=e1234217e43c47ff8c23c1b0db2fc9a8"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>e1234217e43c47ff8c23c1b0db2fc9a8</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>7fefa547163a4d3ab78fe95585415d01</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

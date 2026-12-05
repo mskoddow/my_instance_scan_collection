@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If the system property glide.authenticate.oauth.post.token.expiration.cookie_auth.disabled is not true, a session that was created with an OAuth access token can still be used with its session cookies after the token has expired. Whoever obtained such a cookie can keep working with the instance although the token is no longer valid, which undermines short token lifetimes and token revocation.
+
+The check verifies the system property glide.authenticate.oauth.post.token.expiration.cookie_auth.disabled. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-invalidate-session-after-oauth-token-expiration.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Session is not invalidated after OAuth token expiration</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property glide.authenticate.oauth.post.token.expiration.cookie_auth.disabled to true. Test integrations that rely on session cookies after the token expiration before changing the value.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_7ec18105afae4e30b49bdd652ee741c0','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.authenticate.oauth.post.token.expiration.cookie_auth.disabled';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Sessions created with an OAuth token must end when the token expires</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:35</sys_created_on>
+        <sys_id>7ec18105afae4e30b49bdd652ee741c0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Session is not invalidated after OAuth token expiration</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_7ec18105afae4e30b49bdd652ee741c0</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:35</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=7ec18105afae4e30b49bdd652ee741c0"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>7ec18105afae4e30b49bdd652ee741c0</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>1acd9e9fca2d44429d9d89bd4a1ed1e9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

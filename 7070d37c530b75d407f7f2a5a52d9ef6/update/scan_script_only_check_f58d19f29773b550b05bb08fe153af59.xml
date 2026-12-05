@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>When the system property "glide.enable.blacklist_password" is set to "true", the user's password is checked against a specific list of denylisted passwords. This prevents the user from using a password from a set of breached passwords. The administrator can maintain the list by inserting passwords into the Excluded Password table.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-enable-blacklisted-passwords-validation-check.html&amp;version=latest</documentation_url>
+        <description>If the system property glide.enable.blacklist_password is set to true, a new password is checked against the Excluded Password [blacklisted_password] table, which contains common and breached passwords. Without this check, users can choose easily guessable or already compromised passwords, which attackers try first in credential stuffing and brute force attacks.
+
+The check verifies that the system property glide.enable.blacklist_password has the type true | false or string and the value true. Case and leading or trailing spaces are ignored. Any other value or type is reported. A missing property is reported as well, because the documented fallback value is false. The number of records in the Excluded Password table is not checked.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enable-blacklisted-passwords-validation-check.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Validation Check for blacklisted Passwords is not enabled</name>
+        <name>Validation of passwords against the excluded password list is disabled</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.enable.blacklist_password" is set to "true"</resolution_details>
+        <resolution_details>Set the system property glide.enable.blacklist_password to true. If the property does not exist, create it with the type true | false. Make sure that the Excluded Password table contains at least 5,000 records; a predefined list can be imported through Password Policy &gt; Exclusion List Management.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_f58d19f29773b550b05bb08fe153af59','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.enable.blacklist_password';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'glide.enable.blacklist_password';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Validation Check for blacklisted Passwords is not enabled</short_description>
+        <short_description>New passwords must be checked against the list of excluded passwords</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-21 14:03:53</sys_created_on>
         <sys_id>f58d19f29773b550b05bb08fe153af59</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>Validation Check for blacklisted Passwords is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_f58d19f29773b550b05bb08fe153af59</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-21 14:04:29</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=f58d19f29773b550b05bb08fe153af59"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>f58d19f29773b550b05bb08fe153af59</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:39</sys_created_on>
+        <sys_id>d562619a4fcf43c5a621337c686d124c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:39</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

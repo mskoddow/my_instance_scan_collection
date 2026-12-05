@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If the system property com.glide.script.static_analysis.only_check_unauthenticated_users is true, the script static analysis only inspects scripts of unauthenticated users. Malicious code executed in the sessions of authenticated users, e.g. through a compromised account, is then not detected.
+
+The check reports the system property com.glide.script.static_analysis.only_check_unauthenticated_users if its value is not false or its type is neither boolean nor string. A missing property is not reported, because the platform then uses the documented default value false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/new-hardening-settings-for-baseline-nine.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Static analysis only checks unauthenticated users</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property com.glide.script.static_analysis.only_check_unauthenticated_users to false, or delete the property so that the default value false applies.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_20b3925b67194bc3abdcd525b7dd8e43','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'com.glide.script.static_analysis.only_check_unauthenticated_users';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented default value false applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+	const blnHasFinding =
+		!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+		strPropertyValue !== 'false';
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Static analysis must also check scripts executed by authenticated users</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:30</sys_created_on>
+        <sys_id>20b3925b67194bc3abdcd525b7dd8e43</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Static analysis only checks unauthenticated users</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_20b3925b67194bc3abdcd525b7dd8e43</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:30</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=20b3925b67194bc3abdcd525b7dd8e43"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>20b3925b67194bc3abdcd525b7dd8e43</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>b065fc04e8b949ffaa6dbf0270ad0c91</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

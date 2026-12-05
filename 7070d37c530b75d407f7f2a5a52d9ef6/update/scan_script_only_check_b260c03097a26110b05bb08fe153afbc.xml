@@ -2,50 +2,52 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>If "single currency mode" is enabled validate the FX records are using the correct currency.</description>
+        <description>In single-currency mode, all users see currency values in the same currency, which is defined by the system property glide.i18n.single_currency.code. Price field values that are stored in another currency or with another reference currency are converted at changing exchange rates and can therefore show unexpected amounts in forms, lists and reports.
+
+The check reports up to 100 records of the Price [fx_price] table whose currency or reference currency differs from the value of the system property glide.i18n.single_currency.code. It does not report anything if this property is empty or shorter than 2 characters. The check only runs when single-currency mode is enabled, i.e. when the system property glide.i18n.single_currency is true.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0751553</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Other Currencies than defined in the Single Currency Code found</name>
+        <name>Price record uses a currency other than the single currency</name>
         <priority>4</priority>
-        <resolution_details>Review found records and update them to use correct currency.</resolution_details>
+        <resolution_details>Review the reported records and update them to use the single currency as currency and reference currency. Set the reference currency and the system locale to the single currency to avoid rate conversions.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_b260c03097a26110b05bb08fe153afbc','')=='' &amp;&amp;(String(gs.getProperty('glide.i18n.single_currency', 'false')).trim() === 'true')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-    //validate all currency matches single currency code
-    var _strSingleCurrencyCode = String(gs.getProperty('glide.i18n.single_currency.code', '')).trim();
-	
-	if (_strSingleCurrencyCode.length < 2) {
+	//validate all currency matches single currency code
+	const strSingleCurrencyCode = String(gs.getProperty('glide.i18n.single_currency.code', '')).trim();
+
+	if (strSingleCurrencyCode.length < 2) {
 		return;
 	}
-	
-    var _grFxPrice   = new GlideRecord('fx_price');
-	var _numFindings = 0;
-    
-	_grFxPrice.addEncodedQuery(
-		'reference_currency!=' + _strSingleCurrencyCode + 
-		'^ORcurrency!=' + _strSingleCurrencyCode
-	);
-    _grFxPrice.query();
-    
-	while (_grFxPrice.next() && _numFindings < 100) {
-        engine.finding.setCurrentSource(_grFxPrice);
-        engine.finding.increment();
-		
-		_numFindings++;
-    }
 
-})(engine);]]></script>
-        <short_description>Other Currencies than defined in the Single Currency Code found</short_description>
+	const grFxPrice   = new GlideRecord('fx_price');
+	let numFindings = 0;
+
+	grFxPrice.addEncodedQuery(
+		`reference_currency!=${strSingleCurrencyCode}^ORcurrency!=${strSingleCurrencyCode}`
+	);
+	grFxPrice.query();
+
+	while (grFxPrice.next() && numFindings < 100) {
+		engine.finding.setCurrentSource(grFxPrice);
+		engine.finding.increment();
+
+		numFindings++;
+	}
+
+})(engine);
+]]></script>
+        <short_description>In single-currency mode, price records must use the configured single currency</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-29 02:39:37</sys_created_on>
         <sys_id>b260c03097a26110b05bb08fe153afbc</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Other Currencies than defined in the Single Currency Code found</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_b260c03097a26110b05bb08fe153afbc</sys_update_name>
@@ -53,4 +55,15 @@
         <sys_updated_on>2024-01-14 11:47:42</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=b260c03097a26110b05bb08fe153afbc"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>b260c03097a26110b05bb08fe153afbc</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>0f02717b511349c38053aebc87bb65a8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

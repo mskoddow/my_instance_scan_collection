@@ -3,31 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>manageability</category>
-        <conditions table="sys_ui_action">conditionISEMPTY<item endquery="false" field="condition" goto="false" newquery="false" operator="ISEMPTY" or="false" value=""/>
+        <conditions table="sys_ui_action">conditionISEMPTY^active=true<item endquery="false" field="condition" goto="false" newquery="false" operator="ISEMPTY" or="false" value=""/>
+            <item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
         </conditions>
-        <description>UI Actions without conditions may allow unintended users to update/delete records.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=t_EditingAUIAction.html</documentation_url>
+        <description>The condition of a UI Action is a server-side JavaScript statement that restricts when the button, link or context menu item appears. Without a condition, the UI Action is shown to every user who can open the form or list, independent of the record state and, unless roles are assigned to the UI Action, of the user's roles. Users can then run actions that are not intended for them or for the current state of the record, e.g. update or delete records.
+
+The check reports active UI Actions [sys_ui_action] with an empty Condition field.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-administration/t_EditingAUIAction.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>UI Actions without Conditions</name>
+        <name>UI Action has no condition</name>
         <priority>3</priority>
-        <resolution_details>Define conditions on UI Action to control its visibility to the intended users.</resolution_details>
+        <resolution_details>Add a condition to the UI Action that limits it to the intended users and record states, e.g. with gs.hasRole() or current.canWrite(). If the UI Action is meant to be always available, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_eb30cedc979f2110b05bb08fe153af6f','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>UI Actions without Conditions</short_description>
+        <script/>
+        <short_description>UI Actions should have a condition that restricts when they are shown</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-06-04 05:33:02</sys_created_on>
         <sys_id>eb30cedc979f2110b05bb08fe153af6f</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>UI Actions without Conditions</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_eb30cedc979f2110b05bb08fe153af6f</sys_update_name>

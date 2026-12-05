@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>An admin who impersonates another user gets access to the application data of that user. The system properties &lt;scope&gt;.impersonateCheck prevent this for the applications that support it. With the default value false, an admin can read sensitive data such as HR cases or employee goals by impersonating the employee, which may allow unauthorized data access.
+
+The check reports the system property &lt;scope&gt;.impersonateCheck for each active application of the documented list (sn_opp_market, sn_jny, sn_imt_vaccine, sn_imt_health_test, sn_hr_core, sn_egd_goals, sn_egd_core, sn_egd_act, sn_em, sn_talent_aia, sn_ecn) if it does not exist or its value is not true. In addition, every other system property whose name ends with .impersonateCheck and whose value is not true is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-prevent-impersonating-user-from-viewing-application-data.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Application data is not protected against impersonating users</name>
+        <priority>4</priority>
+        <resolution_details>Create or update the reported system properties with the value true. They can only be modified by the scoped administrator of the respective application.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_af4d95672b6a4d50ac0215ba4f18298c','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strSuffix          = '.impersonateCheck';
+	const arrDocumentedScopes = [
+		'sn_opp_market',
+		'sn_jny',
+		'sn_imt_vaccine',
+		'sn_imt_health_test',
+		'sn_hr_core',
+		'sn_egd_goals',
+		'sn_egd_core',
+		'sn_egd_act',
+		'sn_em',
+		'sn_talent_aia',
+		'sn_ecn',
+	];
+	const arrCheckedProperties = [];
+
+	//documented scopes: the property must exist with the value true if the application is active
+	arrDocumentedScopes.forEach((strScope) => {
+		if (!GlidePluginManager.isActive(strScope)) {
+			return;
+		}
+
+		const strPropertyName = `${strScope}${strSuffix}`;
+		const grProperty      = new GlideRecord('sys_properties');
+
+		arrCheckedProperties.push(strPropertyName);
+
+		if (grProperty.get('name', strPropertyName)) {
+			const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+			if (strPropertyValue !== 'true') {
+				engine.finding.setCurrentSource(grProperty);
+				engine.finding.setValue('finding_details', '');
+				engine.finding.increment();
+			}
+		}
+		else {
+			const grScope = new GlideRecord('sys_scope');
+
+			if (grScope.get('scope', strScope)) {
+				engine.finding.setCurrentSource(grScope);
+			}
+
+			engine.finding.setValue(
+				'finding_details',
+				`System Property "${strPropertyName}" does not exist`
+			);
+			engine.finding.increment();
+		}
+	});
+
+	//all other applications that provide the property
+	const grOtherProperty = new GlideRecord('sys_properties');
+
+	grOtherProperty.addQuery('name', 'ENDSWITH', strSuffix);
+	grOtherProperty.query();
+
+	while (grOtherProperty.next()) {
+		const strPropertyName  = grOtherProperty.getValue('name');
+		const strPropertyValue = String(grOtherProperty.getValue('value') || '').toLowerCase().trim();
+
+		if (!arrCheckedProperties.includes(strPropertyName) && strPropertyValue !== 'true') {
+			engine.finding.setCurrentSource(grOtherProperty);
+			engine.finding.setValue('finding_details', '');
+			engine.finding.increment();
+		}
+	}
+
+})(engine);
+]]></script>
+        <short_description>Impersonating users should not see the application data of the impersonated user</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:38</sys_created_on>
+        <sys_id>af4d95672b6a4d50ac0215ba4f18298c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Application data is not protected against impersonating users</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_af4d95672b6a4d50ac0215ba4f18298c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:38</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=af4d95672b6a4d50ac0215ba4f18298c"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>af4d95672b6a4d50ac0215ba4f18298c</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>b14e282b5f98488e996c356501f4708e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

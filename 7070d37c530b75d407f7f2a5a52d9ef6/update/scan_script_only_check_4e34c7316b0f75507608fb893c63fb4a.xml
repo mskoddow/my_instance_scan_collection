@@ -2,50 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Legacy behavior provided create/update access to tables that did not allow so. In order to prevent legacy customers from having applications broken when this scoped access behavior was patched, the property "glide.record.legacy_cross_scope_access_policy_in_script" was created. When 'true', cross scope access falls back onto legacy behavior (insecure). This property disables scope fencing, allowing scoped apps to access global script interfaces.&#13;
-&#13;
-It is best security practice to have scope fencing restrictions in place. Scoping ensures applications can only access resources with explicit access or within their scope, following the principle of least privilege. Disabling this feature could lead to confidentiality, availability, and integrity impacts.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-enable-gliderecord-scope-fencing-legacy-behavior.html&amp;version=latest</documentation_url>
+        <description>GlideRecord used to give scripts of scoped applications create and update access to tables of other scopes that were not configured for that level of access. To avoid breaking existing applications when this was fixed, ServiceNow introduced the system property glide.record.legacy_cross_scope_access_policy_in_script. When it is true, cross-scope access falls back to the insecure legacy behavior and scope fencing is disabled, so applications can access resources outside their scope. This violates the principle of least privilege and can affect confidentiality, integrity and availability.
+
+The check verifies the system property glide.record.legacy_cross_scope_access_policy_in_script. It reports the property if its type is not boolean or string or its value is not false. A missing property is also reported, because the documented fallback value is true.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enable-gliderecord-scope-fencing-legacy-behavior.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Scope Fencing Legacy Behavior for GlideRecord is enabled</name>
+        <name>Legacy cross-scope access for GlideRecord is enabled</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.record.legacy_cross_scope_access_policy_in_script" is set to "false".</resolution_details>
+        <resolution_details>Set the system property glide.record.legacy_cross_scope_access_policy_in_script to false, and create it with type true | false if it is missing. Beforehand check whether scoped applications rely on the legacy behavior, and grant the required access through the application access settings of the target tables or through cross-scope privileges.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_4e34c7316b0f75507608fb893c63fb4a','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-	
-	var _strPropertyName = 'glide.record.legacy_cross_scope_access_policy_in_script';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = false;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false'
+
+	const strPropertyName = 'glide.record.legacy_cross_scope_access_policy_in_script';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>Scope Fencing Legacy Behavior for GlideRecord is enabled</short_description>
+
+})(engine);
+]]></script>
+        <short_description>Cross-scope access through GlideRecord must not fall back to the legacy behavior</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-12 12:11:33</sys_created_on>
         <sys_id>4e34c7316b0f75507608fb893c63fb4a</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Scope Fencing Legacy Behavior for GlideRecord is enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_4e34c7316b0f75507608fb893c63fb4a</sys_update_name>
@@ -53,4 +60,15 @@ It is best security practice to have scope fencing restrictions in place. Scopin
         <sys_updated_on>2024-01-14 14:35:16</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=4e34c7316b0f75507608fb893c63fb4a"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>4e34c7316b0f75507608fb893c63fb4a</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:32</sys_created_on>
+        <sys_id>d4dd5478a3e04f198ddf1c68cd699338</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:32</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

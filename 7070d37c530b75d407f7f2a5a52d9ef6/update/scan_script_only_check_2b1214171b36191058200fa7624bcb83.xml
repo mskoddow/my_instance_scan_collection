@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Use the glide.email.inbound.convert_html_inline_attachment_references property to specify whether to convert inbound email HTML so email images appear in the email HTML body preview. If "glide.email.inbound.convert_html_inline_attachment_references" is not set to the recommended value of false, then images will be rendered in email HTML body preview. This functionality will only be enabled when "glide.email.read.active" is also set to "true". The images may contain malicious javascript which may lead to the execution of a cross-site scripting attack.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:convert-inbound-email-html&amp;version=latest</documentation_url>
+        <description>If the property is active, the instance converts the HTML of inbound emails so that embedded images (cid references to attachments) are shown in the HTML body preview. The HTML and the images come from arbitrary external senders. If they are rendered in the user interface, crafted content can contain malicious script code and enable cross-site scripting (XSS) attacks. The default value of the property is true.
+
+The check verifies the system property glide.email.inbound.convert_html_inline_attachment_references. The expected value is false and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported. The check only runs when the instance reads inbound emails, i.e. when the system property glide.email.read.active is true.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-administration/r_AdditionalProperties.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Converting HTML in inbound Emails is not deactivated</name>
+        <name>Image references in inbound email HTML are converted inline</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.email.inbound.convert_html_inline_attachment_references" is set to "false".</resolution_details>
+        <resolution_details>Set the system property glide.email.inbound.convert_html_inline_attachment_references to false and create it if it does not exist. Embedded images are then shown as broken cid links in the preview. The display depends on the setting at the time an email was received, so emails that were already received do not change.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_2b1214171b36191058200fa7624bcb83','')=='' &amp;&amp;(String(gs.getProperty('glide.email.read.active', '')).trim() === 'true')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.email.inbound.convert_html_inline_attachment_references';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.email.inbound.convert_html_inline_attachment_references';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>Converting HTML in inbound Emails is not deactivated</short_description>
+        <short_description>Image references in the HTML of inbound emails must not be converted inline</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:26:17</sys_created_on>
         <sys_id>2b1214171b36191058200fa7624bcb83</sys_id>
         <sys_mod_count>7</sys_mod_count>
         <sys_name>Converting HTML in inbound Emails is not deactivated</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_2b1214171b36191058200fa7624bcb83</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:15</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=2b1214171b36191058200fa7624bcb83"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>2b1214171b36191058200fa7624bcb83</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>5c723ebb0f824e2d93f0e2707c361b84</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

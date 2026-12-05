@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>Several applications store their data in primary tables outside the application, e.g. HR data in the Task table. The system properties glide.enforce_security_scope.&lt;scope&gt; control that only the ACLs of the application are evaluated for this data. If such a property is not true, also the generic ACLs of the shared table apply, which can give users access to application data they should not see.
+
+The check reports every system property whose name starts with glide.enforce_security_scope. and whose value is not true. Properties that do not exist are not reported, because they are only provided by the respective applications.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-application-specific-acls-only-for-application-data.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Application-specific security scope is not enforced</name>
+        <priority>3</priority>
+        <resolution_details>Set the reported system properties to true. Test the application beforehand, because not all applications are designed to work in this configuration.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_d96c5e1531f04456850179ab6b836f28','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const grProperty = new GlideRecord('sys_properties');
+
+	grProperty.addQuery('name', 'STARTSWITH', 'glide.enforce_security_scope.');
+	grProperty.query();
+
+	while (grProperty.next()) {
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		if (strPropertyValue !== 'true') {
+			engine.finding.setCurrentSource(grProperty);
+			engine.finding.increment();
+		}
+	}
+
+})(engine);
+]]></script>
+        <short_description>Application data in shared tables must be protected by application-specific ACLs</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:40</sys_created_on>
+        <sys_id>d96c5e1531f04456850179ab6b836f28</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Application-specific security scope is not enforced</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_d96c5e1531f04456850179ab6b836f28</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:40</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=d96c5e1531f04456850179ab6b836f28"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>d96c5e1531f04456850179ab6b836f28</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>7e2fd30459d743da9936d890c27481c5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

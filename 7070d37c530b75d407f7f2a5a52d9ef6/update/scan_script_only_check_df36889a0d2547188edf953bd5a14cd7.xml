@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>Documents of Document Management whose classification is listed in the system property com.snc.documents.permalink.allowed_classifications, as well as documents without classification, are accessible to unauthenticated users who know the permalink. If the list contains other classifications such as "restricted" or "confidential", sensitive documents become publicly accessible.
+
+The check reports the system property com.snc.documents.permalink.allowed_classifications if its comma-separated list contains an entry other than "public". Case and whitespace around the entries are ignored. A missing or empty property is not reported, because then no classification allows public access.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-use-document-classification-to-limit-publicly-accessible-documents.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Document permalinks are allowed for non-public classifications</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property com.snc.documents.permalink.allowed_classifications to public.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_df36889a0d2547188edf953bd5a14cd7','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'com.snc.documents.permalink.allowed_classifications';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property no classification allows public access
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+	const arrEntries       = strPropertyValue
+		.split(',')
+		.map((strEntry) => strEntry.trim())
+		.filter((strEntry) => strEntry.length > 0);
+
+	if (arrEntries.some((strEntry) => strEntry !== 'public')) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Only documents classified as public should be accessible through permalinks</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:41</sys_created_on>
+        <sys_id>df36889a0d2547188edf953bd5a14cd7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Document permalinks are allowed for non-public classifications</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_df36889a0d2547188edf953bd5a14cd7</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:41</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=df36889a0d2547188edf953bd5a14cd7"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>df36889a0d2547188edf953bd5a14cd7</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>f264b1296f504c5da4faf0892f8c1e76</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

@@ -2,49 +2,51 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property determines whether an instance will allow an un-authenticated user to run a UI macro. If "glide.ui.ng.authenticate_before_process" is not set to the recommended value of "true", then it will allow an unauthenticated user to run a UI macro. The default value of this property applies to releases up to and including Utah, the default is changed in future release versions.</description>
+        <description>The system property glide.ui.ng.authenticate_before_process determines whether a request to process a UI Macro requires authentication first. If it is not true, unauthenticated users can run UI Macros. As UI Macros contain Jelly and script code that reads data or renders content, this can disclose information or make functions available without login. The default value of the property was insecure up to and including the Utah release and was changed in later releases.
+
+The check verifies the system property glide.ui.ng.authenticate_before_process. It reports the property if its type is not boolean or string or its value is not true. A missing property is not reported.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Running UI Macros for an unauthenticated Users is possible</name>
+        <name>UI Macros can be run by unauthenticated users</name>
         <priority>1</priority>
-        <resolution_details>Ensure the property "glide.ui.ng.authenticate_before_process" does not exist inthe "sys_properties table" or exists in the "sys_properties" table and is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.ui.ng.authenticate_before_process to true, or delete it so that the default value of the release applies. Test public pages that include UI Macros with an unauthenticated user.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_14ead65b8364a610c1321429feaad380','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.ui.ng.authenticate_before_process';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = false;
+	const strPropertyName = 'glide.ui.ng.authenticate_before_process';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>Running UI Macros for an unauthenticated Users is possible</short_description>
+        <short_description>UI Macros must only be run by authenticated users</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2025-04-02 06:58:19</sys_created_on>
         <sys_id>14ead65b8364a610c1321429feaad380</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Running UI Macros for an unauthenticated Users is possible</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_14ead65b8364a610c1321429feaad380</sys_update_name>
@@ -52,4 +54,15 @@
         <sys_updated_on>2025-04-02 07:00:39</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=14ead65b8364a610c1321429feaad380"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>14ead65b8364a610c1321429feaad380</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>9cde0448400a48c5b19ec33dcd64af9e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

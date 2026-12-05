@@ -2,31 +2,39 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>In general, for a single record only a few Workflow context will be running. If a high number of Workflow context are active, this often indicates an issue on the starting conditions of your Workflow. More then 10 active Workflow context is considered being a high number. </description>
+        <description>Usually only a few workflow contexts run at the same time for a single record. A high number of active workflow contexts mostly indicates faulty start conditions, e.g. a workflow that starts again with every update of the record. The consequences are duplicate approvals, tasks and notifications as well as unnecessary load on the workflow engine.
+
+The check reports every record with more than 10 workflow contexts in the table wf_context with Active = true and State = executing, counted per value of the field id (the record the workflow runs for); the finding refers to the record itself. Records whose table does not exist are skipped.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0538528</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>High Number of Workflows running for a single Record</name>
+        <name>More than 10 workflows are running for a single record</name>
         <priority>2</priority>
-        <resolution_details>Resolve the high number of triggered Workflow context and investigate the starting conditions of your Workflow and correct where necessary.</resolution_details>
+        <resolution_details>Review the running workflow contexts of the reported record and cancel the superfluous ones. Then correct the start conditions of the affected workflows so that a workflow starts only once per record.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_072324aa1bc55110ef13a9b4bd4bcb6a','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var grCountWfContext = new GlideAggregate('wf_context');
-	
+	const grCountWfContext = new GlideAggregate('wf_context');
+
 	grCountWfContext.addEncodedQuery('active=true^state=executing');
 	grCountWfContext.groupBy('id');
 	grCountWfContext.addAggregate('COUNT');
 	grCountWfContext.query();
 
 	while (grCountWfContext.next()) {
-		if (grCountWfContext.getAggregate('COUNT') > 10) {
-			var grWfContext = new GlideRecord('wf_context');
-			
-			if (grWfContext.get('id', grCountWfContext.id)) {
-				var grScanFinding = new GlideRecord(grWfContext.getValue('table'));
+		if (parseInt(grCountWfContext.getAggregate('COUNT'), 10) > 10) {
+			const grWfContext = new GlideRecord('wf_context');
+
+			if (grWfContext.get('id', grCountWfContext.getValue('id'))) {
+				const strTableName = String(grWfContext.getValue('table') || '');
+
+				if (!strTableName || !gs.tableExists(strTableName)) {
+					continue;
+				}
+
+				const grScanFinding = new GlideRecord(strTableName);
 
 				if (grScanFinding.get(grWfContext.getValue('id'))) {
 					engine.finding.setCurrentSource(grScanFinding);
@@ -36,15 +44,16 @@
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>High Number of Workflows running for a single Record</short_description>
+})(engine);
+]]></script>
+        <short_description>No more than 10 workflows should run at the same time for a single record</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-04 05:55:29</sys_created_on>
         <sys_id>072324aa1bc55110ef13a9b4bd4bcb6a</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>High Number of Workflows running for a single Record</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_072324aa1bc55110ef13a9b4bd4bcb6a</sys_update_name>
@@ -52,4 +61,15 @@
         <sys_updated_on>2024-01-14 11:47:27</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=072324aa1bc55110ef13a9b4bd4bcb6a"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>072324aa1bc55110ef13a9b4bd4bcb6a</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>761c27b5379449718ec989b5fb584ea4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

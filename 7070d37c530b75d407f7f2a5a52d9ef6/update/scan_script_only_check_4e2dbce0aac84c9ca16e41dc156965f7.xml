@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If the system property glide.ais.ingestion.ignore_catalog_variables_read_roles is true, AI Search indexes all catalog variables regardless of their read roles. Values of restricted variables can then be found by users who are not allowed to read them.
+
+The check reports the system property glide.ais.ingestion.ignore_catalog_variables_read_roles if its value is not false or its type is neither boolean nor string. A missing property is not reported, because the platform then uses the documented default value false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-read-roles-for-catalog-variable-search.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Catalog variable search ignores read roles</name>
+        <priority>4</priority>
+        <resolution_details>Set the system property glide.ais.ingestion.ignore_catalog_variables_read_roles to false, or delete the property so that the default value false applies.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_4e2dbce0aac84c9ca16e41dc156965f7','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.ais.ingestion.ignore_catalog_variables_read_roles';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented default value false applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+	const blnHasFinding =
+		!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+		strPropertyValue !== 'false';
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Catalog variables with read roles must not be indexed for search</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:33</sys_created_on>
+        <sys_id>4e2dbce0aac84c9ca16e41dc156965f7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Catalog variable search ignores read roles</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_4e2dbce0aac84c9ca16e41dc156965f7</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:33</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=4e2dbce0aac84c9ca16e41dc156965f7"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>4e2dbce0aac84c9ca16e41dc156965f7</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:32</sys_created_on>
+        <sys_id>852727f8403d4e119da7bafe6de42248</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:32</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

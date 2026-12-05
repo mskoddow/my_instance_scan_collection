@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If the system property "glide.basicauth.required.databrokerrestapiprocessor" is not set to the recommended value of "true", then basic authorization is not required for all inbound Data Broker Rest API requests. This could lead to unauthenticated information disclosure from the instance.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-data-broker-rest-api-authorization.html&amp;version=latest</documentation_url>
+        <description>The system property glide.basicauth.required.databrokerrestapiprocessor controls whether inbound requests to the Data Broker REST API require basic authentication. If it is not set to true, requests without credentials are not rejected, which can lead to unauthenticated disclosure of data from the instance.
+
+The check verifies the system property glide.basicauth.required.databrokerrestapiprocessor and expects the value true with the type boolean or string. It reports the property if it has another value or type, and it reports a missing property, because the documented fallback value without the property is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-data-broker-rest-api-authorization.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Authorization for XML Output Requests is not enforced</name>
+        <name>Basic authentication for Data Broker REST API requests is not enforced</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.basicauth.required.databrokerrestapiprocessor" is set to "true"</resolution_details>
+        <resolution_details>Set the system property glide.basicauth.required.databrokerrestapiprocessor to true and create it with the type true | false if it does not exist. This is a safe harbor property: once it has been changed, the value cannot be reverted. Before the change, verify that no integration uses the Data Broker REST API without authentication.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_6fbea18897ff3910b05bb08fe153af6d','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.basicauth.required.databrokerrestapiprocessor';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'glide.basicauth.required.databrokerrestapiprocessor';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Authorization for XML Output Requests is not enforced</short_description>
+        <short_description>Inbound requests to the Data Broker REST API must require basic authentication</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-13 02:15:49</sys_created_on>
         <sys_id>6fbea18897ff3910b05bb08fe153af6d</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Authorization for XML Output Requests is not enforced</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_6fbea18897ff3910b05bb08fe153af6d</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:17</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=6fbea18897ff3910b05bb08fe153af6d"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>6fbea18897ff3910b05bb08fe153af6d</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>2b1d4b9bd8724caeaad462b3665f52c1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

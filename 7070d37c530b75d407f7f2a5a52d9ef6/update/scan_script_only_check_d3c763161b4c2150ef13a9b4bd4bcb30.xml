@@ -2,45 +2,48 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Users in inactive Groups are still receiving Roles from these Groups.</description>
+        <description>Users keep the roles of a group even after the group has been set to inactive. Deactivating a group to withdraw permissions from its members therefore does not have the intended effect: the members keep roles they should no longer have, and the role concept becomes hard to trace.
+
+The check reports every inactive group (table sys_user_group) that has at least one active user as a member in the table sys_user_grmember. Each affected group is reported once.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0696820</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Inactive Groups with active Users</name>
+        <name>Inactive group has active members</name>
         <priority>2</priority>
-        <resolution_details>Remove active users from all inactive Groups.</resolution_details>
+        <resolution_details>Remove all active users from the inactive group. Check beforehand whether the users need the roles of the group through another group. If the group is still needed, activate it again.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_d3c763161b4c2150ef13a9b4bd4bcb30','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _gaGroupMember = new GlideAggregate('sys_user_grmember');
+	const gaGroupMember = new GlideAggregate('sys_user_grmember');
 
-	_gaGroupMember.groupBy('group');
-	_gaGroupMember.addEncodedQuery(
+	gaGroupMember.groupBy('group');
+	gaGroupMember.addEncodedQuery(
 		'groupISNOTEMPTY^group.sys_idISNOTEMPTY^group.active=false^' +
 		'userISNOTEMPTY^user.sys_idISNOTEMPTY^user.active=true'
-	)
-	_gaGroupMember.query();
+	);
+	gaGroupMember.query();
 
-	while (_gaGroupMember.next()) {
-		var _grGroup = _gaGroupMember.group.getRefRecord();
+	while (gaGroupMember.next()) {
+		const grGroup = gaGroupMember.group.getRefRecord();
 
-		if (_grGroup.isValidRecord()) {
-			engine.finding.setCurrentSource(_grGroup);
-			engine.finding.increment();		
+		if (grGroup.isValidRecord()) {
+			engine.finding.setCurrentSource(grGroup);
+			engine.finding.increment();
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Inactive Groups with active Users</short_description>
+})(engine);
+]]></script>
+        <short_description>Inactive groups must not have active users as members</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-12-31 04:48:33</sys_created_on>
         <sys_id>d3c763161b4c2150ef13a9b4bd4bcb30</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Inactive Groups with active Users</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_d3c763161b4c2150ef13a9b4bd4bcb30</sys_update_name>
@@ -48,4 +51,15 @@
         <sys_updated_on>2024-01-14 11:47:44</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=d3c763161b4c2150ef13a9b4bd4bcb30"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>d3c763161b4c2150ef13a9b4bd4bcb30</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>61e51151f9c6406c97fe758798d3b86b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

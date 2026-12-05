@@ -2,57 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>By default, content that you copy in the mobile app remains on your device clipboard even when the mobile application is running in the background. &#13;
-Set the value of the system property "glide.sg.clear_pasteboard_when_backgrounded" to 'true' to clear the clipboard information when the application is running in the background.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=configure-copy-paste.html</documentation_url>
+        <description>By default, content copied in the ServiceNow mobile app remains on the clipboard of the device, even when the app runs in the background, and can be shared with other apps. Other apps on the device can read the clipboard and thus obtain credentials, personal data or other confidential data from the instance.
+
+The check verifies the system property glide.sg.clear_pasteboard_when_backgrounded. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/mobile/configure-copy-paste.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Clipboard on Mobile Apps is not cleared when sent to background</name>
+        <name>Mobile app does not clear the clipboard when sent to the background</name>
         <priority>3</priority>
-        <resolution_details>Make sure the system property "glide.sg.clear_pasteboard_when_backgrounded" is set to "true".&#13;
-</resolution_details>
+        <resolution_details>Set the system property glide.sg.clear_pasteboard_when_backgrounded to true and create it with type true | false if it does not exist. Note that the app then also blocks sharing content with other apps. The setting discourages moving data out of the mobile app but does not prevent it completely; use Mobile Application Management or Mobile Device Management for stronger protection.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_944620b297417110b05bb08fe153af67','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.sg.clear_pasteboard_when_backgrounded';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'glide.sg.clear_pasteboard_when_backgrounded';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Clipboard on Mobile Apps is not cleared when sent to background</short_description>
+        <short_description>The mobile app must clear the clipboard when it is sent to the background</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-09-06 17:09:44</sys_created_on>
         <sys_id>944620b297417110b05bb08fe153af67</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Clipboard on Mobile Apps is not cleared when sent to background</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_944620b297417110b05bb08fe153af67</sys_update_name>
@@ -62,13 +62,13 @@ Set the value of the system property "glide.sg.clear_pasteboard_when_backgrounde
     <sys_translated_text action="delete_multiple" query="documentkey=944620b297417110b05bb08fe153af67"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>944620b297417110b05bb08fe153af67</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:45:27</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
         <sys_id>d1e9b02183c15210c1321429feaad3b3</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:45:27</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

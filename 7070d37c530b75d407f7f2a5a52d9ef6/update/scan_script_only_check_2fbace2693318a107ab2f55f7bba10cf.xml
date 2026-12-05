@@ -2,56 +2,59 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>The use of notification activities introduces unnecessary rigidity in your workflow management and maintenance. Notifications used within workflows cannot have templates, and subscriptions cannot be managed consistently.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=r_CreateEvent.html&amp;version=latest</documentation_url>
+        <description>A Notification activity sends an email directly from the workflow. Such notifications are defined inside the workflow and are not managed like regular email notifications: they cannot use email templates, and subscriptions to them cannot be managed consistently. Changing the content or the recipients requires a change of the workflow, which makes maintenance rigid.
+
+The check reports custom workflow versions (wf_workflow_version records that are not part of the baseline according to UpdateVersionAPI) that are active and contain at least one activity based on the Notification activity definition (sys_id 0a6c97790a0a0b2756919eb960284334).</description>
+        <documentation_url>https://www.servicenow.com/docs/r/build-workflows/workflow-activities/r_CreateEvent.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Workflows with Notification Activities</name>
+        <name>Active workflow contains a Notification activity</name>
         <priority>3</priority>
-        <resolution_details>De-couple workflows from notifications by raising events from your workflows, and triggering nofifications from these events.</resolution_details>
+        <resolution_details>Replace the Notification activity with a Create Event activity that queues an event, and send the email with an email notification that is triggered by this event. If the direct notification is intended, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_2fbace2693318a107ab2f55f7bba10cf','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function(engine, finding) {
-    
-    var _grWfActivities      = new GlideAggregate('wf_activity');
-	var _objUpdateVersionAPI = new global.UpdateVersionAPI();
+        <script><![CDATA[(function(engine) {
 
-    _grWfActivities.addEncodedQuery(
+	const grWfActivities      = new GlideAggregate('wf_activity');
+	const objUpdateVersionAPI = new global.UpdateVersionAPI();
+
+	grWfActivities.addEncodedQuery(
 		'activity_definition=0a6c97790a0a0b2756919eb960284334^workflow_version.active=true'
 	);
-    _grWfActivities.groupBy('workflow_version');
-    _grWfActivities.addAggregate('COUNT');
-    _grWfActivities._query();
+	grWfActivities.groupBy('workflow_version');
+	grWfActivities.addAggregate('COUNT');
+	grWfActivities._query();
 
-    while (_grWfActivities._next()) {
-        if (_grWfActivities.getAggregate('COUNT') > 0) {
-            var _grWfVersion = new GlideRecord('wf_workflow_version');
+	while (grWfActivities._next()) {
+		if (parseInt(grWfActivities.getAggregate('COUNT'), 10) > 0) {
+			const grWfVersion = new GlideRecord('wf_workflow_version');
 
-			_grWfVersion.addQuery('sys_id', _grWfActivities.getValue('workflow_version'));
-			_grWfVersion.setLimit(1);
-			_grWfVersion._query();
+			grWfVersion.addQuery('sys_id', grWfActivities.getValue('workflow_version'));
+			grWfVersion.setLimit(1);
+			grWfVersion._query();
 
-			var _arrCustomArtifactSysIDs = _objUpdateVersionAPI.getCustomerFileIds(_grWfVersion);
+			const arrCustomArtifactSysIDs = objUpdateVersionAPI.getCustomerFileIds(grWfVersion);
 
-			if (_arrCustomArtifactSysIDs.length === 1) { 
-				if (_grWfVersion.get(_arrCustomArtifactSysIDs[0])) {
-					finding.setCurrentSource(_grWfVersion);
-					finding.increment();
+			if (arrCustomArtifactSysIDs.length === 1) {
+				if (grWfVersion.get(arrCustomArtifactSysIDs[0])) {
+					engine.finding.setCurrentSource(grWfVersion);
+					engine.finding.increment();
 				}
 			}
-        }
-    }
+		}
+	}
 
-})(engine, finding);]]></script>
-        <short_description>Workflows with Notification Activities</short_description>
+})(engine);
+]]></script>
+        <short_description>Workflows should create events instead of sending notifications directly</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-04-29 08:48:33</sys_created_on>
         <sys_id>2fbace2693318a107ab2f55f7bba10cf</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Workflows with Notification Activities</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_2fbace2693318a107ab2f55f7bba10cf</sys_update_name>
@@ -59,4 +62,15 @@
         <sys_updated_on>2024-05-01 11:02:27</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=2fbace2693318a107ab2f55f7bba10cf"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>2fbace2693318a107ab2f55f7bba10cf</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>eb36838668f34dd6965ab98c354ba1b8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

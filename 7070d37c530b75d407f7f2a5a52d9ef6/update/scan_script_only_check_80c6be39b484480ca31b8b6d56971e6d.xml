@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The system property glide.guest.session_timeout defines after how many minutes of inactivity the sessions of unauthenticated users (guest sessions) end. Large values increase the number of sessions the instance keeps in memory, which can affect its availability, e.g. when many anonymous requests are sent to public pages.
+
+The check verifies the system property glide.guest.session_timeout. A finding is reported when the property is neither of type string nor of type integer, or its value is not a whole number between 0 and 30. A missing property is not reported, because the platform then uses the documented default value 30.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-timeout-guest-sessions.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Guest session timeout exceeds 30 minutes</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property glide.guest.session_timeout to 30 or a lower whole number, or delete the property so that the default value 30 applies. If the instance keeps too many sessions in memory, the value can be lowered to 5.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_80c6be39b484480ca31b8b6d56971e6d','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.guest.session_timeout';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented default value 30 applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+	const numPropertyValue = parseInt(strPropertyValue, 10);
+
+	const blnHasFinding =
+		!['integer', 'string'].includes(strPropertyType) ||
+		!/^-?\d+$/.test(strPropertyValue) ||
+		isNaN(numPropertyValue) ||
+		numPropertyValue > 30 ||
+		numPropertyValue < 0;
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Inactive guest sessions should end after 30 minutes or less</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:36</sys_created_on>
+        <sys_id>80c6be39b484480ca31b8b6d56971e6d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Guest session timeout exceeds 30 minutes</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_80c6be39b484480ca31b8b6d56971e6d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:36</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=80c6be39b484480ca31b8b6d56971e6d"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>80c6be39b484480ca31b8b6d56971e6d</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>c8b84199ddd4465d9f4e45f512e98e24</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

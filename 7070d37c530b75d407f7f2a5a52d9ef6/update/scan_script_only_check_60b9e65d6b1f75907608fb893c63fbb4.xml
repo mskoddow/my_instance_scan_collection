@@ -2,51 +2,60 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This configuration will enforce max lifespan on active guest HTTP sessions irrespective of inactive timeout. The configured value is in minutes and the value of zero will disable timing out the active sessions. A larger maximum lifespan could allow an attacker to persist a stolen session for longer, increasing the scope of a security incident. This particular property is limited to UI session timeout.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-limit-ui-active-session-life-span.html&amp;version=latest</documentation_url>
+        <description>The system property glide.ui.active.session.life_span enforces a maximum lifespan in minutes on active, authenticated UI sessions, regardless of the inactivity timeout. The value 0 disables this limit, and so does a missing property, because the platform then uses the fallback value 0. The longer a session may stay active, the longer an attacker can keep using a stolen session, which increases the impact of a security incident.
+
+The check reports the system property glide.ui.active.session.life_span if it is not of type integer or if its value is not a number between 1 and 720. The value 0 therefore causes a finding. If the property does not exist, the check also reports a finding and notes this in the finding details.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-limit-ui-active-session-life-span.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Invalid Value for maximum Session Live Span</name>
+        <name>Maximum lifespan of active UI sessions is not between 1 and 720 minutes</name>
         <priority>3</priority>
-        <resolution_details>Set the system property "glide.ui.active.session.life_span" to a value greater than 0 and less than or equal to 720.</resolution_details>
+        <resolution_details>Set the system property glide.ui.active.session.life_span (type integer) to a value between 1 and 720, and create it if it does not exist. Choose a value greater than the inactivity timeout defined in glide.ui.session_timeout (default 30 minutes). Inform users that they have to log in again once this time has elapsed.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_60b9e65d6b1f75907608fb893c63fbb4','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.ui.active.session.life_span';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = false;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			_strPropertyType !== 'integer' || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue > 720 ||
-			_numPropertyValue < 0;
+	const strPropertyName = 'glide.ui.active.session.life_span';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
+
+		blnHasFinding =
+			strPropertyType !== 'integer' ||
+			isNaN(numPropertyValue) ||
+			numPropertyValue > 720 ||
+			numPropertyValue < 1;
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
-		engine.finding.increment();		
-	}	
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
 
-})(engine);]]></script>
-        <short_description>Invalid Value for maximum Session Live Span</short_description>
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The maximum lifespan of active UI sessions must be limited to 1 to 720 minutes</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-23 07:36:38</sys_created_on>
         <sys_id>60b9e65d6b1f75907608fb893c63fbb4</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Invalid Value for maximum Session Live Span</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_60b9e65d6b1f75907608fb893c63fbb4</sys_update_name>
@@ -54,4 +63,15 @@
         <sys_updated_on>2024-01-14 11:47:36</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=60b9e65d6b1f75907608fb893c63fbb4"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>60b9e65d6b1f75907608fb893c63fbb4</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>bc13f41843d44406af7ec11a5987249d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

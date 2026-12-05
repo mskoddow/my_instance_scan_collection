@@ -2,55 +2,51 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>When the system property "com.snc.process_flow.reporting.require_flow_access" is set to a value of "true", there is an additional access check for a user trying to read a flow context. A user must have access to the parent flow to be able to read the flow context. There may be minor information disclosure if this property is not set securely. </description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-restrict-flow-context-read-access.html&amp;version=latest</documentation_url>
+        <description>Flow contexts, i.e. the individual executions of a flow, contain runtime data such as inputs, outputs and intermediate results of the steps. If the system property com.snc.process_flow.reporting.require_flow_access is set to true, the platform additionally checks whether a user has access to the parent flow before the user can read the flow context. Without this check, users can read contexts of flows they are not authorized for, which leads to minor information disclosure.
+
+The check reports the system property com.snc.process_flow.reporting.require_flow_access if its type is neither boolean nor string or its value is not true (case and surrounding spaces are ignored). If the property does not exist, no finding is created, because the documented fallback value true applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-restrict-flow-context-read-access.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Flow Context Read Access is not restricted</name>
+        <name>Read access to flow contexts is not restricted to users with flow access</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "com.snc.process_flow.reporting.require_flow_access" is set to "true"</resolution_details>
+        <resolution_details>Set the system property com.snc.process_flow.reporting.require_flow_access to true. Then verify that users who monitor flow executions still have read access to the flows they need.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_4938a40b83411210c1321429feaad322','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'com.snc.process_flow.reporting.require_flow_access';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'com.snc.process_flow.reporting.require_flow_access';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
-	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Flow Context Read Access is not restricted</short_description>
+        <short_description>Reading a flow context must require read access to its parent flow</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-10-09 04:19:03</sys_created_on>
         <sys_id>4938a40b83411210c1321429feaad322</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>Flow Context Read Access is not restricted</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_4938a40b83411210c1321429feaad322</sys_update_name>
@@ -60,13 +56,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=4938a40b83411210c1321429feaad322"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>4938a40b83411210c1321429feaad322</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-09 04:19:13</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
         <sys_id>7f38640b83411210c1321429feaad36c</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-09 04:19:13</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

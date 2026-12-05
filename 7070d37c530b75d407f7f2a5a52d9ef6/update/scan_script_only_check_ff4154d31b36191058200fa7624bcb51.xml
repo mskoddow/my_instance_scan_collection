@@ -2,55 +2,55 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Administrators can configure account recovery (ACR) to perform recovery activities such as addressing SSO misconfiguration or expired certificates with local logins. If ACR is enabled and no or only one user is enrolled for ACR then there is a risk of a blocked instance as no user can login and troubleshoot.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=sso-acct-recovery.html</documentation_url>
-        <finding_type>scan_finding</finding_type>
-        <name>Account Recovery with less than 2 enrolled users activated</name>
-        <priority>1</priority>
-        <resolution_details>Ensure at least two users are enrolled to ACR in case the property "glide.sso.acr.enabled" is set to "true".
+        <description>With account recovery (ACR), administrators can bypass single sign-on and log in locally, for example to fix an SSO misconfiguration or an expired certificate. When ACR is enabled and SSO is active, local interactive logins with user name and password are disabled. If no or only one user is enrolled for ACR, the instance can be locked: if SSO fails and the only ACR user is not available or locked out, nobody can log in and fix the problem.
 
-CAUTTION
-Enabling ACR disables the local interactive logins (username or password based) when SSO is enabled to your instances!</resolution_details>
+The check verifies the system property glide.sso.acr.enabled. If it has the type boolean and the value true, the check counts the records of the table acr_user with account_recovery_enabled = true whose user is active and not locked out, and reports a finding when there are fewer than two. If the property does not exist, has a type other than boolean or a value other than true, nothing is reported. The check only runs when the plugin com.snc.integration.sso.multi.installer is active and the system property glide.authenticate.multisso.enabled is true.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/authentication/sso-acct-recovery.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Account recovery is enabled but fewer than two users are enrolled</name>
+        <priority>1</priority>
+        <resolution_details>Enroll at least two active administrators as ACR users, preferably from different teams, and make sure they have set up a local password and multi-factor authentication. Note that enabling ACR disables local interactive logins when SSO is active on the instance.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_ff4154d31b36191058200fa7624bcb51','')=='' &amp;&amp; (GlidePluginManager.isActive('com.snc.integration.sso.multi.installer') &amp;&amp;  gs.getProperty('glide.authenticate.multisso.enabled', '') == 'true')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.sso.acr.enabled';
-	var _grProperty      = new GlideRecord('sys_properties');
+	const strPropertyName = 'glide.sso.acr.enabled';
+	const grProperty      = new GlideRecord('sys_properties');
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
 		//ACR is enabled now check how many users are enrolled for that
-		if (_strPropertyType !== 'boolean' && _strPropertyValue === 'true') {
-			var _grUser = new GlideRecord('acr_user');
-			
-			_grUser.addEncodedQuery(
+		if (strPropertyType === 'boolean' && strPropertyValue === 'true') {
+			const grUser = new GlideRecord('acr_user');
+
+			grUser.addEncodedQuery(
 				'account_recovery_enabled=true^' +
 				'acr_user.active=true^' +
 				'acr_user.locked_out=false'
 			);
-			_grUser.setLimit(2);
-			_grUser.query();
+			grUser.setLimit(2);
+			grUser.query();
 
-			if (_grUser.getRowCount() < 2) {
-				engine.finding.increment();	
+			if (grUser.getRowCount() < 2) {
+				engine.finding.increment();
 			}
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Account Recovery with less than 2 enrolled users activated</short_description>
+})(engine);
+]]></script>
+        <short_description>With account recovery enabled, at least two active, not locked out users must be</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:22:46</sys_created_on>
         <sys_id>ff4154d31b36191058200fa7624bcb51</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Account Recovery with less than 2 enrolled users activated</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_ff4154d31b36191058200fa7624bcb51</sys_update_name>
@@ -58,4 +58,15 @@ Enabling ACR disables the local interactive logins (username or password based) 
         <sys_updated_on>2024-01-26 17:06:15</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=ff4154d31b36191058200fa7624bcb51"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ff4154d31b36191058200fa7624bcb51</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:40</sys_created_on>
+        <sys_id>25e05832582d43c3a1b131350a7c523a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:40</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

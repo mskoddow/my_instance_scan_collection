@@ -2,21 +2,23 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>When you create ACLs, if no roles are specified and the com.glide.explicit_roles plugin is active, ServiceNow will automatically add the "snc_internal" role to the ACL.  This can lead to unintended data exposure if you add later a business role like "itil" and forget to remove the "snc_internal" role as still all internal user will pass the ACL check.  The same applies to the "snc_external" role for all scenarios with access by external users.</description>
+        <description>When the Explicit Roles plugin (com.glide.explicit_roles) is active, newly created ACLs without a role requirement are automatically assigned the role snc_internal. If a business role such as itil is added later and snc_internal is not removed, all internal users still pass the ACL, because one of the listed roles is sufficient for the role check. The intended restriction has no effect and data is exposed unintentionally. The same applies to the role snc_external for access by external users.
+
+The check reports active ACLs of type record that have the role snc_internal or snc_external and at least one further role. The further roles are listed in the finding details. The check only runs when the plugin com.glide.explicit_roles is active.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Explicit Roles along with additional Roles in ACLs</name>
+        <name>ACL has snc_internal or snc_external in addition to other roles</name>
         <priority>2</priority>
-        <resolution_details>Remove the "snc_external" / "snc_internal" role if there are already roles in the corresponding ACL that manage access properly.</resolution_details>
+        <resolution_details>Remove the role snc_internal or snc_external from the reported ACL if the other roles already control access correctly. If the ACL is intended to grant access to all internal or external users, remove the superfluous business roles instead, or mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_98ac534393b982107ab2f55f7bba10cd','')=='' &amp;&amp; GlidePluginManager.isActive('com.glide.explicit_roles')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grAcl = new GlideRecord('sys_security_acl');
+	const grAcl = new GlideRecord('sys_security_acl');
 
-	_grAcl.addEncodedQuery(
+	grAcl.addEncodedQuery(
 		'active=true' +
 		'^type=record' +
 		'^RLQUERY' +
@@ -25,45 +27,44 @@
 			'sys_user_role.nameINsnc_internal,snc_external' +
 		'^ENDRLQUERY'
 	);
-	_grAcl.query();
+	grAcl.query();
 
+	while (grAcl.next()) {
+		const grAclRole          = new GlideRecord('sys_security_acl_role');
+		const arrAdditionalRoles = [];
 
-	while (_grAcl.next()) {
-		var _grAclRole          = new GlideRecord('sys_security_acl_role');
-		var _arrAdditionalRoles = [];
+		grAclRole.addQuery('sys_security_acl', grAcl.getUniqueValue());
+		grAclRole.addQuery('sys_user_role.name', 'NOT IN', ['snc_internal','snc_external']);
+		grAclRole.query();
 
-		_grAclRole.addQuery('sys_security_acl', _grAcl.getUniqueValue());
-		_grAclRole.addQuery('sys_user_role.name', 'NOT IN', ['snc_internal','snc_external']);
-		_grAclRole.query();
+		while (grAclRole.next()) {
+			const strRoleName = grAclRole.sys_user_role.name.toString();
 
-		while (_grAclRole.next()) {
-			var _strRoleName = _grAclRole.sys_user_role.name.toString();
-
-			if (_arrAdditionalRoles.indexOf(_strRoleName) === -1) {
-				_arrAdditionalRoles.push(_strRoleName);
+			if (!arrAdditionalRoles.includes(strRoleName)) {
+				arrAdditionalRoles.push(strRoleName);
 			}
 		}
 
-		if (_arrAdditionalRoles.length > 0) {
-			engine.finding.setCurrentSource(_grAcl);
-			engine.finding.increment();
+		if (arrAdditionalRoles.length > 0) {
+			engine.finding.setCurrentSource(grAcl);
 			engine.finding.setValue(
 				'finding_details',
-				'The following roles are available in addition to "snc_internal" and ' +
-				'"snc_external" which can lead to security vulnerabilities: ' + _arrAdditionalRoles
-			);            			
+				`The following roles are available in addition to "snc_internal" and "snc_external" which can lead to security vulnerabilities: ${arrAdditionalRoles.join(', ')}`
+			);
+			engine.finding.increment();
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Explicit Roles along with additional Roles in ACLs</short_description>
+})(engine);
+]]></script>
+        <short_description>ACLs with business roles should not additionally contain snc_internal or snc_ext</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-05-01 04:04:44</sys_created_on>
         <sys_id>98ac534393b982107ab2f55f7bba10cd</sys_id>
         <sys_mod_count>14</sys_mod_count>
         <sys_name>Explicit Roles along with additional Roles in ACLs</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_98ac534393b982107ab2f55f7bba10cd</sys_update_name>
@@ -73,13 +74,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=98ac534393b982107ab2f55f7bba10cd"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>98ac534393b982107ab2f55f7bba10cd</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-06 12:44:27</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
         <sys_id>d31f3a4283491610c1321429feaad3f6</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-06 12:44:27</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

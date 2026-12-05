@@ -2,59 +2,52 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Time in seconds for a secure token to expire. When the user session expires, the secure token expires with it, unless the "allowing reuse of expired tokens are allowed" property is enabled, and its within the time frame described by this property. This token is used to prevent cross site request forgery attacks. (default is 86400 seconds or 1 day).</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-anti-csrf-token-validation-time.html&amp;version=latest</documentation_url>
+        <description>Anti-CSRF tokens protect against cross-site request forgery, where an attacker makes a logged-in user send requests to the instance without noticing. Normally the token expires together with the session. If the reuse of expired tokens is allowed, the system property glide.security.csrf_previous.time_limit defines for how many seconds an expired token is still accepted. A longer time frame increases the risk that a stolen token is reused for unauthorized actions. ServiceNow recommends 86400 seconds (1 day).
+
+The check reports the system property glide.security.csrf_previous.time_limit if its type is not integer or its value is not exactly 86400. A missing property is not reported, because the documented fallback value 86400 applies when the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-anti-csrf-token-validation-time.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Anti-CSRF Token Validation Time is not set to 1 Day</name>
+        <name>Validity of expired anti-CSRF tokens is not set to 1 day</name>
         <priority>3</priority>
-        <resolution_details>Ensure glide.security.csrf_previous.time_limit is set to 86400 secs (1 day).</resolution_details>
+        <resolution_details>Set the system property glide.security.csrf_previous.time_limit to 86400 (type integer), or delete the property so that the fallback value 86400 applies. If a shorter time frame is intended, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_b89462d183851210c1321429feaad34c','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.security.csrf_previous.time_limit';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			_strPropertyType !== 'integer' || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue !== 86400;
+	const strPropertyName = 'glide.security.csrf_previous.time_limit';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented fallback value 86400 applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
 
-		_hasFinding = true;
-	}	
-	
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+	const numPropertyValue = parseInt(strPropertyValue, 10);
+
+	const blnHasFinding =
+		strPropertyType !== 'integer' ||
+		isNaN(numPropertyValue) ||
+		numPropertyValue !== 86400;
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
 		engine.finding.increment();
-	}	
+	}
 
-})(engine);]]></script>
-        <short_description>Anti-CSRF Token Validation Time is not set to 1 Day</short_description>
+})(engine);
+]]></script>
+        <short_description>The system property glide.security.csrf_previous.time_limit must be set to 86400</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-10-04 02:53:04</sys_created_on>
         <sys_id>b89462d183851210c1321429feaad34c</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Anti-CSRF Token Validation Time is not set to 1 Day</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_b89462d183851210c1321429feaad34c</sys_update_name>
@@ -64,13 +57,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=b89462d183851210c1321429feaad34c"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>b89462d183851210c1321429feaad34c</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 02:53:24</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
         <sys_id>b1a4ae5183851210c1321429feaad36b</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 02:53:24</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

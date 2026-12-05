@@ -2,56 +2,53 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>performance</category>
-        <description>Configure the property "sn_kb_social_qa.max_subscriptions_per_user_daily" to limit the max number subscriptions a user can subscribe to in a day.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=sc-limit-max-subscriptions-per-user-per-day.html</documentation_url>
+        <description>In Social Q&amp;A of Knowledge Management, users can subscribe to questions and then receive notifications on their activity. Without an effective daily limit, a user or an automated script can create a very large number of subscriptions in a short time. This creates unnecessary records and notifications and can exhaust instance resources (denial of service).
+
+The check verifies the system property sn_kb_social_qa.max_subscriptions_per_user_daily. It reports a finding when the property exists and its type is not integer, its value is not numeric, or the value is greater than 500 or less than 0. If the property does not exist, there is no finding, because the documented fallback value 500 applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-limit-max-subscriptions-per-user-per-day.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Number of Q&amp;A Subscriptions per Day is more than 500</name>
+        <name>Daily limit of Q&amp;A subscriptions per user is greater than 500</name>
         <priority>3</priority>
-        <resolution_details>Make sure the system property "sn_kb_social_qa.max_subscriptions_per_user_daily" is set to a value of 500 or less.</resolution_details>
+        <resolution_details>Set the system property sn_kb_social_qa.max_subscriptions_per_user_daily (type integer) to a value of 500 or less.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_5b240d9497db2110b05bb08fe153aff0','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'sn_kb_social_qa.max_subscriptions_per_user_daily';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			_strPropertyType !== 'integer' || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue > 500 || 
-			_numPropertyValue < 0;
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'sn_kb_social_qa.max_subscriptions_per_user_daily';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
+
+		blnHasFinding =
+			strPropertyType !== 'integer' ||
+			isNaN(numPropertyValue) ||
+			numPropertyValue > 500 ||
+			numPropertyValue < 0;
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
-	}	
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
-	}	
-})(engine);]]></script>
-        <short_description>Number of Q&amp;A Subscriptions per Day is more than 500</short_description>
+
+		engine.finding.increment();
+	}
+})(engine);
+]]></script>
+        <short_description>The system property sn_kb_social_qa.max_subscriptions_per_user_daily must not be</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-06-04 01:10:33</sys_created_on>
         <sys_id>5b240d9497db2110b05bb08fe153aff0</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Number of Q&amp;A Subscriptions per Day is more than 500</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_5b240d9497db2110b05bb08fe153aff0</sys_update_name>
@@ -61,13 +58,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=5b240d9497db2110b05bb08fe153aff0"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>5b240d9497db2110b05bb08fe153aff0</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-08 11:35:47</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:32</sys_created_on>
         <sys_id>41920db683cdd610c1321429feaad350</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-08 11:35:47</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:32</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

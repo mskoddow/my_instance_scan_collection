@@ -2,56 +2,49 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If system property "glide.sg.allow_rooted_jailbroken_device" is not set to the recommended value of "false", then the mobile app will allow users to use the app from jailbroken or rooted mobile devices. Jailbroken or rooted mobile devices run untrusted code at the system level that can bypass the platform's security model which our mobile apps rely on. Setting "allow_rooted_jailbroken_device" to "false" enables a limited client-side check to display an error message to the user if attempting to use the app from one of these devices. &#13;
-&#13;
-This configuration maps to MASVS v1.4.2 requirement 8.1 at R-level.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-block-rooted-or-jailbroken-mobile-devices.html&amp;version=latest</documentation_url>
+        <description>Rooted or jailbroken mobile devices run untrusted code at the system level, which can bypass the security model of the operating system that the ServiceNow mobile apps rely on, such as the app sandbox and protected storage. Data, sessions and tokens of the app are not reliably protected on such devices. If blocking is active, the app performs a limited client-side check and shows an error message when it is used on a rooted or jailbroken device. This configuration maps to MASVS v1.4.2 requirement 8.1 at R-level.
+
+The check reports the system property glide.sg.allow_rooted_jailbroken_device if its value is not false or its type is not boolean (true | false) or string. A missing property is not reported, because the platform then falls back to the safe value false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-block-rooted-or-jailbroken-mobile-devices.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Blocking of rooted or jailbroken Mobile Devices is not disabled</name>
+        <name>Mobile apps can be used on rooted or jailbroken devices</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.sg.allow_rooted_jailbroken_device" is set to "false".</resolution_details>
+        <resolution_details>Set the system property glide.sg.allow_rooted_jailbroken_device to false.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_1029273f97673910b05bb08fe153af3f','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-  
-	var _strPropertyName = 'glide.sg.allow_rooted_jailbroken_device';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.sg.allow_rooted_jailbroken_device';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	//a missing property is not a finding as the platform falls back to the safe value "false"
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
-		engine.finding.increment();		
-	}
-	
-})(engine);]]></script>
-        <short_description>Blocking of rooted or jailbroken Mobile Devices is not disabled</short_description>
+
+})(engine);
+]]></script>
+        <short_description>The mobile apps must block rooted and jailbroken devices</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-12 16:32:04</sys_created_on>
         <sys_id>1029273f97673910b05bb08fe153af3f</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Blocking of rooted or jailbroken Mobile Devices is not disabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_1029273f97673910b05bb08fe153af3f</sys_update_name>
@@ -59,4 +52,15 @@ This configuration maps to MASVS v1.4.2 requirement 8.1 at R-level.</description
         <sys_updated_on>2024-01-14 14:35:14</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=1029273f97673910b05bb08fe153af3f"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>1029273f97673910b05bb08fe153af3f</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>48b791d804a34c3d9c95821ad5ae7a99</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -2,57 +2,54 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property determines the user session timeout. This determines how long a user session stays active.  If "glide.ui.session_timeout" is not set to the recommended value of "60" or less, then the session may stay valid for long even without activity. This could open a big time window for session hijacking attack.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=session-activity-timeout.html</documentation_url>
+        <description>The system property glide.ui.session_timeout defines after how many minutes of inactivity a user session expires. A large value keeps sessions valid for a long time, for example on an unlocked workstation or with a stolen session cookie, and widens the time window for session hijacking.
+
+The check verifies the system property glide.ui.session_timeout. It expects the type integer and a value from 10 to 60 minutes. It reports another type, a non-numeric value and values above 60 or below 10. A missing property is not reported, because the documented fallback value of 30 minutes applies then.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-session-activity-timeout.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Session Activity Timeout is too much</name>
+        <name>Session activity timeout is not between 10 and 60 minutes</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.ui.session_timeout" is set to "60" or less.</resolution_details>
+        <resolution_details>Set the system property glide.ui.session_timeout (type integer) to a value between 10 and 60, or delete it so that the fallback value of 30 minutes applies.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_41ffe4a71bb2591058200fa7624bcbd3','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.ui.session_timeout';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			_strPropertyType !== 'integer' || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue > 60 || 
-			_numPropertyValue < 10;
+	const strPropertyName = 'glide.ui.session_timeout';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
+
+		blnHasFinding =
+			strPropertyType !== 'integer' ||
+			isNaN(numPropertyValue) ||
+			numPropertyValue > 60 ||
+			numPropertyValue < 10;
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
-	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
-	}	
 
-})(engine);]]></script>
-        <short_description>Session Activity Timeout is too much</short_description>
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Inactive sessions must expire after 60 minutes at most</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:15:08</sys_created_on>
         <sys_id>41ffe4a71bb2591058200fa7624bcbd3</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Session Activity Timeout is too much</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_41ffe4a71bb2591058200fa7624bcbd3</sys_update_name>
@@ -60,4 +57,15 @@
         <sys_updated_on>2024-01-14 11:47:33</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=41ffe4a71bb2591058200fa7624bcbd3"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>41ffe4a71bb2591058200fa7624bcbd3</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>df64b12e1cae4124a10033cf7f9cb45a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

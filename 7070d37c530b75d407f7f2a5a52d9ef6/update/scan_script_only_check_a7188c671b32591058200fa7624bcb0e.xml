@@ -2,53 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property controls sanitization behavior of HTML fields on a global level from a backend Java context. If "glide.html.sanitize_all_fields" is not set to the recommended value of "true", then, the platform is open to XSS in HTML fields. The ability to have XSS can lead to easily attained privilege escalation to higher roles such as admin where more lateral movement can be taken.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=c_HTMLSanitizer.html</documentation_url>
+        <description>The system property glide.html.sanitize_all_fields controls on the server side whether the content of all HTML fields is cleaned by the HTML Sanitizer. If it is disabled, users can store malicious markup such as script tags or event handlers in HTML fields, which is then executed in the browser of other users who view the record (stored cross-site scripting). This can be used to take over sessions and to escalate privileges up to the admin role.
+
+The check verifies the system property glide.html.sanitize_all_fields and expects the value true with the type boolean or string. It reports the property if it has another value or type, and it also reports a missing property.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-html-sanitizer.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>HTML Sanitizer is not enabled</name>
+        <name>HTML Sanitizer is disabled for HTML fields</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.html.sanitize_all_fields" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.html.sanitize_all_fields to true and create it if it does not exist. Afterwards, test forms with HTML fields to make sure that required formatting is kept, and adjust the inclusion and exclusion lists of the HTML Sanitizer if needed instead of disabling it.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_a7188c671b32591058200fa7624bcb0e','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.html.sanitize_all_fields';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+	const strPropertyName = 'glide.html.sanitize_all_fields';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>HTML Sanitizer is not enabled</short_description>
+})(engine);
+]]></script>
+        <short_description>The HTML Sanitizer must be enabled for all HTML fields</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 06:21:06</sys_created_on>
         <sys_id>a7188c671b32591058200fa7624bcb0e</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>HTML Sanitizer is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_a7188c671b32591058200fa7624bcb0e</sys_update_name>
@@ -56,4 +59,15 @@
         <sys_updated_on>2024-01-14 14:35:18</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=a7188c671b32591058200fa7624bcb0e"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>a7188c671b32591058200fa7624bcb0e</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>76521c60a6b44bc9ba5ba82680ebacec</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -3,32 +3,29 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>security</category>
-        <conditions table="sp_widget">roles=NULL^EQ<item endquery="false" field="roles" goto="false" newquery="false" operator="=" or="false" value="NULL"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        <conditions table="sp_widget">roles=NULL<item endquery="false" field="roles" goto="false" newquery="false" operator="=" or="false" value="NULL"/>
         </conditions>
-        <description>All service portal widgets must have specific role defined at widget level to restrict access to required audience.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=configure-widget-security.html&amp;version=latest</documentation_url>
+        <description>The Roles field of a Service Portal widget restricts the widget to users with one of the listed roles. A widget without roles is available to every logged-in user, and to guest users as well if the widget is public. Widgets that display or change sensitive data are then available to a wider audience than intended, wherever the page that contains them is accessible.
+
+The check reports widgets (table sp_widget) with an empty Roles field. Public widgets and baseline widgets are reported as well.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-user-interface/service-portal/configure-widget-security.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Role Definitions for Service portal Widgets are missing</name>
+        <name>Service Portal widget has no roles</name>
         <priority>3</priority>
-        <resolution_details>Make sure to define roles on service portal widget to limit access to required audience.</resolution_details>
+        <resolution_details>Add the roles that need the widget to its Roles field and clear the Public check box unless guest access is required. Configure the security of the pages that contain the widget accordingly. If the widget is intended for all users, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_b40d5fbd9785f110b05bb08fe153af30','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (finding, current) {
-
-    // Add your code here
-
-})(finding, current);]]></script>
-        <short_description>Role Definitions for Service portal Widgets are missing</short_description>
+        <script/>
+        <short_description>Service Portal widgets should be restricted to the roles that need them</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-09-04 03:54:18</sys_created_on>
         <sys_id>b40d5fbd9785f110b05bb08fe153af30</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Role Definitions for Service portal Widgets are missing</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_b40d5fbd9785f110b05bb08fe153af30</sys_update_name>

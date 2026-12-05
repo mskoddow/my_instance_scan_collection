@@ -2,61 +2,65 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Use the "glide.script_processor.authorized_script_module_role" property to restrict the usage of running scripts from "sys_app_module" table to the defined role within the property. This property will restrict all system users of running any script from the "sys_app_module" unless they have the role specified within the property.
-Without appropriate authorization configured on script requests, unauthorized users may access sensitive content/data on the instance.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=authorization-script-execution.html</documentation_url>
+        <description>An application module (sys_app_module) can run a script instead of opening a list or a form. The system property glide.script_processor.authorized_script_module_role defines the roles that are allowed to run such scripts. If the property is not set or names no valid role, users without appropriate authorization can run scripts from application modules and thereby access sensitive content and data on the instance.
+
+The check verifies the system property glide.script_processor.authorized_script_module_role. It expects the type string and a comma-separated list of role names that all exist in the table sys_user_role; empty list entries are ignored. The check reports a property of another type, a value without any role name, or a list with at least one role that does not exist. A missing property is also reported.</description>
+        <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Roles authorized for Script Execution are not defined</name>
+        <name>Roles for scripts in application modules are not restricted</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.script_processor.authorized_script_module_role" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.script_processor.authorized_script_module_role (type string) to the roles that are allowed to run scripts from application modules, e.g. admin. Separate several roles with commas and use only existing role names. Afterwards test that modules with scripts still work for the intended users.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_22880d7b1b352110ef13a9b4bd4bcbee','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.script_processor.authorized_script_module_role';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.script_processor.authorized_script_module_role';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		if (_strPropertyType === 'string' && _strPropertyValue.length > 0) {
-			var _arrRoles = _strPropertyValue.split(',');
-			var _grRole = new GlideRecord('sys_user_role');
-			
-			for (var _numIndex = 0; _numIndex < _arrRoles.length; _numIndex++) {
-				_hasFinding = !_grRole.get('name', _arrRoles[_numIndex].trim());
-			}		
+		if (strPropertyType === 'string' && strPropertyValue.length > 0) {
+			const arrRoles = strPropertyValue
+				.split(',')
+				.map((strRole) => strRole.trim())
+				.filter((strRole) => strRole.length > 0);
+			const grRole = new GlideRecord('sys_user_role');
+
+			blnHasFinding =
+				arrRoles.length === 0 ||
+				arrRoles.some((strRole) => !grRole.get('name', strRole));
 		}
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>Roles authorized for Script Execution are not defined</short_description>
+        <short_description>Running scripts from application modules must be restricted to defined roles</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-01 08:49:24</sys_created_on>
         <sys_id>22880d7b1b352110ef13a9b4bd4bcbee</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>Roles authorized for Script Execution are not defined</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_22880d7b1b352110ef13a9b4bd4bcbee</sys_update_name>
@@ -64,4 +68,15 @@ Without appropriate authorization configured on script requests, unauthorized us
         <sys_updated_on>2024-01-14 11:47:30</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=22880d7b1b352110ef13a9b4bd4bcbee"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>22880d7b1b352110ef13a9b4bd4bcbee</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>346b3d3615b3403bac20ff3ef5ac5cab</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

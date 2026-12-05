@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If system property "glide.import.error_message.generic" is not set to "false" a verbose SQL error message is returned, potentially causing sensitive information disclosure.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-disable-locked-form-elements-debugging.html&amp;version=latest</documentation_url>
+        <description>If the system property glide.import.error_message.generic is set to false, the import processor returns verbose SQL error messages. These messages can expose the database structure, table names or query details, which attackers can use to craft targeted SQL injection attacks or to exploit other vulnerabilities. With the value true, only a generic error message is displayed.
+
+The check reports the system property glide.import.error_message.generic if its value is not true or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is also reported, because the platform then uses the fallback value false; the finding details state that the property does not exist. The check only runs on production instances, i.e. when the value of the system property sn_appclient.instance_type starts with "prod".</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-turn-off-verbose-sql-error-messages-for-import-processor.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Enabled Debug Logging on PROD onverbose SQL Error Messages for Import Processor</name>
+        <name>Import processor returns verbose SQL error messages on a production instance</name>
         <priority>4</priority>
-        <resolution_details>Ensure thesystem property "glide.import.error_message.generic" is set to "false".</resolution_details>
-        <run_condition>gs.getProperty('scan_script_only_check_7fe5006897c08e50b05bb08fe153af2a','') == '' &amp;&amp; gs.getProperty('sn_appclient.instance_type') === 'production'</run_condition>
+        <resolution_details>Set the system property glide.import.error_message.generic to true so that only a generic error message is returned, and create it with type boolean if it does not exist.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_7fe5006897c08e50b05bb08fe153af2a','')=='' &amp;&amp; String(gs.getProperty('sn_appclient.instance_type', '')).toLowerCase().indexOf('prod') == 0</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.import.error_message.generic';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+	const strPropertyName = 'glide.import.error_message.generic';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>Enabled Debug Logging on PROD onverbose SQL Error Messages for Import Processor</short_description>
+
+})(engine);
+]]></script>
+        <short_description>The import processor must return only generic error messages on production insta</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-26 18:10:34</sys_created_on>
         <sys_id>7fe5006897c08e50b05bb08fe153af2a</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Enabled Debug Logging on PROD onverbose SQL Error Messages for Import Processor</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_7fe5006897c08e50b05bb08fe153af2a</sys_update_name>
@@ -57,4 +60,15 @@
         <sys_updated_on>2024-02-10 06:27:49</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=7fe5006897c08e50b05bb08fe153af2a"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>7fe5006897c08e50b05bb08fe153af2a</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>01163726a02e404e91ac2747233c4b7d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

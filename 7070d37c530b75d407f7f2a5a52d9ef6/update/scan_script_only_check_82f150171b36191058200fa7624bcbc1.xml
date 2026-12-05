@@ -2,53 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.ui.m.blur_ui_when_backgrounded" is not set to the recommended value of "true", then "Classic" mobile app's UI is visible when viewed from the app switcher once the app has been backgrounded. Setting "glide.ui.m.blur_ui_when_backgrounded" to "true" ensures additional level of confidentiality and privacy on local device.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:mobile-ui-obfuscation&amp;version=latest</documentation_url>
+        <description>When an app is sent to the background, Android and iOS save a screenshot of the last screen for the app switcher. Without obfuscation, this image shows the content last opened in the ServiceNow Classic mobile app. The content is visible in the app switcher to anyone who holds the device, and on compromised (jailbroken) devices the saved images can be read from the file system.
+
+The check verifies the system property glide.ui.m.blur_ui_when_backgrounded. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-classic-mobile-app-ui-obfuscation.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Classic Mobile App UI Obfuscation is not enabled</name>
+        <name>Classic mobile app UI is not obfuscated in the background</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "glide.ui.m.blur_ui_when_backgrounded" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.ui.m.blur_ui_when_backgrounded to true and create it if it does not exist. Note that users can then no longer take screenshots of the Classic mobile app, which may be relevant for support purposes.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_82f150171b36191058200fa7624bcbc1','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.ui.m.blur_ui_when_backgrounded';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.ui.m.blur_ui_when_backgrounded';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>Classic Mobile App UI Obfuscation is not enabled</short_description>
+})(engine);
+]]></script>
+        <short_description>The Classic mobile app must obfuscate its UI when it is sent to the background</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:25:39</sys_created_on>
         <sys_id>82f150171b36191058200fa7624bcbc1</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>Classic Mobile App UI Obfuscation is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_82f150171b36191058200fa7624bcbc1</sys_update_name>
@@ -58,13 +61,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=82f150171b36191058200fa7624bcbc1"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>82f150171b36191058200fa7624bcbc1</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:42:23</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
         <sys_id>ec39b4ad83815210c1321429feaad39e</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:42:23</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

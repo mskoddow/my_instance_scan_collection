@@ -14,9 +14,10 @@
         <license_definition/>
         <license_model>none</license_model>
         <logo/>
-        <menu display_value="My Instance Scan Collection">36c79e796b4b75507608fb893c63fbde</menu>
+        <menu/>
         <name>My Instance Scan Collection</name>
-        <package_json/>
+        <package_json display_value="/global/my-instance-scan-collection/2025.02/package.json" path="/global/my-instance-scan-collection/2025.02/package.json">/global/my-instance-scan-collection/2025.02/package.json</package_json>
+        <package_resolver_version>2.0.0</package_resolver_version>
         <private>false</private>
         <restrict_table_access>false</restrict_table_access>
         <runtime_access_tracking>permissive</runtime_access_tracking>
@@ -28,7 +29,8 @@ Provided by Maik Skoddow (https://www.linkedin.com/in/maik-skoddow)&#13;
 This application contains several hundred hand-picked and completely newly developed instance scan checks for ServiceNow. They focus purely on basic platform and security aspects and are therefore ideal for hardening a freshly provisioned instance. I have also added some additional features to make using Instance Scan Checks more convenient.&#13;
 &#13;
 The Instance Scan feature in ServiceNow can help you find potential issues related to security, upgradability, manageability, user experience, and performance. You can use instance scan to enforce best practice implementations in your development cycle, release management, pre- and post-upgrades.</short_description>
-        <source>7070d37c530b75d407f7f2a5a52d9ef6</source>
+        <sn_managed>false</sn_managed>
+        <source>global</source>
         <store_correlation_id/>
         <store_url/>
         <subscription_entitlement/>
@@ -37,16 +39,16 @@ The Instance Scan feature in ServiceNow can help you find potential issues relat
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-09 10:31:04</sys_created_on>
         <sys_id>7070d37c530b75d407f7f2a5a52d9ef6</sys_id>
-        <sys_mod_count>9</sys_mod_count>
+        <sys_mod_count>10</sys_mod_count>
         <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2025-02-22 03:41:02</sys_updated_on>
+        <sys_updated_on>2026-12-05 05:06:34</sys_updated_on>
         <template/>
         <trackable>true</trackable>
         <uninstall_blocked>false</uninstall_blocked>
         <user_role display_value="admin" name="admin">2831a114c611228501d4ea6c309d626d</user_role>
         <vendor/>
         <vendor_prefix/>
-        <version>2025.02</version>
+        <version>2026.12</version>
     </sys_app>
     <sys_translated_text action="delete_multiple" query="documentkey=7070d37c530b75d407f7f2a5a52d9ef6"/>
 </record_update>

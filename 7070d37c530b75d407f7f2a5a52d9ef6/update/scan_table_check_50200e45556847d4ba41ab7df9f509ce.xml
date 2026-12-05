@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>true</advanced>
+        <category>manageability</category>
+        <conditions table="catalog_ui_policy">active=true^applies_to=item^catalog_item.sys_idISEMPTY^NQactive=true^applies_to=set^variable_set.sys_idISEMPTY<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item display_value="A Catalog Item" endquery="false" field="applies_to" goto="false" newquery="false" operator="=" or="false" value="item"/>
+            <item endquery="false" field="catalog_item.sys_id" goto="false" newquery="false" operator="ISEMPTY" or="false" value=""/>
+            <item endquery="false" field="active" goto="false" newquery="true" operator="=" or="false" value="true"/>
+            <item display_value="A Variable Set" endquery="false" field="applies_to" goto="false" newquery="false" operator="=" or="false" value="set"/>
+            <item endquery="false" field="variable_set.sys_id" goto="false" newquery="false" operator="ISEMPTY" or="false" value=""/>
+        </conditions>
+        <description>A Catalog UI Policy that applies to a catalog item or variable set that is empty or no longer exists is never executed. It makes the configuration harder to understand, and developers waste time finding out why it exists.
+
+The check reports active Catalog UI Policies (table catalog_ui_policy) that apply to a catalog item without a valid catalog item, or to a variable set without a valid variable set. Out-of-the-box records without customer changes are not reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/c_ServiceCatalogUIPolicy.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Catalog UI Policy applies to no catalog item or variable set</name>
+        <priority>4</priority>
+        <resolution_details>Delete the reported Catalog UI Policies, or assign them to the intended catalog item or variable set.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_50200e45556847d4ba41ab7df9f509ce','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	//only include customized artifacts as we cannot take care of OOTB artifacts
+	const grArtifact = new GlideRecord('sys_metadata');
+
+	grArtifact.addQuery('sys_id', engine.current.getUniqueValue());
+	grArtifact.setLimit(1);
+	grArtifact.query();
+
+	if (new global.UpdateVersionAPI().getCustomerFileIds(grArtifact).length > 0) {
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Catalog UI Policies must apply to an existing catalog item or variable set</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:44</sys_created_on>
+        <sys_id>50200e45556847d4ba41ab7df9f509ce</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Catalog UI Policy applies to no catalog item or variable set</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_50200e45556847d4ba41ab7df9f509ce</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:44</sys_updated_on>
+        <table>catalog_ui_policy</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=50200e45556847d4ba41ab7df9f509ce"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>50200e45556847d4ba41ab7df9f509ce</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:41</sys_created_on>
+        <sys_id>a5c21608dba34d6a881b0a755f262bcf</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:41</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

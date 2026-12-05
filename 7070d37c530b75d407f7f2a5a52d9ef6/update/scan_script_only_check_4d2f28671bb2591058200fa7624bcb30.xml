@@ -2,57 +2,60 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Specifies the number of password reset attempts a user has before they are locked out for a period determined by the value in "password_reset.request.max_attempt_window". If "password_reset.request.max_attempt" is not set to the recommended value of "3" or other reasonable small value, then it could be possible to perform brute force attack against password reset process.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=t_SetPwdResetProps.html&amp;version=latest</documentation_url>
+        <description>The system property password_reset.request.max_attempt defines how many password reset attempts a user has before being locked out for the period defined in password_reset.request.max_attempt_window. A high value allows brute force attacks against the password reset process, for example trying out answers to security questions or verification codes. The ServiceNow documentation names 3 attempts as a common value.
+
+The check reports the system property password_reset.request.max_attempt if it is not of type integer or if its value is not a number between 0 and 3. If the property does not exist, the check also reports a finding and notes this in the finding details.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/servicenow-platform/password-reset/password-reset-global-properties.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Number of max Attempts for Reseting Password Request is too large</name>
+        <name>Maximum number of password reset attempts is greater than 3</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "password_reset.request.max_attempt" is set to "3" or less.</resolution_details>
+        <resolution_details>Set the system property password_reset.request.max_attempt (All &gt; Password Reset &gt; Properties) as type integer to 3 or a smaller positive value, and create it if it does not exist.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_4d2f28671bb2591058200fa7624bcb30','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'password_reset.request.max_attempt';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			_strPropertyType !== 'integer' || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue > 3 ||
-			_numPropertyValue < 0;
+	const strPropertyName = 'password_reset.request.max_attempt';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
+
+		blnHasFinding =
+			strPropertyType !== 'integer' ||
+			isNaN(numPropertyValue) ||
+			numPropertyValue > 3 ||
+			numPropertyValue < 0;
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
-		engine.finding.increment();		
-	}	
 
-})(engine);]]></script>
-        <short_description>Number of max Attempts for Reseting Password Request is too large</short_description>
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The maximum number of password reset attempts must not exceed 3</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:11:35</sys_created_on>
         <sys_id>4d2f28671bb2591058200fa7624bcb30</sys_id>
         <sys_mod_count>7</sys_mod_count>
         <sys_name>Number of max Attempts for Reseting Password Request is too large</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_4d2f28671bb2591058200fa7624bcb30</sys_update_name>
@@ -60,4 +63,15 @@
         <sys_updated_on>2024-01-14 11:47:34</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=4d2f28671bb2591058200fa7624bcb30"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>4d2f28671bb2591058200fa7624bcb30</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:32</sys_created_on>
+        <sys_id>237dfca6d43d44c2b6c192c5512b3f87</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:32</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

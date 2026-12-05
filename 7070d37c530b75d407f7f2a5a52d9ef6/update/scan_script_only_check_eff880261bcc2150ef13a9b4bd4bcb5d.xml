@@ -2,43 +2,46 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>The "bm.scheduler" user is required for the Benchmarks data collection.  If the "bm.scheduler" user does not exist, is inactive or is locked out, the Benchmarks data collection fails.</description>
+        <description>The user "bm.scheduler" (Benchmark Scheduler) is added with the Benchmarks application and is required for the Benchmarks data collection. Without the role "sn_bm_client.benchmark_admin" the data collection fails, and the instance no longer delivers the KPI data that Benchmarks compares with other ServiceNow customers.
+
+The check reports a finding when the table sys_user_has_role contains no assignment of the role "sn_bm_client.benchmark_admin" to the user with User ID "bm.scheduler", either direct or inherited. The check only runs when a user with User ID "bm.scheduler" exists.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>User "bm.scheduler" has not the "sn_bm_client.benchmark_admin" Role</name>
+        <name>User "bm.scheduler" does not have the role "sn_bm_client.benchmark_admin"</name>
         <priority>2</priority>
-        <resolution_details>Restore the "sn_bm_client.benchmark_admin" role on the "bm.scheduler" user.</resolution_details>
+        <resolution_details>Assign the role "sn_bm_client.benchmark_admin" to the user "bm.scheduler" again. If Benchmarks is not used on the instance, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_eff880261bcc2150ef13a9b4bd4bcb5d','')=='' &amp;&amp;(new GlideRecord('sys_user').get('user_name', 'bm.scheduler'))</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var grUserHasRole = new GlideRecord('sys_user_has_role');
-	
+	const grUserHasRole = new GlideRecord('sys_user_has_role');
+
 	grUserHasRole.addQuery('user.user_name=bm.scheduler^role.name=sn_bm_client.benchmark_admin');
 	grUserHasRole.setLimit(1);
 	grUserHasRole.query();
 
 	if (!grUserHasRole.next()) {
-		var grUser = new GlideRecord('sys_user');
+		const grUser = new GlideRecord('sys_user');
 
 		if (grUser.get('user_name', 'bm.scheduler')) {
 			engine.finding.setCurrentSource(grUser);
 		}
-		
+
 		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>User "bm.scheduler" has not the "sn_bm_client.benchmark_admin" Role</short_description>
+})(engine);
+]]></script>
+        <short_description>The user "bm.scheduler" must have the role "sn_bm_client.benchmark_admin"</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-12-31 07:09:29</sys_created_on>
         <sys_id>eff880261bcc2150ef13a9b4bd4bcb5d</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>User "bm.scheduler" has not the "sn_bm_client.benchmark_admin" Role</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_eff880261bcc2150ef13a9b4bd4bcb5d</sys_update_name>
@@ -46,4 +49,15 @@
         <sys_updated_on>2024-01-14 11:47:46</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=eff880261bcc2150ef13a9b4bd4bcb5d"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>eff880261bcc2150ef13a9b4bd4bcb5d</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:39</sys_created_on>
+        <sys_id>0d7653d0fd99459f826f0ec189798c8c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:39</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

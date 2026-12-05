@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>System fields such as sys_created_by, sys_created_on or sys_updated_by document who changed a record and when. If the system property glide.rest.table_api.admin_only_sys_fields is not true, integrations and users without the admin role can set these fields through the REST Table API and thereby falsify the history of records.
+
+The check verifies the system property glide.rest.table_api.admin_only_sys_fields. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-restrict-write-access-on-system-fields-to-admin-users.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>REST Table API allows non-admins to write system fields</name>
+        <priority>4</priority>
+        <resolution_details>Set the system property glide.rest.table_api.admin_only_sys_fields to true. Check beforehand whether integrations without the admin role write system fields through the Table API.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_69c2fd9acad14ba39b6b1d3baa5792c7','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.rest.table_api.admin_only_sys_fields';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Only admins should be able to write system fields through the REST Table API</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:34</sys_created_on>
+        <sys_id>69c2fd9acad14ba39b6b1d3baa5792c7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>REST Table API allows non-admins to write system fields</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_69c2fd9acad14ba39b6b1d3baa5792c7</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:34</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=69c2fd9acad14ba39b6b1d3baa5792c7"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>69c2fd9acad14ba39b6b1d3baa5792c7</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>faec4dc381d54a80b034969d710b85e4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

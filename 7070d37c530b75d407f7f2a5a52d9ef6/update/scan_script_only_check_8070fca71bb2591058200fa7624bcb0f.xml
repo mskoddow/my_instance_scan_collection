@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.xml.entity.whitelist" is not set to the recommended value of "http://java.sun.com/j2ee/dtds/" and "glide.xml.entity.whitelist.enabled" is not set to "true", then a malicious external entity can be allowed which could cause and XXE attack. An attacker can use the DTD to include arbitrary HTTP requests that the server may execute. This could lead to other attacks using the server's trust relationship with other entities.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:allow-entity-validation-with-whitelisting-xmldoc2&amp;version=latest</documentation_url>
+        <description>When XML is processed, external entities and DTDs can be loaded. Without restriction an attacker can use crafted XML to make the server execute arbitrary HTTP requests (XML external entity attack, XXE), read internal data or attack systems that trust the instance. The system property glide.xml.entity.whitelist.enabled enables the allowlist defined in glide.xml.entity.whitelist.
+
+The check reports the system property glide.xml.entity.whitelist.enabled if its value is not true, its type is neither boolean nor string, or the property does not exist. The content of the allowlist is verified by a separate check.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-xml-entity-validation-url-allowlist.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Allow List for XML Entity Validation URL is not enabled</name>
+        <name>XML external entity allowlist is not enabled</name>
         <priority>1</priority>
-        <resolution_details>Ensure the property "glide.xml.entity.whitelist.enabled" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.xml.entity.whitelist.enabled to true and create it if it does not exist. Also make sure that glide.xml.entity.whitelist contains http://java.sun.com/j2ee/dtds/. Note that this is a safe harbor property: once changed, its value cannot be reverted.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_8070fca71bb2591058200fa7624bcb0f','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.xml.entity.whitelist.enabled';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.xml.entity.whitelist.enabled';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Allow List for XML Entity Validation URL is not enabled</short_description>
+})(engine);
+]]></script>
+        <short_description>The allowlist for XML external entities must be enabled</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:17:15</sys_created_on>
         <sys_id>8070fca71bb2591058200fa7624bcb0f</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Allow List for XML Entity Validation URL is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_8070fca71bb2591058200fa7624bcb0f</sys_update_name>
@@ -57,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:18</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=8070fca71bb2591058200fa7624bcb0f"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>8070fca71bb2591058200fa7624bcb0f</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>906e8c8ed4384528b5b0db55bc7e0444</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

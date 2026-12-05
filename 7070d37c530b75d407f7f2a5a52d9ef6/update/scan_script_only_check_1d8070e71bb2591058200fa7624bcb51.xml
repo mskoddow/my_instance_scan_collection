@@ -2,53 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The glide property "glide.basicauth.required.xsd" controls whether authentication is required in order to make a XSD request to an instance.  If "glide.basicauth.required.xsd" is not set to the recommended value of "true", then authentication is disabled for XSD requests on the instance. It allows unauthenticated access to XSD processor leaking sensitive information.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:xsd-request-authorization&amp;version=latest</documentation_url>
+        <description>The XSD processor returns the XML schema of tables, i.e. field names, data types and structures. When no authentication is required for these requests, anyone can read the structure of the tables without login. This information makes it easier to prepare targeted attacks on the data and interfaces of the instance.
+
+The check reports the system property glide.basicauth.required.xsd if its value is not true, its type is neither boolean nor string, or the property does not exist. A missing property is reported because the documented fallback value is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-xsd-request-authorization.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Authorization for inbound XSD Requests is not enabled</name>
+        <name>Basic Authentication for inbound XSD requests is not required</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.basicauth.required.xsd" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.basicauth.required.xsd to true and create it if it does not exist. Note that this is a safe harbor property: once changed, its value cannot be reverted.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_1d8070e71bb2591058200fa7624bcb51','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.basicauth.required.xsd';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.basicauth.required.xsd';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true'
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>Authorization for inbound XSD Requests is not enabled</short_description>
+})(engine);
+]]></script>
+        <short_description>Inbound XSD requests must require Basic Authentication</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:17:37</sys_created_on>
         <sys_id>1d8070e71bb2591058200fa7624bcb51</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Authorization for inbound XSD Requests is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_1d8070e71bb2591058200fa7624bcb51</sys_update_name>
@@ -56,4 +59,15 @@
         <sys_updated_on>2024-01-14 14:35:15</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=1d8070e71bb2591058200fa7624bcb51"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>1d8070e71bb2591058200fa7624bcb51</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>47931108c0464923ae3f87ce0e08bb0b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

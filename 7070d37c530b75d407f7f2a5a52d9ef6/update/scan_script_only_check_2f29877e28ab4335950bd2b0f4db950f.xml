@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>CVE-2025-12420 ("BodySnatcher") allows an unauthenticated attacker to impersonate any user, including admins, through the Virtual Agent API and to execute AI agents in their name. The vulnerability affects Now Assist AI Agents (sn_aia) 5.0.24 to 5.1.17 and 5.2.0 to 5.2.18, and Virtual Agent API (sn_va_as_service) up to 3.15.1 and 4.0.0 to 4.0.3.
+
+The check reports every installed application sn_aia or sn_va_as_service (table sys_scope) whose version lies in one of the affected ranges.</description>
+        <documentation_url>https://trust.servicenow.com/notifications/b9c1246f-4d7e-4e85-8bb1-3b987d367b6a</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Vulnerable version of Now Assist AI Agents or Virtual Agent API is installed</name>
+        <priority>1</priority>
+        <resolution_details>Update Now Assist AI Agents to 5.1.18 or 5.2.19 or later and Virtual Agent API to 3.15.2 or 4.0.4 or later.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_2f29877e28ab4335950bd2b0f4db950f','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	//affected versions according to the ServiceNow advisory for CVE-2025-12420 (inclusive)
+	const objAffectedRanges = {
+		sn_aia: [['5.0.24', '5.1.17'], ['5.2.0', '5.2.18']],
+		sn_va_as_service: [['0.0.0', '3.15.1'], ['4.0.0', '4.0.3']],
+	};
+
+	const toVersionParts = (strVersion) => String(strVersion || '')
+		.split('.')
+		.slice(0, 3)
+		.map((strPart) => parseInt(strPart, 10) || 0);
+
+	const compareVersions = (strVersionA, strVersionB) => {
+		const arrPartsA = toVersionParts(strVersionA);
+		const arrPartsB = toVersionParts(strVersionB);
+
+		for (let numIndex = 0; numIndex < 3; numIndex++) {
+			const numDifference = (arrPartsA[numIndex] ?? 0) - (arrPartsB[numIndex] ?? 0);
+
+			if (numDifference !== 0) {
+				return numDifference;
+			}
+		}
+
+		return 0;
+	};
+
+	Object.entries(objAffectedRanges).forEach(([strScope, arrRanges]) => {
+		const grScope = new GlideRecord('sys_scope');
+
+		if (!grScope.get('scope', strScope)) {
+			return;
+		}
+
+		const strVersion  = String(grScope.getValue('version') || '').trim();
+		const blnAffected = strVersion.length > 0 && arrRanges.some(([strFrom, strTo]) =>
+			compareVersions(strVersion, strFrom) >= 0 && compareVersions(strVersion, strTo) <= 0
+		);
+
+		if (blnAffected) {
+			engine.finding.setCurrentSource(grScope);
+			engine.finding.setValue(
+				'finding_details',
+				`Application "${strScope}" is installed in the affected version ${strVersion}`
+			);
+			engine.finding.increment();
+		}
+	});
+
+})(engine);
+]]></script>
+        <short_description>Now Assist AI Agents and Virtual Agent API must be updated to a version fixing C</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:31</sys_created_on>
+        <sys_id>2f29877e28ab4335950bd2b0f4db950f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Vulnerable version of Now Assist AI Agents or Virtual Agent API is installed</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_2f29877e28ab4335950bd2b0f4db950f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:31</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=2f29877e28ab4335950bd2b0f4db950f"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>2f29877e28ab4335950bd2b0f4db950f</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>d0c69c23e40c434cb18dc3c85f85882a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

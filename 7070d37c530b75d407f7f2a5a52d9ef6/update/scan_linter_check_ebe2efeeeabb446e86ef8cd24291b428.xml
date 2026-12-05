@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_linter_check">
+    <scan_linter_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>With the "Packages." prefix, scripts call Java classes of the platform directly. These calls bypass the security checks of the scriptable APIs, can expose dangerous functionality and break when ServiceNow changes the internal Java classes during an upgrade.
+
+The check reports every reference to "Packages" followed by a property access in scripts. Out-of-the-box artifacts without customer changes are skipped, as are records of tables listed in the comma-separated system property my_instance_scan_collection.table_exclusion_list.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-packages-call-removal-tool.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Script calls Java packages directly</name>
+        <priority>2</priority>
+        <resolution_details>Replace the Java calls with the corresponding GlideScriptable APIs and install the Packages call removal tool (com.glide.script.packages_call_removal), which helps to find and replace them.</resolution_details>
+        <run_condition>gs.getProperty('scan_linter_check_ebe2efeeeabb446e86ef8cd24291b428','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	//only include customized artifacts as we cannot take care of OOTB artifacts
+	const grArtifact = new GlideRecord('sys_metadata');
+
+	grArtifact.addQuery('sys_id', engine.current.getUniqueValue());
+	grArtifact.setLimit(1);
+	grArtifact.query();
+
+	if (new global.UpdateVersionAPI().getCustomerFileIds(grArtifact).length == 0) {
+		return;
+	}
+
+	//don't continue if current table is on the exclusion list
+	const strPropertyName     = 'my_instance_scan_collection.table_exclusion_list';
+	const strExcludedTables   = String(gs.getProperty(strPropertyName, '')).trim();
+
+	if (strExcludedTables.length > 0) {
+		const arrExcludedTables      = strExcludedTables.split(',');
+		const arrFinalExcludedTables = [];
+
+		for (let numIndex = 0; numIndex < arrExcludedTables.length; numIndex++) {
+			const strExcludedTableName = arrExcludedTables[numIndex].trim();
+
+			if (strExcludedTableName.length > 0) {
+				if (gs.tableExists(strExcludedTableName)) {
+					arrFinalExcludedTables.push(strExcludedTableName);
+				}
+			}
+		}
+
+		if (arrFinalExcludedTables.length > 0) {
+			if (arrFinalExcludedTables.indexOf(engine.current.getTableName()) !== -1) {
+				return;
+			}
+		}
+	}
+
+	engine.rootNode.visit(node => {
+		if (node.getTypeName() === 'NAME' &&
+			node.getNameIdentifier() === 'Packages' &&
+			node.getParent().getTypeName() === 'GETPROP')
+		{
+			engine.finding.incrementWithNode(node);
+		}
+	});
+
+})(engine);
+]]></script>
+        <short_description>Scripts must not call Java packages directly</short_description>
+        <sys_class_name>scan_linter_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:28</sys_created_on>
+        <sys_id>ebe2efeeeabb446e86ef8cd24291b428</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Script calls Java packages directly</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_linter_check_ebe2efeeeabb446e86ef8cd24291b428</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:28</sys_updated_on>
+    </scan_linter_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=ebe2efeeeabb446e86ef8cd24291b428"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ebe2efeeeabb446e86ef8cd24291b428</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>37176c16a8cb4e66a141301088e70c5b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_linter_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

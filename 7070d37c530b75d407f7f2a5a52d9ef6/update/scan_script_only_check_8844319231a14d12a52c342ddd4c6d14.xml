@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The system property com.snc.platform.security.oauth.mcp.aig_scope_support controls whether OAuth access tokens for Model Context Protocol (MCP) clients are cached and reused based on the requested and configured scopes. With the default value false, a token can be reused for requests with other scopes, so that MCP clients get more privileges than requested.
+
+The check reports the system property com.snc.platform.security.oauth.mcp.aig_scope_support if its value is not true or its type is neither boolean nor string. A missing property is not reported, because the property is not available on instances of older releases. The check only runs when the plugin OAuth 2.0 (com.snc.platform.security.oauth) is active.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/new-hardening-settings-for-baseline-nine.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Scoped MCP OAuth tokens are not restricted to least privilege</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property com.snc.platform.security.oauth.mcp.aig_scope_support to true.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_8844319231a14d12a52c342ddd4c6d14','')=='' &amp;&amp; GlidePluginManager.isActive('com.snc.platform.security.oauth')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'com.snc.platform.security.oauth.mcp.aig_scope_support';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// the property is not available on instances of older releases
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+	const blnHasFinding =
+		!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+		strPropertyValue !== 'true';
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>OAuth access tokens for MCP must be restricted to the requested scopes</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:36</sys_created_on>
+        <sys_id>8844319231a14d12a52c342ddd4c6d14</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Scoped MCP OAuth tokens are not restricted to least privilege</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_8844319231a14d12a52c342ddd4c6d14</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:36</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=8844319231a14d12a52c342ddd4c6d14"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>8844319231a14d12a52c342ddd4c6d14</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>4f6aeaf445964274a6a75608dd14fa59</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

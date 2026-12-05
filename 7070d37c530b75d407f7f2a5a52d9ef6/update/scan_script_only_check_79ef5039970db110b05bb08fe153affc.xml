@@ -2,36 +2,44 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>user_experience</category>
-        <description>Even when at least one language plugin is active, the language picker does not show the choices.</description>
+        <description>The language picker in the user menu, in the System Settings window and on the login page offers the choices of the field Language (preferred_language) of the User [sys_user] table. If this field has no active choices, the picker stays empty even though language plugins are installed, and users cannot switch their language.
+
+The check reports a finding when the table sys_choice contains no active record (inactive = false) with name = sys_user, element = preferred_language and language = en. The check only runs when the I18N: Internationalization plugin (com.glide.i18n) is active, which every language plugin installs.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0695287</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Language Picker is not showing any Language</name>
+        <name>Language picker has no language choices</name>
         <priority>3</priority>
-        <resolution_details>Make sure that there is at least one record in sys_choice table, for preferred_language field on sys_user</resolution_details>
+        <resolution_details>Create the missing choice records for the field preferred_language of the table sys_user in the language en, one for each language users should be able to select, or reactivate the existing inactive ones. Check afterwards that the language picker lists the languages.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_79ef5039970db110b05bb08fe153affc','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _grChoice = new GlideRecord('sys_choice');
-
-	_grChoice.addEncodedQuery('name=sys_user^language=en^inactive=False^element=preferred_language');
-	_grChoice.query();
-
-	if (!_grChoice.next()) {
-		engine.finding.increment();	
+	// language plugins install the I18N: Internationalization plugin
+	if (!GlidePluginManager.isActive('com.glide.i18n')) {
+		return;
 	}
 
-})(engine);]]></script>
-        <short_description>Language Picker is not showing any Language</short_description>
+	const grChoice = new GlideRecord('sys_choice');
+
+	grChoice.addEncodedQuery('name=sys_user^language=en^inactive=False^element=preferred_language');
+	grChoice.query();
+
+	if (!grChoice.next()) {
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The field preferred_language of the User table must have active English choices</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-09-03 14:08:03</sys_created_on>
         <sys_id>79ef5039970db110b05bb08fe153affc</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Language Picker is not showing any Language</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_79ef5039970db110b05bb08fe153affc</sys_update_name>
@@ -39,4 +47,15 @@
         <sys_updated_on>2024-01-14 11:47:38</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=79ef5039970db110b05bb08fe153affc"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>79ef5039970db110b05bb08fe153affc</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>48c038404d5249f8a570026378a09cf9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

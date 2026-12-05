@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[{
+  "name": "my-instance-scan-collection",
+  "version": "2025.02",
+  "private": true,
+  "description": "My Instance Scan Collection: Sammlung von Instance Scan Checks (global scope).",
+  "license": "UNLICENSED",
+  "imports": {
+    "#now:*": "./@types/servicenow/fluent/*/index.js"
+  },
+  "scripts": {
+    "build": "now-sdk build",
+    "postbuild": "npm run patch:sys-app-xml",
+    "deploy": "now-sdk install",
+    "types": "now-sdk dependencies",
+    "sync:agent-rollen": "node scripts/sync-agent-rollen.mjs",
+    "verify:agent-rollen": "node scripts/verify-agent-rollen.mjs",
+    "verify:sn-api-patterns": "node scripts/verify-sn-api-patterns.mjs",
+    "verify:metadata-duplicates": "node scripts/verify-metadata-duplicates.mjs",
+    "verify:list-xml": "node scripts/verify-list-xml-vs-yaml.mjs",
+    "patch:workspace-ux-list-columns": "node scripts/patch-workspace-ux-list-columns.mjs",
+    "verify:ux-list-xml": "node scripts/verify-ux-list-xml-vs-yaml.mjs",
+    "patch:primary-list-xml": "node scripts/patch-primary-list-xml-parent.mjs",
+    "patch:sys-app-xml": "node scripts/patch-sys-app-xml.mjs",
+    "verify:install-package": "node scripts/verify-install-package.mjs",
+    "verify:instance-list-export": "node scripts/verify-instance-sys-ui-list-export.mjs",
+    "sync:model": "node scripts/sync-model-from-doc.mjs",
+    "sync:data-model": "node scripts/sync-data-model.mjs",
+    "sync:application-roles": "node scripts/sync-application-roles.mjs",
+    "sync:item-acls": "node scripts/sync-item-acls-from-doc.mjs",
+    "sync:child-acls": "node scripts/sync-child-acls-from-doc.mjs",
+    "sync:atf-tests": "node scripts/build-atf-tests-yaml.mjs",
+    "sync:atf": "node scripts/sync-atf-from-yaml.mjs",
+    "sync:ui-actions": "node scripts/sync-ui-actions-from-state-model.mjs",
+    "sync:workspace-declarative-actions": "node scripts/sync-workspace-declarative-actions-from-state-model.mjs",
+    "sync:workspace-record-broker": "node scripts/sync-workspace-record-page-form-actions.mjs",
+    "sync:forms": "node scripts/sync-forms-from-yaml.mjs",
+    "sync:demo-users": "node scripts/sync-demo-users-from-roles.mjs",
+    "sync:forms:yaml-from-dist": "node scripts/sync-forms-yaml-from-dist-xml.mjs",
+    "sync:primary-list-coalesce": "node scripts/sync-primary-list-coalesce-from-export.mjs",
+    "sync:primary-list-coalesce:all": "node scripts/sync-primary-list-coalesce-all-from-pull.mjs",
+    "sync:primary-list-coalesce:dist": "node scripts/sync-primary-list-coalesce-from-dist.mjs",
+    "verify:primary-list-coalesce": "node scripts/verify-primary-list-coalesce.mjs",
+    "prebuild": "npm run verify:metadata-duplicates && npm run sync:model -- --only-missing && npm run sync:data-model && npm run sync:application-roles && npm run sync:item-acls && npm run sync:child-acls && npm run sync:ui-actions && npm run sync:workspace-declarative-actions && npm run sync:atf-tests && npm run sync:atf && npm run sync:forms && npm run sync:fluent-scaffold-script-includes-from-js && npm run sync:fluent-from-js && npm run sync:fluent-from-jelly && npm run verify:agent-rollen && npm run verify:sn-api-patterns",
+    "sync:fluent-from-js": "node scripts/sync-fluent-from-js.mjs",
+    "sync:fluent-scaffold-script-includes-from-js": "node scripts/sync-fluent-scaffold-script-includes-from-js.mjs",
+    "sync:js-from-fluent": "node scripts/sync-js-from-fluent.mjs",
+    "sync:fluent-from-jelly": "node scripts/sync-fluent-from-jelly.mjs",
+    "sync:jelly-from-fluent": "node scripts/sync-jelly-from-fluent.mjs",
+    "transform": "node scripts/transform.mjs",
+    "prune:generated-form-section": "node scripts/prune-generated-form-section-records.mjs",
+    "transform:forms-to-yaml": "node scripts/transform-pull-forms-to-yaml.mjs"
+  },
+  "devDependencies": {
+    "@servicenow/glide": "27.0.5",
+    "@servicenow/sdk": "4.14.0",
+    "yaml": "^2.7.0"
+  }
+}]]></content>
+        <external_source>false</external_source>
+        <path>/global/my-instance-scan-collection/2025.02/package.json</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:47</sys_created_on>
+        <sys_id>62d2a347e445427f9f533ed084df5510</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>/global/my-instance-scan-collection/2025.02/package.json</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>sys_module_62d2a347e445427f9f533ed084df5510</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:47</sys_updated_on>
+    </sys_module>
+</record_update>

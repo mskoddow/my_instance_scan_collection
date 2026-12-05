@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_linter_check">
+    <scan_linter_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>A password written into a script is stored in plain text and can be read by everyone who can read the script, e.g. in update sets, source control, clones or exports. It cannot be rotated without changing the code.
+
+The check reports every call of setBasicAuth() whose second argument (the password) is a string literal. Out-of-the-box artifacts without customer changes are skipped, as are records of tables listed in the comma-separated system property my_instance_scan_collection.table_exclusion_list.</description>
+        <documentation_url>https://github.com/ServiceNowDevProgram/example-instancescan-checks</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Script contains hard-coded credentials</name>
+        <priority>2</priority>
+        <resolution_details>Store the credentials in a credential record or an authentication profile and use it in the REST or SOAP message, or read the password from a system property of type password2. Change the password if it has been exposed.</resolution_details>
+        <run_condition>gs.getProperty('scan_linter_check_a3045f4fd64f40c9bd4932253b3ca12d','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	//only include customized artifacts as we cannot take care of OOTB artifacts
+	const grArtifact = new GlideRecord('sys_metadata');
+
+	grArtifact.addQuery('sys_id', engine.current.getUniqueValue());
+	grArtifact.setLimit(1);
+	grArtifact.query();
+
+	if (new global.UpdateVersionAPI().getCustomerFileIds(grArtifact).length == 0) {
+		return;
+	}
+
+	//don't continue if current table is on the exclusion list
+	const strPropertyName     = 'my_instance_scan_collection.table_exclusion_list';
+	const strExcludedTables   = String(gs.getProperty(strPropertyName, '')).trim();
+
+	if (strExcludedTables.length > 0) {
+		const arrExcludedTables      = strExcludedTables.split(',');
+		const arrFinalExcludedTables = [];
+
+		for (let numIndex = 0; numIndex < arrExcludedTables.length; numIndex++) {
+			const strExcludedTableName = arrExcludedTables[numIndex].trim();
+
+			if (strExcludedTableName.length > 0) {
+				if (gs.tableExists(strExcludedTableName)) {
+					arrFinalExcludedTables.push(strExcludedTableName);
+				}
+			}
+		}
+
+		if (arrFinalExcludedTables.length > 0) {
+			if (arrFinalExcludedTables.indexOf(engine.current.getTableName()) !== -1) {
+				return;
+			}
+		}
+	}
+
+	//splits the argument list of a call into the source texts of its arguments
+	const getCallArguments = (nodeCall, nodeCallee) => {
+		const strCall      = String(nodeCall.toSource());
+		const strCallee    = String(nodeCallee.toSource());
+		const arrArguments = [];
+		let numPosition    = strCall.indexOf('(', strCallee.length);
+		let numDepth       = 0;
+		let strQuote       = '';
+		let strCurrent     = '';
+
+		//the callee must be the function of the call, not one of its arguments
+		if (strCall.indexOf(strCallee) !== 0 || numPosition === -1) {
+			return null;
+		}
+
+		for (numPosition++; numPosition < strCall.length; numPosition++) {
+			const strChar = strCall.charAt(numPosition);
+
+			if (strQuote.length > 0) {
+				strCurrent += strChar;
+
+				if (strChar === '\\') {
+					numPosition++;
+					strCurrent += strCall.charAt(numPosition);
+				}
+				else if (strChar === strQuote) {
+					strQuote = '';
+				}
+
+				continue;
+			}
+
+			if (strChar === '"' || strChar === "'" || strChar === '`') {
+				strQuote = strChar;
+			}
+			else if ('([{'.includes(strChar)) {
+				numDepth++;
+			}
+			else if (')]}'.includes(strChar)) {
+				if (numDepth === 0) {
+					break;
+				}
+
+				numDepth--;
+			}
+			else if (strChar === ',' && numDepth === 0) {
+				arrArguments.push(strCurrent.trim());
+				strCurrent = '';
+				continue;
+			}
+
+			strCurrent += strChar;
+		}
+
+		if (strCurrent.trim().length > 0 || arrArguments.length > 0) {
+			arrArguments.push(strCurrent.trim());
+		}
+
+		return arrArguments;
+	};
+
+	engine.rootNode.visit(node => {
+		if (node.getTypeName() !== 'NAME' || node.getNameIdentifier() !== 'setBasicAuth') {
+			return;
+		}
+
+		const nodeCallee = node.getParent();
+
+		if (nodeCallee.getTypeName() !== 'GETPROP' || nodeCallee.getParent().getTypeName() !== 'CALL') {
+			return;
+		}
+
+		const arrArguments = getCallArguments(nodeCallee.getParent(), nodeCallee);
+
+		//the password (second argument) is a non-empty string literal
+		if (arrArguments !== null && arrArguments.length >= 2 && /^(['"]).+\1$/.test(arrArguments[1])) {
+			engine.finding.incrementWithNode(node);
+		}
+	});
+
+})(engine);
+]]></script>
+        <short_description>Scripts must not contain hard-coded passwords for basic authentication</short_description>
+        <sys_class_name>scan_linter_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:28</sys_created_on>
+        <sys_id>a3045f4fd64f40c9bd4932253b3ca12d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Script contains hard-coded credentials</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_linter_check_a3045f4fd64f40c9bd4932253b3ca12d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:28</sys_updated_on>
+    </scan_linter_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=a3045f4fd64f40c9bd4932253b3ca12d"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>a3045f4fd64f40c9bd4932253b3ca12d</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>0f254be3fecb4559b7e3a0bcc6c39a96</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_linter_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

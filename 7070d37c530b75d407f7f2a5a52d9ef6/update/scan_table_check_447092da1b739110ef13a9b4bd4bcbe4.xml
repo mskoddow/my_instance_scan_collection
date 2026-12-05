@@ -11,41 +11,47 @@
             <item endquery="false" field="user.user_name" goto="false" newquery="false" operator="!=" or="false" value="admin"/>
             <item display_value="User" endquery="false" field="user.sys_class_name" goto="false" newquery="false" operator="=" or="false" value="sys_user"/>
         </conditions>
-        <description>Starting with the Quebec release, Subscription Management provides you the ability to monitor your user-based subscriptions by leveraging groups.   Using groups, you can manage your subscription consumption as part of your normal process without having to manage security and entitlement separately. When assigning roles to users you should assign the roles to a group and add users to the group. Avoid directly assigning roles to users whenever possible, as you have no control over subscription consumption that way.
-This scan finds all users which have licensed roles that have been assigned to them directly. Only the admin user is excluded to make sure, that this user is always able to login.</description>
+        <description>Subscription Management monitors user-based subscriptions through the roles that users hold, and groups allow you to manage subscription consumption as part of the normal access process. When a licensable role is assigned to a user directly instead of through a group, its subscription consumption cannot be controlled through group membership and the assignment is managed outside the normal process. Direct assignments are easily forgotten when a user changes position or leaves, which leads to unnecessary subscription consumption and to users with more access than they need.
+
+The check reports records of the table sys_user_has_role with an empty Inheritance Count (inh_count), a role and a user of class sys_user other than "admin", when the role is listed in the table license_role with a license role type other than "requester". The finding is created for the user. The user "admin" is excluded so that it can always log in. If the table license_role does not exist, the check reports nothing.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0993966</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>User with direct Assignments of licensable Roles</name>
+        <name>User has a licensable role assigned directly</name>
         <priority>2</priority>
-        <resolution_details>Remove direct assigned roles which are licensable from the listed users and put them into group which have the required roles assigned.</resolution_details>
+        <resolution_details>Remove the directly assigned licensable roles from the reported user, assign these roles to a group and add the user to that group. If the direct assignment is intended, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_447092da1b739110ef13a9b4bd4bcbe4','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var grLicenseRole = new GlideRecord('license_role');
+	if (!gs.tableExists('license_role')) {
+		return;
+	}
+
+	const grLicenseRole = new GlideRecord('license_role');
 
 	grLicenseRole.addQuery('sys_user_role',  engine.current.getDisplayValue('role'));
 	grLicenseRole.setLimit(1);
 	grLicenseRole.query();
 
 	if (grLicenseRole.next()) {
-		if (!grLicenseRole.license_role_type.nil() && grLicenseRole.license_role_type.id !== 'requester') {
+		if (!grLicenseRole.license_role_type.nil() && String(grLicenseRole.license_role_type.id) !== 'requester') {
 			engine.finding.setCurrentSource(engine.current.user.getRefRecord());
 			engine.finding.increment();
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>User with direct Assignments of licensable Roles</short_description>
+})(engine);
+]]></script>
+        <short_description>Licensable roles should be assigned to users through groups, not directly</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-12-18 12:25:42</sys_created_on>
         <sys_id>447092da1b739110ef13a9b4bd4bcbe4</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>User with direct Assignments of licensable Roles</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_447092da1b739110ef13a9b4bd4bcbe4</sys_update_name>
@@ -55,4 +61,15 @@ This scan finds all users which have licensed roles that have been assigned to t
         <use_manifest>false</use_manifest>
     </scan_table_check>
     <sys_translated_text action="delete_multiple" query="documentkey=447092da1b739110ef13a9b4bd4bcbe4"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>447092da1b739110ef13a9b4bd4bcbe4</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:41</sys_created_on>
+        <sys_id>e57e1962b3af41acac80790be9b5ad99</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:41</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

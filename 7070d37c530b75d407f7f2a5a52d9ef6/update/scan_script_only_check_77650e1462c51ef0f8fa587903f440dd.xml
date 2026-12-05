@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>manageability</category>
+        <description>The External Communication Channel (ECC) Queue is the connection point between the instance and the MID Servers. Jobs for a MID Server are stored in the queue until the MID Server picks them up, and results from the MID Server are stored there until the instance processes them. MID Servers poll the queue every 40 seconds by default. Records that stay in the state "ready" for a longer time indicate a very large volume of queue records, a processing issue on the instance or a MID Server that is down or not working correctly. Integrations and discovery that depend on these jobs are delayed or fail.
+
+The check reports every ECC Queue record (table ecc_queue) with the state "ready" that was created more than 5 minutes ago. It runs as a script, because the scan engine skips the table ecc_queue in table checks.</description>
+        <documentation_url/>
+        <finding_type>scan_finding</finding_type>
+        <name>ECC Queue record has not been processed for more than 5 minutes</name>
+        <priority>1</priority>
+        <resolution_details>Investigate the reported queue records: check the status and logs of the MID Server named in the Agent field, the volume of queue records and the processing of the input queue on the instance. Restart or fix the MID Server if it is down, and reprocess or remove records that are no longer needed.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_77650e1462c51ef0f8fa587903f440dd','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	// Table checks cannot cover ecc_queue, because the scan engine skips the table
+	const grEccQueue = new GlideRecord('ecc_queue');
+
+	grEccQueue.addEncodedQuery('state=ready^sys_created_onRELATIVELT@minute@ago@5');
+	grEccQueue.query();
+
+	while (grEccQueue.next()) {
+		engine.finding.setCurrentSource(grEccQueue);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>ECC Queue records should be processed within 5 minutes</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:35</sys_created_on>
+        <sys_id>77650e1462c51ef0f8fa587903f440dd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ECC Queue record has not been processed for more than 5 minutes</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_77650e1462c51ef0f8fa587903f440dd</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:35</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=77650e1462c51ef0f8fa587903f440dd"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>77650e1462c51ef0f8fa587903f440dd</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>093a8372afcd48c395aabb34e3ec98a8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

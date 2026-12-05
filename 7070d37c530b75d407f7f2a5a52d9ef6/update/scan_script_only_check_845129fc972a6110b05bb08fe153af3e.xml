@@ -2,42 +2,45 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description/>
+        <description>Scheduled jobs run in the context of the user in the field "Run as". If this user was deleted or deactivated, the job can fail, run with unexpected permissions or not process data as intended. Orphaned references to deleted users are also hard to trace and hide who is responsible for the job.
+
+The check reports scheduled jobs (sysauto and its extensions) where "Run as" is filled, does not contain system, maint or glide.maint, and the referenced user does not exist, is inactive or has no value in the field Active.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0965239</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>"Run as" User defined for a Scheduled Job is not valid</name>
+        <name>"Run as" user of a scheduled job does not exist or is inactive</name>
         <priority>2</priority>
-        <resolution_details>Update the "Run as" field in the affected Scheduled Job to a different user, or ensure that the current user record is active and the "User ID" field is populated.</resolution_details>
+        <resolution_details>Set the field "Run as" of the reported scheduled job to a valid, active user, ideally a dedicated technical user with exactly the required roles. If the job is no longer needed, deactivate or delete it.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_845129fc972a6110b05bb08fe153af3e','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grSysAuto = new GlideRecord('sysauto');
+	const grSysAuto = new GlideRecord('sysauto');
 
-	_grSysAuto.addEncodedQuery(
+	grSysAuto.addEncodedQuery(
 		'run_asISNOTEMPTY^' +
 		'run_as!=system^run_as!=maint^run_as!=glide.maint^' +
 		'run_as.sys_idISEMPTY^ORrun_as.active=false^ORrun_as.activeISEMPTY'
 	);
 
-	_grSysAuto.query();
+	grSysAuto.query();
 
-	while (_grSysAuto.next()) {
-		engine.finding.setCurrentSource(_grSysAuto);
-		engine.finding.increment();		
-	}    
+	while (grSysAuto.next()) {
+		engine.finding.setCurrentSource(grSysAuto);
+		engine.finding.increment();
+	}
 
-})(engine);]]></script>
-        <short_description>"Run as" User defined for a Scheduled Job is not valid</short_description>
+})(engine);
+]]></script>
+        <short_description>The "Run as" user of a scheduled job must exist and be active</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-29 09:47:00</sys_created_on>
         <sys_id>845129fc972a6110b05bb08fe153af3e</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>"Run as" User defined for a Scheduled Job is not valid</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_845129fc972a6110b05bb08fe153af3e</sys_update_name>
@@ -45,4 +48,15 @@
         <sys_updated_on>2024-01-14 11:47:38</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=845129fc972a6110b05bb08fe153af3e"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>845129fc972a6110b05bb08fe153af3e</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>f3b6a642dcc149fe9e4067dfa135fbb2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

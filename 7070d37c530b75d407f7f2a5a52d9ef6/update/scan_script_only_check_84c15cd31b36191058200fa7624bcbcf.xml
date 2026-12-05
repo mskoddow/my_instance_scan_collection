@@ -2,57 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Cross-Site Request Forgery (CSRF) is an attack that forces authenticated users to submit a request to a Web application against which they are currently authenticated. CSRF attacks exploit the trust a Web application has in an authenticated user.
+        <description>Cross-site request forgery (CSRF) forces an authenticated user to submit an unwanted request to a web application in which the user is currently logged in, for example through a crafted link or an external web page. The attack abuses the trust of the application in the existing session and can trigger every change the user is allowed to make. The system property glide.security.use_csrf_token enables a secure token tied to the user session that every write request must contain. Without this token, CSRF attacks against the instance are possible.
 
- This property enables usage of a secure token to identify and validate incoming requests.  This token is used to prevent cross site request forgery attacks. If "glide.security.use_csrf_token" is not set to the recommended value of "true", then CSRF is possible.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=anti-csrf-token.html</documentation_url>
+The check verifies that the system property glide.security.use_csrf_token has the type true | false or string and the value true. Case and leading or trailing spaces are ignored. Any other value or type is reported. A missing property is reported as well.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/anti-csrf-token.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Usage of Anti-CSRF Token is not enabled</name>
+        <name>Anti-CSRF token is disabled</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.security.use_csrf_token" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.security.use_csrf_token to true. If the property does not exist, create it with the type true | false. Test custom UI pages and integrations that submit forms to the instance afterwards.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_84c15cd31b36191058200fa7624bcbcf','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
- 
-	var _strPropertyName = 'glide.security.use_csrf_token';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.security.use_csrf_token';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Usage of Anti-CSRF Token is not enabled</short_description>
+        <short_description>Incoming requests must be validated with an anti-CSRF token</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:24:41</sys_created_on>
         <sys_id>84c15cd31b36191058200fa7624bcbcf</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Usage of Anti-CSRF Token is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_84c15cd31b36191058200fa7624bcbcf</sys_update_name>
@@ -60,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:18</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=84c15cd31b36191058200fa7624bcbcf"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>84c15cd31b36191058200fa7624bcbcf</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>b1b2689a2f334f9dbbd2c4016b79b73e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

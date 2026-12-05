@@ -2,53 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Use the "com.glide.communications.httpclient.verify_hostname" property to verify hostname and certificate chain presented by remote SSL hosts. If set to the recommended value of "true" it protects against MitM (man-in-the-middle) attacks in which communications between two parties are intercepted. Setting this property overrides the "com.glide.communications.trustmanager_trust_all" property.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=http-client-verify-hostname.html</documentation_url>
+        <description>The system property com.glide.communications.httpclient.verify_hostname defines whether the instance validates the hostname and the certificate chain presented by remote hosts in TLS connections initiated from the instance. Without this validation the instance also accepts forged or mismatching certificates. An attacker can then act as a person-in-the-middle between the instance and the target system and read or change transmitted data and credentials. The property overrides the system property com.glide.communications.trustmanager_trust_all.
+
+The check verifies that the system property com.glide.communications.httpclient.verify_hostname has the type true | false or string and the value true. Case and leading or trailing spaces are ignored. Any other value or type is reported. A missing property is reported as well, because the documented fallback value is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-verify-certificate-chain-and-hostname.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Verifying Hostname and Certificate from remote SSL Hosts is disabled</name>
+        <name>Hostname and certificate verification for outbound TLS connections is disabled</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "com.glide.communications.httpclient.verify_hostname" is set to "true".</resolution_details>
+        <resolution_details>Set the system property com.glide.communications.httpclient.verify_hostname to true. If the property does not exist, create it with the type true | false. Before that, make sure that all target systems use valid certificates with matching hostnames and import missing CA certificates. Test the outbound integrations afterwards.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_4fe68b711b392110ef13a9b4bd4bcb7b','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'com.glide.communications.httpclient.verify_hostname';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'com.glide.communications.httpclient.verify_hostname';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>Verifying Hostname and Certificate from remote SSL Hosts is disabled</short_description>
+})(engine);
+]]></script>
+        <short_description>The hostname and certificate chain of remote hosts must be verified for outbound</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-03-26 12:53:44</sys_created_on>
         <sys_id>4fe68b711b392110ef13a9b4bd4bcb7b</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Verifying Hostname and Certificate from remote SSL Hosts is disabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_4fe68b711b392110ef13a9b4bd4bcb7b</sys_update_name>
@@ -58,13 +61,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=4fe68b711b392110ef13a9b4bd4bcb7b"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>4fe68b711b392110ef13a9b4bd4bcb7b</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:28:54</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:32</sys_created_on>
         <sys_id>fe16b8a983815210c1321429feaad30b</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:28:54</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:32</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

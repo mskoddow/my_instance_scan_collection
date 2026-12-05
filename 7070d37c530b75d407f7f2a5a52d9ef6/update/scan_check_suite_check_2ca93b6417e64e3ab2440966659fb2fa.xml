@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_check_suite_check">
+    <scan_check_suite_check action="INSERT_OR_UPDATE">
+        <check display_value="MID Server version differs from the instance version">ec43e6eb3ce1421e9f904320be8f6d30</check>
+        <score_weight>1</score_weight>
+        <suite display_value="[My Instance Scan Collection] Health">4794850a2f3b11106daa821df699b667</suite>
+        <sys_class_name>scan_check_suite_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:11</sys_created_on>
+        <sys_id>2ca93b6417e64e3ab2440966659fb2fa</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_check_suite_check_2ca93b6417e64e3ab2440966659fb2fa</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:11</sys_updated_on>
+    </scan_check_suite_check>
+</record_update>

@@ -3,36 +3,33 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>performance</category>
-        <conditions table="sys_properties">nameLIKEdebug^ORname=glide.db.trace^ORname=glide.ui.template.trace^type=boolean^value=true^EQ<item endquery="false" field="name" goto="false" newquery="false" operator="LIKE" or="false" value="debug"/>
+        <conditions table="sys_properties">nameLIKEdebug^ORname=glide.db.trace^ORname=glide.ui.template.trace^type=boolean^value=true<item endquery="false" field="name" goto="false" newquery="false" operator="LIKE" or="false" value="debug"/>
             <item endquery="false" field="name" goto="false" newquery="false" operator="=" or="true" value="glide.db.trace"/>
             <item endquery="false" field="name" goto="false" newquery="false" operator="=" or="true" value="glide.ui.template.trace"/>
             <item display_value="true | false" endquery="false" field="type" goto="false" newquery="false" operator="=" or="false" value="boolean"/>
             <item endquery="false" field="value" goto="false" newquery="false" operator="=" or="false" value="true"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>Having debugging enabled unnecessarily can cause performance issues and possibly leak data.</description>
+        <description>Debug logging adds processing and log output to every affected transaction. If it stays enabled on production without need, it degrades performance and can expose confidential data such as field values, queries or session information in logs or on the user interface.
+
+The check reports every record of the table sys_properties of type boolean with the value true whose name contains "debug" or is glide.db.trace or glide.ui.template.trace. The check only runs on production instances, i.e. when the value of the system property sn_appclient.instance_type starts with "prod".</description>
         <documentation_url>https://developer.servicenow.com/dev.do#!/guides/latest/now-platform/tpb-guide/debugging_best_practices</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Enabled "Debug" Logging on PROD</name>
+        <name>Debug system property is enabled on production</name>
         <priority>3</priority>
-        <resolution_details>If not actively debugging in production, disable all debug system properties.</resolution_details>
-        <run_condition>gs.getProperty('scan_table_check_82a7e0fc1b519510ef13a9b4bd4bcb60','')=='' &amp;&amp;(gs.getProperty('sn_appclient.instance_type') == 'production')</run_condition>
+        <resolution_details>Set the reported system properties to false unless you are actively debugging on production, and disable debug logging again as soon as the analysis is finished. If a property contains "debug" in its name but is not a debug switch, mute the finding.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_82a7e0fc1b519510ef13a9b4bd4bcb60','')=='' &amp;&amp;(String(gs.getProperty('sn_appclient.instance_type', '')).toLowerCase().indexOf('prod') == 0)</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>Enabled "Debug" Logging on PROD</short_description>
+        <script/>
+        <short_description>Debug system properties must not be enabled on production instances</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-11 06:01:25</sys_created_on>
         <sys_id>82a7e0fc1b519510ef13a9b4bd4bcb60</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Enabled "Debug" Logging on PROD</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_82a7e0fc1b519510ef13a9b4bd4bcb60</sys_update_name>

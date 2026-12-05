@@ -2,54 +2,50 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property controls the Remember Me check box from the login page to prevent login information from being cached when set to true. If the value is set to false, caching of authentication information is allowed and the "Remember Me" checkbox is displayed.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:remove-remember-me&amp;version=latest</documentation_url>
+        <description>The system property glide.ui.forgetme controls the "Remember Me" check box on the login page. When it is set to false, the check box is displayed and authentication information may be cached in the browser. On a shared, lost or compromised device another person can then access the instance without logging in again.
+
+The check reports the system property glide.ui.forgetme if its value is not true or its type is neither boolean nor string. A missing property is not reported, because the documented fallback value true applies when the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-remove-remember-me.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Active "Remember Me" Feature</name>
+        <name>"Remember Me" check box is displayed on the login page</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "glide.ui.forgetme" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.ui.forgetme to true, or delete the property so that the fallback value true applies.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_0d0f64671bb2591058200fa7624bcb94','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-		
-	var _strPropertyName = 'glide.ui.forgetme';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
-	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.ui.forgetme';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented fallback value true applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
-		engine.finding.increment();		
-	} 
-	
-})(engine);]]></script>
-        <short_description>Active "Remember Me" Feature</short_description>
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+	const blnHasFinding =
+		!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+		strPropertyValue !== 'true';
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The "Remember Me" check box must not be offered on the login page</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:11:02</sys_created_on>
         <sys_id>0d0f64671bb2591058200fa7624bcb94</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>Active "Remember Me" Feature</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_0d0f64671bb2591058200fa7624bcb94</sys_update_name>
@@ -57,4 +53,15 @@
         <sys_updated_on>2024-01-14 14:35:14</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=0d0f64671bb2591058200fa7624bcb94"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>0d0f64671bb2591058200fa7624bcb94</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>ed0881a4a5444e65a28fdca074bef825</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

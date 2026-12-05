@@ -3,35 +3,32 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>security</category>
-        <conditions table="sys_user_has_role">user.web_service_access_only=true^role.elevated_privilege=true^ORrole.name=admin^ORrole.name=security_admin^EQ<item endquery="false" field="user.web_service_access_only" goto="false" newquery="false" operator="=" or="false" value="true"/>
+        <conditions table="sys_user_has_role">user.web_service_access_only=true^role.elevated_privilege=true^ORrole.name=admin^ORrole.name=security_admin<item endquery="false" field="user.web_service_access_only" goto="false" newquery="false" operator="=" or="false" value="true"/>
             <item endquery="false" field="role.elevated_privilege" goto="false" newquery="false" operator="=" or="false" value="true"/>
             <item endquery="false" field="role.name" goto="false" newquery="false" operator="=" or="true" value="admin"/>
             <item endquery="false" field="role.name" goto="false" newquery="false" operator="=" or="true" value="security_admin"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>When user profile is set as "Web service access only", such users should not contain high priveledge roles like "admin" or "security_admin" and any roles with elevated access.</description>
+        <description>Users with the option Web service access only are meant for integrations and do not log in interactively. If such a user has admin, security_admin or another role with elevated privilege, a leaked password or token gives an attacker extensive administrative access to the instance through the APIs. Integration users should only have the roles that the integration actually needs.
+
+The check reports records of the table sys_user_has_role where the user has Web service access only = true and the role either has Elevated privilege = true or is named admin or security_admin. Inherited roles are included.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Web Service User with elevated Access</name>
+        <name>Web service user has the admin, security_admin or an elevated role</name>
         <priority>4</priority>
-        <resolution_details>Make sure to remove "admin", "security_admin" or any role with elevated acess from the web service access only user as this may lead to security compromise if elevated access is provided to such users.</resolution_details>
+        <resolution_details>Remove admin, security_admin and all elevated roles from the user, also when they are inherited through groups or other roles, and grant only the roles the integration needs. If such a role is required for the integration, document the reason and mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_4f2eed4d1b9d1910ef13a9b4bd4bcb4f','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (finding, current) {
-
-    // Add your code here
-
-})(finding, current);]]></script>
-        <short_description>Web Service User with elevated Access</short_description>
+        <script/>
+        <short_description>Web service access only users must not have admin, security_admin or elevated ro</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-12 05:48:00</sys_created_on>
         <sys_id>4f2eed4d1b9d1910ef13a9b4bd4bcb4f</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>Web Service User with elevated Access</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_4f2eed4d1b9d1910ef13a9b4bd4bcb4f</sys_update_name>

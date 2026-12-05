@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>Use the glide.cms.catalog_uri_relative property to enforce relative links from the URI parameter on /ess/catalog.do. If "glide.cms.catalog_uri_relative" is not set to the recommended value of "true", then it may not sanitize URL with the enforceRelativeURL(url) function.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:enforce-relative-links&amp;version=latest</documentation_url>
+        <description>The page /ess/catalog.do of the legacy Content Management System (CMS) processes a URI parameter with the address to open. If the system property glide.cms.catalog_uri_relative is not set to true, this URL is not sanitized with the function enforceRelativeURL(). An attacker can craft links with absolute URLs and redirect users through a trustworthy-looking instance URL to external sites, for example phishing pages (open redirect).
+
+The check reports the system property glide.cms.catalog_uri_relative if its value is not true or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is also reported, because the platform then uses the fallback value false; the finding details state that the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-relative-links.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Enforcing Relative Links is disabled</name>
+        <name>Relative links are not enforced for the URI parameter of /ess/catalog.do</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "glide.cms.catalog_uri_relative" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.cms.catalog_uri_relative to true, and create it with type boolean if it does not exist. The property affects the legacy CMS, which has been replaced by Service Portal; existing links from the catalog page to external web applications stop working. The setting is useful even if CMS is no longer used, because the page can still be called.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_6af64c271b32591058200fa7624bcbcf','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.cms.catalog_uri_relative';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.cms.catalog_uri_relative';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Enforcing Relative Links is disabled</short_description>
+})(engine);
+]]></script>
+        <short_description>The URI parameter of /ess/catalog.do must be restricted to relative links</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 06:16:06</sys_created_on>
         <sys_id>6af64c271b32591058200fa7624bcbcf</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Enforcing Relative Links is disabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_6af64c271b32591058200fa7624bcbcf</sys_update_name>
@@ -59,13 +62,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=6af64c271b32591058200fa7624bcbcf"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>6af64c271b32591058200fa7624bcbcf</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:34:33</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
         <sys_id>bd67f82d83815210c1321429feaad399</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:34:33</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

@@ -3,55 +3,60 @@
         <active>true</active>
         <advanced>true</advanced>
         <category>manageability</category>
-        <conditions table="sys_update_set_source">active=true^urlISNOTEMPTY^usernameISNOTEMPTY^passwordANYTHING^EQ<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+        <conditions table="sys_update_set_source">active=true^urlISNOTEMPTY^usernameISNOTEMPTY^passwordANYTHING<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
             <item endquery="false" field="url" goto="false" newquery="false" operator="ISNOTEMPTY" or="false" value=""/>
             <item endquery="false" field="username" goto="false" newquery="false" operator="ISNOTEMPTY" or="false" value=""/>
             <item endquery="false" field="password" goto="false" newquery="false" operator="ANYTHING" or="false" value=""/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>Connection test for the remote instance defined did not result in a positive response. </description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=t_DefineARemoteInstance.html&amp;version=latest</documentation_url>
+        <description>Remote instances (table sys_update_set_source) are used to retrieve Update Sets from other instances and for Team Development. If the login on the remote instance fails, e.g. because the user is inactive or locked out, the password is wrong or the user lacks the required roles, transfers fail and deployments are delayed. Records that are no longer used but still hold stored credentials are an unnecessary risk.
+
+The check verifies active records of the table sys_update_set_source with URL and Username filled. For each record the script sends a GET request with the stored credentials (basic authentication) to the Table API of the remote instance (/api/now/table/sys_user, filtered on the stored user name, limited to one record). The check reports the record if the HTTP status code is not 200 or if the request fails with an exception, e.g. because the host cannot be reached. Note that the scan performs a real login on each remote instance.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/application-development/team-development/t_DefineARemoteInstance.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Could not verify Remote Instance Connection</name>
+        <name>Connection to a remote instance fails</name>
         <priority>2</priority>
-        <resolution_details>If this occurs for an existing remote instance connection, verify that the user used:
-- Is active;
-- Is not locked out;
-- Has an admin role;
-- Has a correct password set.</resolution_details>
+        <resolution_details>Check the user stored in the record on the remote instance: it must be active, not locked out, have a valid password and a role that allows Team Development operations and REST read access to the sys_user table, e.g. admin. Correct the credentials in the record and test the connection again. If IP address access control is enabled on the remote instance, add this instance as an exception there. If the remote instance is no longer needed, set the record to inactive or delete it.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_558237e71be3f010ef13a9b4bd4bcb7e','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strInstanceUrl  = engine.current.url.replace(/\/$/, "");
-	var _strUserName     = engine.current.username;
-	var _strUserPassword = engine.current.password.getDecryptedValue();
-	var _objRestMessage  = new sn_ws.RESTMessageV2();
-	
-	_objRestMessage.setEndpoint(
-		_strInstanceUrl + '/api/now/table/sys_user?sysparm_query=user_name=' + _strUserName
-	);
-	_objRestMessage.setHttpMethod('GET');
-	_objRestMessage.setBasicAuth(_strUserName, _strUserPassword);
-	_objRestMessage.setRequestHeader('Accept', 'application/json');
+	const strInstanceUrl  = String(engine.current.getValue('url') ?? '').trim().replace(/\/+$/, '');
+	const strUserName     = engine.current.getValue('username') ?? '';
+	const strUserPassword = engine.current.password.getDecryptedValue();
+	const objRestMessage  = new sn_ws.RESTMessageV2();
 
-	var _numStatus = _objRestMessage.execute().getStatusCode();
+	objRestMessage.setEndpoint(`${strInstanceUrl}/api/now/table/sys_user`);
+	objRestMessage.setQueryParameter('sysparm_query', `user_name=${strUserName}`);
+	objRestMessage.setQueryParameter('sysparm_limit', '1');
+	objRestMessage.setHttpMethod('GET');
+	objRestMessage.setBasicAuth(strUserName, strUserPassword);
+	objRestMessage.setRequestHeader('Accept', 'application/json');
 
-	if (_numStatus != 200) {
+	let numStatus = 0;
+
+	try {
+		numStatus = Number(objRestMessage.execute().getStatusCode());
+	}
+	catch (e) {
+		numStatus = 0;
+	}
+
+	if (numStatus !== 200) {
 		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Could not verify Remote Instance Connection</short_description>
+})(engine);
+]]></script>
+        <short_description>The connection to every active remote instance must succeed</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2021-11-07 13:50:00</sys_created_on>
         <sys_id>558237e71be3f010ef13a9b4bd4bcb7e</sys_id>
         <sys_mod_count>8</sys_mod_count>
         <sys_name>Could not verify Remote Instance Connection</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_558237e71be3f010ef13a9b4bd4bcb7e</sys_update_name>
@@ -61,4 +66,15 @@
         <use_manifest>false</use_manifest>
     </scan_table_check>
     <sys_translated_text action="delete_multiple" query="documentkey=558237e71be3f010ef13a9b4bd4bcb7e"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>558237e71be3f010ef13a9b4bd4bcb7e</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:41</sys_created_on>
+        <sys_id>92608f760b9c4578b526cd664a17df94</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:41</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

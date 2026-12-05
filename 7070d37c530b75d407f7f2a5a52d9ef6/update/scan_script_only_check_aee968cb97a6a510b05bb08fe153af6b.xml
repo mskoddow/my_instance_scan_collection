@@ -2,40 +2,41 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>Scan through user-related tables to find invalid records. Invalid as in it has a Sys ID value, though the referenced record doesn't exist. This results in so-called "broken" references. Obviously this could lead to the relationship between both records not working, not being visible, logic based on this which won't work, etcetera.
+        <description>A broken reference is a reference field that contains a sys_id although the referenced record does not exist anymore, e.g. because it was deleted by a script or a data cleanup without removing dependent records. A role assignment to a group (table sys_group_has_role) with a broken or empty group or role is invalid: the assignment does not work as expected, is not visible in the related lists and logic that relies on it fails. Such records also make it hard to understand which roles a group actually grants.
 
-With the help of the following filter condition, you can filter them: &lt;FIELD&gt; is not empty AND &lt;FIELD.SysID&gt; is empty</description>
+The check reports up to 1000 records of the table sys_group_has_role whose field "group" or "role" is empty or references a record that does not exist (condition group.sys_id is empty or role.sys_id is empty).</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Table "sys_group_has_role" with broken References</name>
+        <name>Record in "sys_group_has_role" has a broken or empty reference</name>
         <priority>2</priority>
-        <resolution_details>Especially on older instances, you could be faced with thousands of findings. Obviously you need to consider fixing the data, though also searching for the issue which is actually causing this.</resolution_details>
+        <resolution_details>Delete or correct the reported records. On older instances there can be many findings; also find out what causes the broken references, e.g. scripts or cleanups that delete groups or roles directly. To list the records, filter the table with the condition &lt;field&gt; is not empty AND &lt;field&gt;.Sys ID is empty.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_aee968cb97a6a510b05bb08fe153af6b','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grGroupHasRole = new GlideRecord('sys_group_has_role');
+	const grGroupHasRole = new GlideRecord('sys_group_has_role');
 
-	_grGroupHasRole.addEncodedQuery('group.sys_idISEMPTY^ORrole.sys_idISEMPTY');
-	_grGroupHasRole.setLimit(1000);
-	_grGroupHasRole.query();
+	grGroupHasRole.addEncodedQuery('group.sys_idISEMPTY^ORrole.sys_idISEMPTY');
+	grGroupHasRole.setLimit(1000);
+	grGroupHasRole.query();
 
-	while (_grGroupHasRole.next()) {	
-		engine.finding.setCurrentSource(_grGroupHasRole);
+	while (grGroupHasRole.next()) {
+		engine.finding.setCurrentSource(grGroupHasRole);
 		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>Table "sys_group_has_role" with broken References</short_description>
+
+})(engine);
+]]></script>
+        <short_description>Group role assignments must reference an existing group and role</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-06 05:27:15</sys_created_on>
         <sys_id>aee968cb97a6a510b05bb08fe153af6b</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Table "sys_group_has_role" with broken References</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_aee968cb97a6a510b05bb08fe153af6b</sys_update_name>
@@ -43,4 +44,15 @@ With the help of the following filter condition, you can filter them: &lt;FIELD&
         <sys_updated_on>2024-01-14 11:47:41</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=aee968cb97a6a510b05bb08fe153af6b"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>aee968cb97a6a510b05bb08fe153af6b</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:36</sys_created_on>
+        <sys_id>e718622a4d4f4fbf94ed0c29eafa18ba</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:36</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -2,33 +2,36 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>By default "soap.guest" user is used to run inbound SOAP requests to the instance when the value of system property "glide.basicauth.required.soap" is set to "false". If unauthenticated, SOAP requests will execute on behalf of this user ID. If the "soap.guest" user does not exist, is inactive or is locked out, the inbound SOAP request fails.</description>
+        <description>When the system property glide.basicauth.required.soap is set to false, the instance runs unauthenticated inbound SOAP requests on behalf of the user that the system property com.glide.soap.guest_user names; the recommended and baseline value is "soap.guest". If this user is missing, these requests fail and integrations that access the instance through SOAP without authentication stop working.
+
+The check reports a finding when the table sys_user contains no user with User ID "soap.guest". It does not check the values of glide.basicauth.required.soap and com.glide.soap.guest_user.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB1120387</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>User "soap.guest" is missing</name>
+        <name>User "soap.guest" does not exist</name>
         <priority>2</priority>
-        <resolution_details>Restore the "soap.guest" user account.</resolution_details>
+        <resolution_details>Restore the user "soap.guest", preferably from the deleted records or from an instance in baseline state. Do not grant it any additional roles. Inbound SOAP requests should always be authenticated: if glide.basicauth.required.soap is true and no unauthenticated SOAP access is needed, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_d262a9b31bb52110ef13a9b4bd4bcbd1','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grUser = new GlideRecord('sys_user');
-	
-	if (!_grUser.get('user_name', 'soap.guest')) {
+	const grUser = new GlideRecord('sys_user');
+
+	if (!grUser.get('user_name', 'soap.guest')) {
 		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>User "soap.guest" is missing</short_description>
+
+})(engine);
+]]></script>
+        <short_description>The user "soap.guest" must exist</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-01 10:42:26</sys_created_on>
         <sys_id>d262a9b31bb52110ef13a9b4bd4bcbd1</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>User "soap.guest" is missing</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_d262a9b31bb52110ef13a9b4bd4bcbd1</sys_update_name>
@@ -36,4 +39,15 @@
         <sys_updated_on>2024-01-14 11:47:44</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=d262a9b31bb52110ef13a9b4bd4bcbd1"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>d262a9b31bb52110ef13a9b4bd4bcbd1</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>0d92f7fd5c2547bc8a8cff29cdfb04a2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

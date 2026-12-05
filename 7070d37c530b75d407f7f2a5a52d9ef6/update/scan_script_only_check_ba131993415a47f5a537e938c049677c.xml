@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>manageability</category>
+        <description>If unrelated tables use the same number prefix, numbers such as "DEP0001001" no longer identify the table of a record. This causes confusion, wrong references in emails, searches and reports, and errors in workflows, integrations or scripts that derive the table from the number.
+
+The check reports every number prefix (table sys_number) that is used by tables that do not extend each other. Tables of the same hierarchy that share the prefix of their parent table are not reported. The finding refers to one of the number records, and the finding details contain the prefix and the tables.</description>
+        <documentation_url>https://www.servicenow.com/docs/csh?topicname=c_ManagingRecordNumbering.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Number prefix is used by more than one table</name>
+        <priority>3</priority>
+        <resolution_details>Give each of the reported tables its own number prefix in Number Maintenance.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_ba131993415a47f5a537e938c049677c','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const objAncestors = {};
+
+	//table itself and all its parent tables
+	const getAncestors = (strTable) => {
+		if (objAncestors[strTable]) {
+			return objAncestors[strTable];
+		}
+
+		const arrAncestors = [];
+		let strCurrent     = strTable;
+
+		while (strCurrent.length > 0 && !arrAncestors.includes(strCurrent)) {
+			arrAncestors.push(strCurrent);
+
+			const grTable = new GlideRecord('sys_db_object');
+
+			if (!grTable.get('name', strCurrent)) {
+				break;
+			}
+
+			strCurrent = String(grTable.super_class.name || '');
+		}
+
+		objAncestors[strTable] = arrAncestors;
+
+		return arrAncestors;
+	};
+
+	const gaPrefix = new GlideAggregate('sys_number');
+
+	gaPrefix.addNotNullQuery('prefix');
+	gaPrefix.addAggregate('COUNT');
+	gaPrefix.groupBy('prefix');
+	gaPrefix.addHaving('COUNT', '>', '1');
+	gaPrefix.query();
+
+	while (gaPrefix.next()) {
+		const strPrefix = gaPrefix.getValue('prefix');
+		const arrTables = [];
+		const grNumber  = new GlideRecord('sys_number');
+
+		grNumber.addQuery('prefix', strPrefix);
+		grNumber.query();
+
+		while (grNumber.next()) {
+			const strTable = grNumber.getValue('category') || '';
+
+			if (strTable.length > 0 && gs.tableExists(strTable) && !arrTables.includes(strTable)) {
+				arrTables.push(strTable);
+			}
+		}
+
+		const blnHasUnrelatedTables = arrTables.some((strTableA, numIndexA) =>
+			arrTables.some((strTableB, numIndexB) =>
+				numIndexB > numIndexA &&
+				!getAncestors(strTableA).includes(strTableB) &&
+				!getAncestors(strTableB).includes(strTableA)
+			)
+		);
+
+		if (!blnHasUnrelatedTables) {
+			continue;
+		}
+
+		const grSourceNumber = new GlideRecord('sys_number');
+
+		grSourceNumber.addQuery('prefix', strPrefix);
+		grSourceNumber.setLimit(1);
+		grSourceNumber.query();
+
+		if (grSourceNumber.next()) {
+			engine.finding.setCurrentSource(grSourceNumber);
+		}
+
+		engine.finding.setValue(
+			'finding_details',
+			`Number prefix "${strPrefix}" is used by the tables ${arrTables.join(', ')}`
+		);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Tables should have their own number prefix or share the prefix of their parent t</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:39</sys_created_on>
+        <sys_id>ba131993415a47f5a537e938c049677c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Number prefix is used by more than one table</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_ba131993415a47f5a537e938c049677c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:39</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=ba131993415a47f5a537e938c049677c"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ba131993415a47f5a537e938c049677c</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
+        <sys_id>f5a57dd5d75140719dabde1ff5aaa940</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

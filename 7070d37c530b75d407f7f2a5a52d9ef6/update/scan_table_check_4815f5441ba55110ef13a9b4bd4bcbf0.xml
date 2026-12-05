@@ -3,41 +3,46 @@
         <active>true</active>
         <advanced>true</advanced>
         <category>security</category>
-        <conditions table="sys_report">roles!=null^user=GLOBAL^EQ<item endquery="false" field="roles" goto="false" newquery="false" operator="!=" or="false" value="null"/>
+        <conditions table="sys_report">rolesISNOTEMPTY^user=GLOBAL<item endquery="false" field="roles" goto="false" newquery="false" operator="ISNOTEMPTY" or="false" value=""/>
             <item endquery="false" field="user" goto="false" newquery="false" operator="=" or="false" value="GLOBAL"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>Reports shared with a role which does not exist might lead to unforeseen behaviour. Once a role with this name is created, immediately all the reports are shared with this role.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=r_AdministerReports.html&amp;version=latest</documentation_url>
+        <description>A report that is shared with a role that does not exist is initially not visible to anyone through this role. If a role with this name is created later, for example by a new application or plugin, all users with this role immediately get access to the report and the data it shows. This can lead to unintended disclosure of data.
+
+The check verifies reports (sys_report) with a non-empty Roles field and User = GLOBAL. For each role entered in the Roles field, it checks whether a role with this name exists in sys_user_role. Each missing role increments the finding of the report.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/now-intelligence/reporting/r_AdministerReports.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Report shared with a specific Role which does not exist</name>
+        <name>Report is shared with a role that does not exist</name>
         <priority>2</priority>
-        <resolution_details>Reports shared with a role which does not exist might lead to unforeseen behaviour, once a role with this name is created and immediately all the reports are shared with this role. Consider removing the role by editing the report and only share the report with valid roles.</resolution_details>
+        <resolution_details>Open the report and remove the non-existing role from its sharing settings. Share the report only with valid roles. If the role was renamed, enter the new name.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_4815f5441ba55110ef13a9b4bd4bcbf0','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-    var arrRoles = engine.current.roles.split(',');
-	
-    for (var numIndex = 0; numIndex < arrRoles.length; numIndex++) {
-        var grUserRole = new GlideRecord('sys_user_role');
-		
-        if (!grUserRole.get('name', arrRoles[numIndex])) {
-            engine.finding.increment();
-        }
-    }
+	const arrRoles = String(engine.current.getValue('roles') ?? '')
+		.split(',')
+		.map((strRole) => strRole.trim())
+		.filter((strRole) => strRole !== '');
 
-})(engine);]]></script>
-        <short_description>Report shared with a specific Role which does not exist</short_description>
+	for (let numIndex = 0; numIndex < arrRoles.length; numIndex++) {
+		const grUserRole = new GlideRecord('sys_user_role');
+
+		if (!grUserRole.get('name', arrRoles[numIndex])) {
+			engine.finding.increment();
+		}
+	}
+
+})(engine);
+]]></script>
+        <short_description>Global reports must only be shared with existing roles</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-21 13:59:52</sys_created_on>
         <sys_id>4815f5441ba55110ef13a9b4bd4bcbf0</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Report shared with a specific Role which does not exist</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_4815f5441ba55110ef13a9b4bd4bcbf0</sys_update_name>
@@ -47,4 +52,15 @@
         <use_manifest>false</use_manifest>
     </scan_table_check>
     <sys_translated_text action="delete_multiple" query="documentkey=4815f5441ba55110ef13a9b4bd4bcbf0"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>4815f5441ba55110ef13a9b4bd4bcbf0</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:41</sys_created_on>
+        <sys_id>d065f0ea222a4f33a75a6c3ce797618f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:41</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If the system property identity.agent.role_masking.enabled is not true, AI agents run with all roles of the user who started the interaction instead of the roles configured for the agent. A manipulated agent, e.g. through prompt injection, can then use all privileges of an admin who happens to use it.
+
+The check verifies the system property identity.agent.role_masking.enabled. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported. The check only runs when the application Now Assist AI Agents (sn_aia) is active.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enable-role-masking-for-agents.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Role masking for AI agents is disabled</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property identity.agent.role_masking.enabled to true.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_74ab807e3e5b4f17a9c9ed642d087e90','')=='' &amp;&amp; GlidePluginManager.isActive('sn_aia')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'identity.agent.role_masking.enabled';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>AI agents must not inherit all roles of the calling user</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:35</sys_created_on>
+        <sys_id>74ab807e3e5b4f17a9c9ed642d087e90</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Role masking for AI agents is disabled</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_74ab807e3e5b4f17a9c9ed642d087e90</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:35</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=74ab807e3e5b4f17a9c9ed642d087e90"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>74ab807e3e5b4f17a9c9ed642d087e90</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>52f243df9f7847e4881436ebb208798c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

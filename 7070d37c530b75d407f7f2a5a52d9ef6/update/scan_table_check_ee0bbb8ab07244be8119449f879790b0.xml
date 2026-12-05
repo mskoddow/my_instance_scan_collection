@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>manageability</category>
+        <conditions table="sys_transform_script">when=onBefore^active=true^scriptLIKEtarget.update(<item display_value="onBefore" endquery="false" field="when" goto="false" newquery="false" operator="=" or="false" value="onBefore"/>
+            <item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item endquery="false" field="script" goto="false" newquery="false" operator="LIKE" or="false" value="target.update("/>
+        </conditions>
+        <description>An onBefore transform script runs before the transform map writes the target record. If it calls target.update(), the target record is written an additional time for every imported row, which doubles the database load, triggers Business Rules and workflows twice and can create duplicate records when the target is new.
+
+The check reports active transform scripts (table sys_transform_script) with "When" = onBefore whose script contains "target.update(".</description>
+        <documentation_url>https://www.servicenow.com/docs/csh?topicname=c_TroubleshootImportSetPerformance.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>onBefore transform script calls target.update()</name>
+        <priority>2</priority>
+        <resolution_details>Remove the call of target.update() from the reported transform scripts. Set the values on the target object instead; the transform map writes the record afterwards. Use an onAfter script if another record has to be updated.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_ee0bbb8ab07244be8119449f879790b0','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>onBefore transform scripts must not call target.update()</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:46</sys_created_on>
+        <sys_id>ee0bbb8ab07244be8119449f879790b0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>onBefore transform script calls target.update()</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_ee0bbb8ab07244be8119449f879790b0</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:46</sys_updated_on>
+        <table>sys_transform_script</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=ee0bbb8ab07244be8119449f879790b0"/>
+</record_update>

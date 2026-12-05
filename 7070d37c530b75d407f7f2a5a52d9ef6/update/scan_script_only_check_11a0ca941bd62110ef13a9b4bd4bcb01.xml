@@ -2,52 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.xml.entity.whitelist" is not set to the recommended value of "http://java.sun.com/j2ee/dtds/" and "glide.xml.entity.whitelist.enabled" is not set to "true", then a malicious external entity can be allowed which could cause and XXE attack. An attacker can use the DTD to include arbitrary HTTP requests that the server may execute. This could lead to other attacks using the server's trust relationship with other entities.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:allow-entity-validation-with-whitelisting-xmldoc2&amp;version=latest</documentation_url>
+        <description>When XML is processed, external entities and DTDs can be loaded. Without restriction an attacker can use crafted XML to make the server execute arbitrary HTTP requests (XML external entity attack, XXE), read internal data or attack systems that trust the instance. The system properties glide.xml.entity.whitelist and glide.xml.entity.whitelist.enabled restrict the allowed sources to an allowlist.
+
+The check reports the system property glide.xml.entity.whitelist if it does not exist, its type is not string, or its comma-separated list does not contain the entry http://java.sun.com/j2ee/dtds/. Case and whitespace around the entries are ignored. Additional entries are allowed by ServiceNow and are not reported. Whether the allowlist is enabled is verified by a separate check.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-xml-entity-validation-url-allowlist.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Allow List for XML Entity Validation URL is not defined</name>
+        <name>XML external entity allowlist does not contain the recommended URL</name>
         <priority>1</priority>
-        <resolution_details>Ensure the property "glide.xml.entity.whitelist" is set to "http://java.sun.com/j2ee/dtds/".</resolution_details>
+        <resolution_details>Add http://java.sun.com/j2ee/dtds/ to the system property glide.xml.entity.whitelist and create the property with type string if it does not exist. Also make sure that glide.xml.entity.whitelist.enabled is set to true. Review any additional entries to determine whether they are trusted and needed, and remove the others.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_11a0ca941bd62110ef13a9b4bd4bcb01','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.xml.entity.whitelist';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.xml.entity.whitelist';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = _strPropertyType !== 'string' || _strPropertyValue !== 'http://java.sun.com/j2ee/dtds/';
+		const arrAllowedEntries = strPropertyValue.split(',').map((strEntry) => strEntry.trim());
+
+		blnHasFinding = strPropertyType !== 'string' || !arrAllowedEntries.includes('http://java.sun.com/j2ee/dtds/');
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Allow List for XML Entity Validation URL is not defined</short_description>
+})(engine);
+]]></script>
+        <short_description>The system property glide.xml.entity.whitelist must contain http://java.sun.com/</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-15 12:27:11</sys_created_on>
         <sys_id>11a0ca941bd62110ef13a9b4bd4bcb01</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Allow List for XML Entity Validation URL is not defined</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_11a0ca941bd62110ef13a9b4bd4bcb01</sys_update_name>
@@ -55,4 +60,15 @@
         <sys_updated_on>2024-01-14 11:47:28</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=11a0ca941bd62110ef13a9b4bd4bcb01"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>11a0ca941bd62110ef13a9b4bd4bcb01</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>d3b3055996e9470eabd23596a7979b0d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

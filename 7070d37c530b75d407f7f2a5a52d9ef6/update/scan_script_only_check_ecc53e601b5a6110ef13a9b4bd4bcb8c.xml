@@ -2,51 +2,54 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description/>
+        <description>The system property instance_name contains the name of the instance. It is set when the instance is provisioned and is used by platform features, scripts and integrations that need to identify the instance, e.g. to build links to the instance. If the property is missing or its value is implausible, these features can fail or produce wrong results.
+
+The check reports the system property instance_name if it is missing, if its type is not string or if its value is shorter than 5 characters. For a missing property, the finding details state that the property does not exist.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>No System Property "instance_name" defined</name>
+        <name>System property "instance_name" is missing or invalid</name>
         <priority>1</priority>
-        <resolution_details>Clarify with the ServiceNow provider why that property is missing and what value is expected. Then add that System Property with thte corresponding value.</resolution_details>
+        <resolution_details>Clarify with ServiceNow Support why the property is missing or which value is expected. Then create the system property instance_name with type string and the correct value, or correct the existing value.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_ecc53e601b5a6110ef13a9b4bd4bcb8c','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'instance_name';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = _strPropertyType !== 'string' || _strPropertyValue.length < 5;
+	const strPropertyName = 'instance_name';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding = strPropertyType !== 'string' || strPropertyValue.length < 5;
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-})(engine);]]></script>
-        <short_description>No System Property "instance_name" defined</short_description>
+})(engine);
+]]></script>
+        <short_description>The system property "instance_name" must exist and contain the name of the insta</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-16 11:01:44</sys_created_on>
         <sys_id>ecc53e601b5a6110ef13a9b4bd4bcb8c</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>No System Property "instance_name" defined</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_ecc53e601b5a6110ef13a9b4bd4bcb8c</sys_update_name>
@@ -54,4 +57,15 @@
         <sys_updated_on>2024-01-14 11:47:45</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=ecc53e601b5a6110ef13a9b4bd4bcb8c"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ecc53e601b5a6110ef13a9b4bd4bcb8c</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:39</sys_created_on>
+        <sys_id>4dcaba9ae6794f6fab25aa962cf78fd1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:39</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

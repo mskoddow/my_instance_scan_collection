@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If the system property "glide.soaprequest.unescape_xml_response" is not set to the recommended value of "False", then XML responses will not be escaped. This can lead to XML injection attack. The injection of unintended XML content into an XML message can alter the intended logic of an application, and XML Injection can cause the insertion of malicious content into resulting documents.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-escape-xml-response.html&amp;version=latest</documentation_url>
+        <description>The system property glide.soaprequest.unescape_xml_response controls whether values in XML responses of the SOAP interface are returned unescaped. If it is set to true, field values containing XML markup can reach the response unfiltered (XML injection). Injected XML content can alter the logic of the consuming application or insert malicious content into the resulting documents.
+
+The check reports the system property glide.soaprequest.unescape_xml_response if its value is not false or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is also reported, and the finding details state that the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-escape-xml-response.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Escaping XML Responses is not enabled</name>
+        <name>Escaping of XML responses to SOAP requests is disabled</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.soaprequest.unescape_xml_response" is set to "false".</resolution_details>
+        <resolution_details>Set the system property glide.soaprequest.unescape_xml_response to false, and create it with type boolean if it does not exist. Coordinate the change with the owners of connected SOAP clients and test the integrations.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_e13bed0497ff3910b05bb08fe153af74','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-  
-	var _strPropertyName = 'glide.soaprequest.unescape_xml_response';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.soaprequest.unescape_xml_response';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>Escaping XML Responses is not enabled</short_description>
+
+})(engine);
+]]></script>
+        <short_description>XML responses to SOAP requests must be escaped</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-13 02:00:23</sys_created_on>
         <sys_id>e13bed0497ff3910b05bb08fe153af74</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Escaping XML Responses is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_e13bed0497ff3910b05bb08fe153af74</sys_update_name>
@@ -57,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:20</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=e13bed0497ff3910b05bb08fe153af74"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>e13bed0497ff3910b05bb08fe153af74</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>499bc5c103f14d9ab55bef0ec05f3ef2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -2,41 +2,52 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>There is no longer an original data record on the basis of which the metadata snapshot record was created. When the application containing these ghost records is deployed to another instance, it may cause unwanted behavior or even break existing functionality. </description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=t_IncludeApplicationData.html&amp;version=latest</documentation_url>
+        <description>A Metadata Snapshot (table sys_metadata_link) is created when records of an application data table are included in an application as application files, e.g. via "Create Application Files". It stores a copy of the source record that is installed together with the application. If the source record no longer exists, the snapshot is a leftover: when the application is installed on another instance, the outdated record is installed there and can cause unwanted behavior or break existing functionality.
+
+The check reports every Metadata Snapshot with a filled table name and document key whose table does not exist on the instance or whose table does not contain a record with the sys_id stored in the document key.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/application-development/t_IncludeApplicationData.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Metadata Snapshot has no corresponding Source Record anymore</name>
+        <name>Metadata Snapshot has no corresponding source record</name>
         <priority>2</priority>
-        <resolution_details>Find out what happened to the original record. If the record cannot be recovered but is still needed, import the record from another instance. Otherwise delete the identified Metadata Snapshot record. </resolution_details>
+        <resolution_details>Find out what happened to the source record. If the record is still needed but cannot be recovered, import it from another instance. Otherwise delete the Metadata Snapshot from the application files of the application.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_9a314f5b935c42107ab2f55f7bba105b','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-    var _grMetadataSnapshot = new GlideRecord('sys_metadata_link');
+	const grMetadataSnapshot = new GlideRecord('sys_metadata_link');
 
-	_grMetadataSnapshot.addEncodedQuery('documentkey!=^tablenameISNOTEMPTY');
-	_grMetadataSnapshot.query();
+	grMetadataSnapshot.addEncodedQuery('documentkeyISNOTEMPTY^tablenameISNOTEMPTY');
+	grMetadataSnapshot.query();
 
-	while (_grMetadataSnapshot.next()) {
-		var _grRecord = new GlideRecord(_grMetadataSnapshot.tablename);
+	while (grMetadataSnapshot.next()) {
+		const strTableName   = grMetadataSnapshot.getValue('tablename');
+		const strDocumentKey = grMetadataSnapshot.getValue('documentkey');
+		let blnHasFinding    = true;
 
-		if (!_grRecord.get(_grMetadataSnapshot.documentkey)) {
-			engine.finding.setCurrentSource(_grMetadataSnapshot);
-			engine.finding.increment();			
+		if (gs.tableExists(strTableName)) {
+			const grRecord = new GlideRecord(strTableName);
+
+			blnHasFinding = !grRecord.get(strDocumentKey);
 		}
-	}	
 
-})(engine);]]></script>
-        <short_description>Metadata Snapshot Record has no corresponding Source Data Record</short_description>
+		if (blnHasFinding) {
+			engine.finding.setCurrentSource(grMetadataSnapshot);
+			engine.finding.increment();
+		}
+	}
+
+})(engine);
+]]></script>
+        <short_description>Every Metadata Snapshot must have an existing source record</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-02-17 07:27:08</sys_created_on>
         <sys_id>9a314f5b935c42107ab2f55f7bba105b</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Metadata Snapshot has no corresponding Source Record anymore</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_9a314f5b935c42107ab2f55f7bba105b</sys_update_name>
@@ -44,4 +55,15 @@
         <sys_updated_on>2024-02-17 07:30:13</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=9a314f5b935c42107ab2f55f7bba105b"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9a314f5b935c42107ab2f55f7bba105b</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>b9a9d449a3824a72a18978a944d121c9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

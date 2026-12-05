@@ -2,37 +2,40 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>user_experience</category>
-        <description>This check will find sys_ui_form_section records that contain empty/invalid sys_ui_section references.</description>
+        <description>A form section record (sys_ui_form_section) links a form (sys_ui_form) to a UI section (sys_ui_section) that holds the fields of a form section or tab. If the UI section reference is empty or points to a UI section that no longer exists, the form contains an orphaned section entry. Such entries can cause errors when the form is loaded or configured and clutter the form configuration.
+
+The check reports every record of the table sys_ui_form_section whose field sys_ui_section is empty or references a record that does not exist.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0534762</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Empty sys_ui_section references</name>
+        <name>Form section has an empty or invalid UI section reference</name>
         <priority>4</priority>
-        <resolution_details>Add a valid sys_ui_section reference to the form section record.</resolution_details>
+        <resolution_details>Open the reported form section record and select the correct UI section, or delete the record if the section is no longer needed. Check afterwards that the form shows all expected sections.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_26aed6e697093110b05bb08fe153af3f','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-    var _grFormSection = new GlideRecord('sys_ui_form_section');
-	
-    _grFormSection.addEncodedQuery('sys_ui_sectionISEMPTY');
-    _grFormSection.query();
+	const grFormSection = new GlideRecord('sys_ui_form_section');
 
-    if (_grFormSection.getRowCount() > 1) {
-        engine.finding.setCurrentSource(_grFormSection);
-        engine.finding.increment();
-    }
+	grFormSection.addEncodedQuery('sys_ui_sectionISEMPTY^ORsys_ui_section.sys_idISEMPTY');
+	grFormSection.query();
 
-})(engine);]]></script>
-        <short_description>Empty sys_ui_section references</short_description>
+	while (grFormSection.next()) {
+		engine.finding.setCurrentSource(grFormSection);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Form sections must reference an existing UI section</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-09-06 07:17:20</sys_created_on>
         <sys_id>26aed6e697093110b05bb08fe153af3f</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Empty sys_ui_section references</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_26aed6e697093110b05bb08fe153af3f</sys_update_name>
@@ -40,4 +43,15 @@
         <sys_updated_on>2024-01-14 11:47:30</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=26aed6e697093110b05bb08fe153af3f"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>26aed6e697093110b05bb08fe153af3f</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>581428d8c9a043cbbc19588de7a3529a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

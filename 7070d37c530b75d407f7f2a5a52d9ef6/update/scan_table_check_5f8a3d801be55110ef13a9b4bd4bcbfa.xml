@@ -3,33 +3,30 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>performance</category>
-        <conditions table="sys_properties">name=sn_atf.runner.enabled^value=true^EQ<item endquery="false" field="name" goto="false" newquery="false" operator="=" or="false" value="sn_atf.runner.enabled"/>
+        <conditions table="sys_properties">name=sn_atf.runner.enabled^value=true<item endquery="false" field="name" goto="false" newquery="false" operator="=" or="false" value="sn_atf.runner.enabled"/>
             <item endquery="false" field="value" goto="false" newquery="false" operator="=" or="false" value="true"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>By default, the system property that is used to run automated tests is disabled to prevent you from accidentally running these tests on a production system.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=atf-enable-tests.html&amp;version=latest</documentation_url>
+        <description>The system property sn_atf.runner.enabled controls whether tests and test suites of the Automated Test Framework (ATF) may run on the instance. By default it is disabled to prevent tests from running accidentally on a production instance. ATF tests create, change and delete records, can impersonate users and can trigger notifications. On production this can lead to data corruption or an outage.
+
+The check reports the record of the system property sn_atf.runner.enabled in the table sys_properties when its value is true, regardless of the property type. If the property does not exist, the check reports nothing. The check only runs on production instances, i.e. when the value of the system property sn_appclient.instance_type starts with "prod".</description>
+        <documentation_url>https://www.servicenow.com/docs/r/application-development/automated-test-framework-atf/atf-enable-tests.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Enabled Test Suite Executions on PROD</name>
+        <name>Execution of ATF tests and test suites is enabled on production</name>
         <priority>2</priority>
-        <resolution_details>Disable the "sn_atf.runner.enabled" system property.</resolution_details>
-        <run_condition>gs.getProperty('scan_table_check_5f8a3d801be55110ef13a9b4bd4bcbfa','')=='' &amp;&amp;(gs.getProperty('sn_appclient.instance_type', '') === 'production')</run_condition>
+        <resolution_details>Set the system property sn_atf.runner.enabled to false, e.g. under Automated Test Framework &gt; Administration &gt; Properties by clearing "Enable test/test suite execution". Enable test execution only on development, test and other non-production instances.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_5f8a3d801be55110ef13a9b4bd4bcbfa','')=='' &amp;&amp;(String(gs.getProperty('sn_appclient.instance_type', '')).toLowerCase().indexOf('prod') == 0)</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>Enabled Test Suite Executions on PROD</short_description>
+        <script/>
+        <short_description>Execution of ATF tests and test suites must be disabled on production instances</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-21 14:23:51</sys_created_on>
         <sys_id>5f8a3d801be55110ef13a9b4bd4bcbfa</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Enabled Test Suite Executions on PROD</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_5f8a3d801be55110ef13a9b4bd4bcbfa</sys_update_name>

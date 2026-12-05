@@ -2,105 +2,113 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The demo certificates provided by ServiceNow should not be used in production SAML configurations. The certificates are common among all instances with known passphrase. If one of the SAML properties utilizing a certificate keystore is active ( require_signed_authnrequest, require_signed_logoutrequest or encrypt_assertion ) then the demo data must not be used. Since demo data is shared among all instance, there is no integrity garuntee of requests signed with shared certifcates. Any message encrypted by the IDP could be decrypted by any actor, if intercepted.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-do-not-use-demo-certificates-for-active-saml-configurations.html&amp;version=latest</documentation_url>
+        <description>ServiceNow provides demo certificates for SAML that are identical on all instances and whose passphrase is known. If an active SAML configuration uses them to sign requests (require_signed_authnrequest, require_signed_logoutrequest) or to encrypt assertions (encrypt_assertion), neither the integrity of signed requests nor the confidentiality of encrypted assertions is guaranteed: anyone who intercepts the traffic can decrypt messages of the identity provider or sign forged requests.
+
+The check reports only when at least one active record in the table saml2_update1_properties has require_signed_authnrequest, require_signed_logoutrequest or encrypt_assertion set to true; if the table does not exist, there is no finding. In that case it verifies the system property glide.authenticate.sso.saml2.keystore and reports when the property does not exist, its type is not string or its value is not a valid Sys ID. If the property points to one of the demo keystores (Sys ID c60ad24b732220103a5b0dd43cf6a7db or 3685fc22930212003c5537ae867ffb91), the check reports when the keystore has no attachment or when the attachment matches the delivered demo keystore (hash, or file name, Sys ID and size). A custom keystore is not reported. The check only runs when the plugin com.snc.integration.sso.multi.installer is active and the system property glide.authenticate.multisso.enabled is true.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-do-not-use-demo-certificates-active-saml-configurations-plugin.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>An active SAML Configuration uses a Demo Certificate</name>
+        <name>Active SAML configuration uses a demo certificate</name>
         <priority>4</priority>
-        <resolution_details>Set up a custom keystore, following the documentation. The value of system property "glide.authenticate.sso.saml2.keystore" should be set to the Sys ID of a custom &amp; active keystore.</resolution_details>
-        <run_condition>gs.getProperty('scan_script_only_check_bacf731097c08e50b05bb08fe153af50','') == '' &amp;&amp; (GlidePluginManager.isActive('com.snc.integration.sso.multi.installer') &amp;&amp; gs.getProperty('glide.authenticate.multisso.enabled', '') == 'true')</run_condition>
+        <resolution_details>Set up a custom keystore with your own certificate and set the system property glide.authenticate.sso.saml2.keystore to the Sys ID of this active keystore. Register the new certificate with the identity provider as well, and test login and logout through SSO.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_bacf731097c08e50b05bb08fe153af50','')=='' &amp;&amp; (GlidePluginManager.isActive('com.snc.integration.sso.multi.installer') &amp;&amp; gs.getProperty('glide.authenticate.multisso.enabled', '') == 'true')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function(finding) {
+        <script><![CDATA[(function(engine) {
 
-    var _strPropertyName = 'glide.authenticate.sso.saml2.keystore';
-    var _grProperty      = new GlideRecord('sys_properties');
-    var _hasFinding      = true;
+	// saml2_update1_properties only exists while the SAML 2.0 plugin is active
+	if (!gs.tableExists('saml2_update1_properties')) {
+		return;
+	}
 
-    if (_grProperty.get('name', _strPropertyName)) {		
-        var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-        var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-        
-        if (_strPropertyType == 'string' && GlideStringUtil.isEligibleSysID(_strPropertyValue)) {
-            var _grSamlProps = new GlideRecord('saml2_update1_properties');
+	const strPropertyName  = 'glide.authenticate.sso.saml2.keystore';
+	const arrKeystoreFlags = ['require_signed_authnrequest', 'require_signed_logoutrequest', 'encrypt_assertion'];
+	const grSamlProps      = new GlideRecord('saml2_update1_properties');
+	let blnUsesKeystore    = false;
 
-            _grSamlProps.addQuery('active=true');
-            _grSamlProps.query();
+	grSamlProps.addActiveQuery();
+	grSamlProps.query();
 
-			_hasFinding = _grSamlProps.hasNext();
+	while (!blnUsesKeystore && grSamlProps.next()) {
+		blnUsesKeystore = arrKeystoreFlags.some(
+			(strField) => ['1', 'true'].includes(String(grSamlProps.getValue(strField)))
+		);
+	}
 
-            while (_grSamlProps.next()) {
-                _hasFinding =  
-                    _grSamlProps.require_signed_authnrequest ||
-                    _grSamlProps.require_signed_logoutrequest ||
-                    _grSamlProps.encrypt_assertion;
+	if (!blnUsesKeystore) {
+		return;
+	}
 
-                if (_hasFinding) {
-                    var _strSysID1 = 'c60ad24b732220103a5b0dd43cf6a7db';
-                    var _strSysID2 = '3685fc22930212003c5537ae867ffb91';
+	const grProperty  = new GlideRecord('sys_properties');
+	let blnHasFinding = true;
 
-                    if (_strPropertyValue == _strSysID1 || strPropertyValue == _strSysID2) {
-                        var _grAttachment = 
-							new GlideSysAttachment().getAttachments('sys_certificate', _strPropertyValue);
-                        
-						var _strHash = 
-							'b2a36b7b894e51c5293461b4cda0eaa7c6cd90b4f4ddfb9520e0339a119a92e9';
-                        
-                        if (_grAttachment.next()) {
-                            _hasFinding = 
-                                (_strPropertyValue == _strSysID1 && _grAttachment.hash == _strHash) 
-                                ||
-                                (_strPropertyValue == _strSysID2 && 
-                                _grAttachment.file_name == 'saml2sp_key2048withsha256.jks' &&
-                                _grAttachment.sys_id == 'cfe67062930212003c5537ae867ffb66' &&
-                                _grAttachment.size_bytes == 2286);
-                        }
-						else {
-							engine.finding.setValue(
-								'finding_details', 
-								'An attachment for table name "sys_certificate" and table Sys ID "' + 
-								_strPropertyValue + '" does not exist!'
-							);
-						}
-                    }
-					else {
-						_hasFinding = false;
-					}
-                }
-            }
-        }
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		if (strPropertyType == 'string' && GlideStringUtil.isEligibleSysID(strPropertyValue)) {
+			const strSysID1 = 'c60ad24b732220103a5b0dd43cf6a7db';
+			const strSysID2 = '3685fc22930212003c5537ae867ffb91';
+
+			if (strPropertyValue == strSysID1 || strPropertyValue == strSysID2) {
+				const grAttachment =
+					new GlideSysAttachment().getAttachments('sys_certificate', strPropertyValue);
+
+				const strHash =
+					'b2a36b7b894e51c5293461b4cda0eaa7c6cd90b4f4ddfb9520e0339a119a92e9';
+
+				if (grAttachment.next()) {
+					blnHasFinding =
+						(strPropertyValue == strSysID1 && grAttachment.getValue('hash') == strHash)
+						||
+						(strPropertyValue == strSysID2 &&
+						grAttachment.getValue('file_name') == 'saml2sp_key2048withsha256.jks' &&
+						grAttachment.getUniqueValue() == 'cfe67062930212003c5537ae867ffb66' &&
+						Number(grAttachment.getValue('size_bytes')) == 2286);
+				}
+				else {
+					engine.finding.setValue(
+						'finding_details',
+						`An attachment for table name "sys_certificate" and table Sys ID "${strPropertyValue}" does not exist!`
+					);
+				}
+			}
+			else {
+				blnHasFinding = false;
+			}
+		}
 		else {
 			engine.finding.setValue(
-				'finding_details', 
-				'System Property "' + _strPropertyName + '" does not represent a valid Sys ID!'
+				'finding_details',
+				`System Property "${strPropertyName}" does not represent a valid Sys ID!`
 			);
 		}
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
 
-})(finding);]]></script>
-        <short_description>An active SAML Configuration uses a Demo Certificate</short_description>
+})(engine);
+]]></script>
+        <short_description>Active SAML configurations must not use the demo certificates provided by Servic</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-26 17:43:44</sys_created_on>
         <sys_id>bacf731097c08e50b05bb08fe153af50</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>An active SAML Configuration uses a Demo Certificate</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_bacf731097c08e50b05bb08fe153af50</sys_update_name>
@@ -110,13 +118,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=bacf731097c08e50b05bb08fe153af50"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>bacf731097c08e50b05bb08fe153af50</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:51:59</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
         <sys_id>016bb4a183c15210c1321429feaad38e</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:51:59</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

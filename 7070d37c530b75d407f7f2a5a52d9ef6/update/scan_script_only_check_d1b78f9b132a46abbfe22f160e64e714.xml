@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The system property glide.audit.track_impersonation controls how actions performed through impersonation are recorded in the Audit [sys_audit] table. If it is true, the impersonating user is stored as a reference in the column sys_audit.user. Otherwise the actions appear to have been performed by the impersonated user, so that misuse of the impersonation feature, e.g. by a compromised admin account, can neither be detected nor traced back.
+
+The check verifies the system property glide.audit.track_impersonation. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-track-impersonation-events.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Impersonation events are not tracked</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property glide.audit.track_impersonation to true. The documented default and fallback value is false, so the property must be created if it does not exist.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_d1b78f9b132a46abbfe22f160e64e714','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.audit.track_impersonation';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Changes made during an impersonation must be audited with the impersonating user</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:40</sys_created_on>
+        <sys_id>d1b78f9b132a46abbfe22f160e64e714</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Impersonation events are not tracked</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_d1b78f9b132a46abbfe22f160e64e714</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:40</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=d1b78f9b132a46abbfe22f160e64e714"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>d1b78f9b132a46abbfe22f160e64e714</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>2ad2f05d61e44d71a971f3884646dc1a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

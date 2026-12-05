@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>upgradability</category>
+        <conditions table="sys_db_object">super_class.nameINsc_task,problem,change_request<item endquery="false" field="super_class.name" goto="false" newquery="false" operator="IN" or="false" value="sc_task,problem,change_request"/>
+        </conditions>
+        <description>A custom table that extends Catalog Task [sc_task], Problem [problem] or Change Request [change_request] needs a large amount of customization of the related ITSM processes to be supported, and new functionality of future releases might not work on the extended table or require further customization, which makes upgrades harder.
+
+The check reports tables (table sys_db_object) whose Extends table is Catalog Task, Problem or Change Request. Only direct child tables are reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/csh?topicname=t_TableExtensionExample.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Table extends Catalog Task, Problem or Change Request</name>
+        <priority>3</priority>
+        <resolution_details>Re-evaluate the requirements behind the child table and remove it if possible. Handle process differences by standardizing the process at organizational level and capture additional data in variables instead of table columns. Build non-ITSM use cases, e.g. facility problems or changes, as a custom application or with an existing application from the ServiceNow Store. If the extension is intended, mute the finding.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_6339255e9b434751a34faaa5179f2ffe','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>The tables Catalog Task, Problem and Change Request should not be extended</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:45</sys_created_on>
+        <sys_id>6339255e9b434751a34faaa5179f2ffe</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Table extends Catalog Task, Problem or Change Request</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_6339255e9b434751a34faaa5179f2ffe</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:45</sys_updated_on>
+        <table>sys_db_object</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=6339255e9b434751a34faaa5179f2ffe"/>
+</record_update>

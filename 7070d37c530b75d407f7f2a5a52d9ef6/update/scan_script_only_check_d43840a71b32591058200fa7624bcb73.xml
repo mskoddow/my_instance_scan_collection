@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property performs this authentication while importing data sources into the instance tables/pages.
-It restricts any guest users who are currently accessing this data.  If "glide.basicauth.required.importprocessor" is not set to the recommended value of "true", then unauthenticated users could access import processor. Additional access controls, ie ACLs, are still enforced, but this value allows a guest user import request to be processed and not summarily denied.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=import-request-authorization.html</documentation_url>
+        <description>The system property glide.basicauth.required.importprocessor defines whether requests to the import processor, which imports data into tables of the instance, require Basic Authentication. When it is disabled, import requests of users who are not logged in (guest) are processed instead of being denied right away. ACLs are still enforced, but the attack surface for injecting data without login increases considerably.
+
+The check reports the system property glide.basicauth.required.importprocessor if its value is not true, its type is neither boolean nor string, or the property does not exist. A missing property is reported because the documented fallback value is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-import-request-authorization.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Authorization for inbound Import Requests is not enabled</name>
+        <name>Basic Authentication for inbound import requests is not required</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.basicauth.required.importprocessor" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.basicauth.required.importprocessor to true and create it if it does not exist. Before the change, check whether integrations deliver data to the import processor without authentication, and create accounts with the necessary access for them. Note that this is a safe harbor property: once changed, its value cannot be reverted.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_d43840a71b32591058200fa7624bcb73','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.basicauth.required.importprocessor';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.basicauth.required.importprocessor';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Authorization for inbound Import Requests is not enabled</short_description>
+})(engine);
+]]></script>
+        <short_description>Inbound import requests must require Basic Authentication</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 06:21:25</sys_created_on>
         <sys_id>d43840a71b32591058200fa7624bcb73</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>Authorization for inbound Import Requests is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_d43840a71b32591058200fa7624bcb73</sys_update_name>
@@ -60,13 +62,13 @@ It restricts any guest users who are currently accessing this data.  If "glide.b
     <sys_translated_text action="delete_multiple" query="documentkey=d43840a71b32591058200fa7624bcb73"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>d43840a71b32591058200fa7624bcb73</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:56:03</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
         <sys_id>a45cb82583c15210c1321429feaad3a0</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:56:03</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

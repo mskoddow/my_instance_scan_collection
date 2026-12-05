@@ -2,40 +2,46 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>This check will  ensure that all VTB records are associated with a valid table. If a visual task board does not reference a valid table, users will receive a blank screen and a 500 internal server error when accessing page /vtb.do.</description>
+        <description>A Visual Task Board that shows the records of a list stores the name of their table in the field "table". If that table no longer exists, for example because it was deleted or belongs to a plugin that was removed, users who open the board get a blank screen and the page vtb.do fails with a "500 Internal Server Error".
+
+The check reports every active Visual Task Board (table vtb_board) whose field "table" is not empty and contains the name of a table that does not exist. If the table vtb_board does not exist (Visual Task Boards not activated), the check reports nothing.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0752553</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Visual Task Board for non-existing Table</name>
+        <name>Visual Task Board references a table that does not exist</name>
         <priority>3</priority>
-        <resolution_details>Remove this record or associate it with a valid table</resolution_details>
+        <resolution_details>Delete or deactivate the reported board, or set its table to an existing table.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_21d6a934976a6110b05bb08fe153af80','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _grVTB = new GlideRecord('vtb_board');
+	if (!gs.tableExists('vtb_board')) {
+		return;
+	}
 
-	_grVTB.addActiveQuery();
-	_grVTB.addEncodedQuery('active=true^tableISNOTEMPTY');
-	_grVTB.query();  
+	const grVTB = new GlideRecord('vtb_board');
 
-	while (_grVTB.next()) {
-		if(!gs.tableExists(_grVTB.getValue('table'))) {
-			engine.finding.setCurrentSource(_grVTB);
+	grVTB.addEncodedQuery('active=true^tableISNOTEMPTY');
+	grVTB.query();
+
+	while (grVTB.next()) {
+		if (!gs.tableExists(grVTB.getValue('table'))) {
+			engine.finding.setCurrentSource(grVTB);
 			engine.finding.increment();
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Visual Task Board for non-existing Table</short_description>
+})(engine);
+]]></script>
+        <short_description>Visual Task Boards must reference an existing table</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-04-29 10:16:04</sys_created_on>
         <sys_id>21d6a934976a6110b05bb08fe153af80</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Visual Task Board for non-existing Table</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_21d6a934976a6110b05bb08fe153af80</sys_update_name>
@@ -43,4 +49,15 @@
         <sys_updated_on>2024-01-14 11:47:30</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=21d6a934976a6110b05bb08fe153af80"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>21d6a934976a6110b05bb08fe153af80</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>5c459e2f2a1d4836963bc155ddb2468a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

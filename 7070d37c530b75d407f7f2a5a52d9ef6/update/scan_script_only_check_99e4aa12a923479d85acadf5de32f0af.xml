@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>An ACL whose required roles have all been deleted no longer restricts access by role. If the system property glide.security.acl_with_invalid_roles_strict_deny is not true, such misconfigured ACLs can grant access to users who should not have it.
+
+The check reports the system property glide.security.acl_with_invalid_roles_strict_deny if its value is not true or its type is neither boolean nor string. A missing property is not reported, because the platform then uses the documented default value true.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/new-hardening-settings-for-baseline-nine.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>ACLs that reference only deleted roles are not strictly denied</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property glide.security.acl_with_invalid_roles_strict_deny to true, or delete the property so that the default value true applies.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_99e4aa12a923479d85acadf5de32f0af','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.security.acl_with_invalid_roles_strict_deny';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented default value true applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+	const blnHasFinding =
+		!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+		strPropertyValue !== 'true';
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>ACLs that only reference deleted or non-existent roles must deny access</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:37</sys_created_on>
+        <sys_id>99e4aa12a923479d85acadf5de32f0af</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ACLs that reference only deleted roles are not strictly denied</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_99e4aa12a923479d85acadf5de32f0af</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:37</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=99e4aa12a923479d85acadf5de32f0af"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>99e4aa12a923479d85acadf5de32f0af</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>16d2948ed0f14a3ea01bb495b4b6b089</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_check_suite_check">
+    <scan_check_suite_check action="INSERT_OR_UPDATE">
+        <check display_value="Catalog Client Script applies to no catalog item or variable set">e7c318e5363b4fd5b758b5fc85ae1025</check>
+        <score_weight>1</score_weight>
+        <suite display_value="[My Instance Scan Collection] Implementation">0845c50a2f3b11106daa821df699b697</suite>
+        <sys_class_name>scan_check_suite_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:22</sys_created_on>
+        <sys_id>c23173b0ba194f8ca9c5ca63806ae969</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_check_suite_check_c23173b0ba194f8ca9c5ca63806ae969</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:22</sys_updated_on>
+    </scan_check_suite_check>
+</record_update>

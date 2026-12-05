@@ -3,36 +3,29 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>upgradability</category>
-        <conditions table="sys_db_object">super_class=07f312a4f98211108c8bd16244dfe7d8^EQ<item endquery="false" field="super_class" goto="false" newquery="false" operator="=" or="false" value="07f312a4f98211108c8bd16244dfe7d8"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        <conditions table="sys_db_object">super_class.name=incident<item endquery="false" field="super_class.name" goto="false" newquery="false" operator="=" or="false" value="incident"/>
         </conditions>
-        <description>The baseline restriction to extend the Incident table has been removed and at least one child table extending Incident has been created.
-- To support a custom Incident table a high amount of customization to the other ITSM processes is required
-- New functionality in future releases might not work on extended tables or would require further customization.</description>
+        <description>The Incident [incident] table is not extensible by default, so creating a child table requires removing this restriction. A custom table that extends Incident needs a large amount of customization of the other ITSM processes to be supported, and new functionality of future releases might not work on the extended table or require further customization, which makes upgrades harder.
+
+The check reports tables (table sys_db_object) whose Extends table is Incident [incident]. Only direct child tables are reported.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Extended Incident table</name>
+        <name>Table extends the Incident table</name>
         <priority>1</priority>
-        <resolution_details>Reevaluate the requirements behind this and remove the extended tables:
-- Different process-related requirements should be tackled by standardizing processes at an organizational level. 
-- Non-ITSM Incidents, e.g. a Facility Incident, should be either build as a custom app or by leveraging existing applications on the ServiceNow store.</resolution_details>
+        <resolution_details>Re-evaluate the requirements behind the child table and remove it if possible. Handle process differences by standardizing the Incident process at organizational level, and build non-ITSM incidents, e.g. facility incidents, as a custom application or with an existing application from the ServiceNow Store. If the extension is intended, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_d7a3c4bf1b67f010ef13a9b4bd4bcb96','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-
-    // Add your code here
-
-})(engine);]]></script>
-        <short_description>Extended Incident table</short_description>
+        <script/>
+        <short_description>The Incident table should not be extended</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2021-11-07 15:04:58</sys_created_on>
         <sys_id>d7a3c4bf1b67f010ef13a9b4bd4bcb96</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Extended Incident table</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_d7a3c4bf1b67f010ef13a9b4bd4bcb96</sys_update_name>

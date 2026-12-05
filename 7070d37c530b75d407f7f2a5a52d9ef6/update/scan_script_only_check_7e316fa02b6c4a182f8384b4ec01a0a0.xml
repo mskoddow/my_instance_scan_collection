@@ -2,18 +2,19 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>Documenting artifacts such as configurations, customizations, and workflows ensures that knowledge about the ServiceNow instance is captured and shared among team members. This helps new team members onboard quickly and allows existing members to refer back to documentation when needed. 
-Also well-documented artifacts make it easier to maintain and troubleshoot the ServiceNow instance. Documentation provides insights into the purpose and functionality of various components, enabling administrators and developers to identify and address issues efficiently.</description>
+        <description>A description records the purpose of an artifact such as a Business Rule, Script Include or ACL and shares this knowledge within the team. Artifacts without a description are harder to maintain and troubleshoot, new team members need longer to understand them, and later it is unclear whether an artifact is still needed.
+
+The check reports custom records (records that are not part of the baseline according to UpdateVersionAPI) with an empty field description in these tables: Client Scripts (sys_script_client), Script Includes (sys_script_include), UI Macros (sys_ui_macro), UI Actions (sys_ui_action), UI Pages (sys_ui_page), Business Rules (sys_script), UI Policies (sys_ui_policy), Data Policies (sys_data_policy2), ACLs (sys_security_acl), Fix Scripts (sys_script_fix), Database Views (sys_db_view), Inbound Email Actions (sysevent_in_email_action), Script Actions (sysevent_script_action) and system properties (sys_properties). Tables without a field description are skipped.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Missing Description</name>
+        <name>Custom artifact has no description</name>
         <priority>3</priority>
-        <resolution_details>Add an informative description and, whenever possible, a ticket ID for referencing further details.</resolution_details>
+        <resolution_details>Add an informative description to the reported record that explains its purpose and, where possible, references the ticket or requirement with further details.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_7e316fa02b6c4a182f8384b4ec01a0a0','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
 	[
 		'sys_script_client',         // Client Scripts
@@ -31,34 +32,40 @@ Also well-documented artifacts make it easier to maintain and troubleshoot the S
 		'sysevent_script_action',    // Script Action
 		'sys_properties'             // Properties
 
-	].forEach(function(strTableName) {
-		var _grCurrent           = new GlideRecord(strTableName);
-		var _objUpdateVersionAPI = new global.UpdateVersionAPI();
+	].forEach(strTableName => {
+		const grCurrent           = new GlideRecord(strTableName);
+		const objUpdateVersionAPI = new global.UpdateVersionAPI();
 
-		_grCurrent.addEncodedQuery('descriptionISEMPTY');
-		_grCurrent.query();
+		// an invalid field in an encoded query is ignored and would return all records
+		if (!grCurrent.isValid() || !grCurrent.isValidField('description')) {
+			return;
+		}
+
+		grCurrent.addEncodedQuery('descriptionISEMPTY');
+		grCurrent.query();
 
 		//reduce the result set to all custom records as we cannot fix all the OOTB records
-		var _arrCustomArtifactSysIDs = _objUpdateVersionAPI.getCustomerFileIds(_grCurrent); 
-		var _numFindings             = _arrCustomArtifactSysIDs.length || 0;
+		const arrCustomArtifactSysIDs = objUpdateVersionAPI.getCustomerFileIds(grCurrent);
+		const numFindings             = arrCustomArtifactSysIDs.length || 0;
 
-		for (var _numIndex = 0; _numIndex < _numFindings; _numIndex++) {
-			if (_grCurrent.get(_arrCustomArtifactSysIDs[_numIndex])) {
-				engine.finding.setCurrentSource(_grCurrent);
+		for (let numIndex = 0; numIndex < numFindings; numIndex++) {
+			if (grCurrent.get(arrCustomArtifactSysIDs[numIndex])) {
+				engine.finding.setCurrentSource(grCurrent);
 				engine.finding.increment();
 			}
 		}
 	});
 
-})(engine);]]></script>
-        <short_description>Missing Description</short_description>
+})(engine);
+]]></script>
+        <short_description>Custom scripts, policies, ACLs and system properties should have a description</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-02-21 06:49:56</sys_created_on>
         <sys_id>7e316fa02b6c4a182f8384b4ec01a0a0</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Missing Description</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_7e316fa02b6c4a182f8384b4ec01a0a0</sys_update_name>
@@ -66,4 +73,15 @@ Also well-documented artifacts make it easier to maintain and troubleshoot the S
         <sys_updated_on>2024-05-05 14:02:39</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=7e316fa02b6c4a182f8384b4ec01a0a0"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>7e316fa02b6c4a182f8384b4ec01a0a0</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>faf98e16a9be4c7496c95e393ef238ec</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

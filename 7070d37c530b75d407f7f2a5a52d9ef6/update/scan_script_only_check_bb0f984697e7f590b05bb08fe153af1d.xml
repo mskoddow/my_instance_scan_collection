@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>When a user is marked for "Password needs reset" they must provide a new password at the next authentication attempt. This property controls whether the password reset is mandatory before making API calls. If system property "glide.authenticate.api.user.reset_password.mandatory" is not set to the recommended value of "true", then user accounts marked as "Password needs reset" can still perform most common operations by querying the table API through basic authentication. This could allow information disclosure in the event that stale accounts are compromised.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-enforce-password-reset-on-api-requests.html&amp;version=latest</documentation_url>
+        <description>If a user is marked with Password needs reset, the user must provide a new password at the next authentication attempt. If the system property glide.authenticate.api.user.reset_password.mandatory is not set to true, this applies to the interactive login only: through basic authentication the account can still perform most common operations with the Table API. If a stale or compromised account is marked for a password reset, its access to data through APIs therefore remains possible.
+
+The check reports the system property glide.authenticate.api.user.reset_password.mandatory if its value is not true or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is also reported, because the platform then uses the fallback value false; the finding details state that the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-password-reset-on-api-requests.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Enforcing Password Resets on API Requests is not enabled</name>
+        <name>Password reset is not enforced for API requests</name>
         <priority>2</priority>
-        <resolution_details>Ensure the system property "glide.authenticate.api.user.reset_password.mandatory" is set to "true"</resolution_details>
+        <resolution_details>Set the system property glide.authenticate.api.user.reset_password.mandatory to true, and create it with type boolean if it does not exist. Check integration users with Password needs reset beforehand, because their API requests fail afterwards.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_bb0f984697e7f590b05bb08fe153af1d','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.authenticate.api.user.reset_password.mandatory';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'glide.authenticate.api.user.reset_password.mandatory';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Enforcing Password Resets on API Requests is not enabled</short_description>
+        <short_description>A required password reset must also block API requests</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-06 15:22:00</sys_created_on>
         <sys_id>bb0f984697e7f590b05bb08fe153af1d</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Enforcing Password Resets on API Requests is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_bb0f984697e7f590b05bb08fe153af1d</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:19</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=bb0f984697e7f590b05bb08fe153af1d"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>bb0f984697e7f590b05bb08fe153af1d</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
+        <sys_id>a023a735eab94c6fa4250113c175eb4d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

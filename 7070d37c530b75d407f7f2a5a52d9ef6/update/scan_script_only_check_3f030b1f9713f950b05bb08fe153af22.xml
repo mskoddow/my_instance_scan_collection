@@ -2,50 +2,53 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>By default, after one minute of inactivity, the platform ends an integration session and logs the user out automatically. Via system property "glide.integration.session_timeout" that timeout can be increased.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=session-window-timeout.html</documentation_url>
+        <description>The system property glide.integration.session_timeout defines after how many minutes of inactivity an integration session ends. Without the property, the short default timeout of the platform applies. A considerably increased value keeps unused sessions alive for a long time, so a stolen session cookie or token can be misused for that long, and open sessions consume resources on the application nodes.
+
+The check reports the system property glide.integration.session_timeout if it exists and its type is neither string (as created in the ServiceNow documentation) nor integer, or its value is not a whole number between 1 and 30. If the property does not exist, no finding is created, because the platform default applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-administration/managing-integration-sessions.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Integrations' Session Timeout is not limited</name>
+        <name>Inactivity timeout of integration sessions is longer than 30 minutes</name>
         <priority>2</priority>
-        <resolution_details>Make sure the system property "glide.integration.session_timeout" is not set or has a value greater than 1 &amp; less than or equal to 30.</resolution_details>
+        <resolution_details>Set the system property glide.integration.session_timeout to a whole number between 1 and 30 minutes, or delete it so that the platform default applies. If an integration demonstrably needs a longer timeout, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_3f030b1f9713f950b05bb08fe153af22','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'glide.integration.session_timeout';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = false;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			_strPropertyType !== 'integer' || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue < 2 ||
-			_numPropertyValue > 30;
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.integration.session_timeout';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = /^\d+$/.test(strPropertyValue) ? Number(strPropertyValue) : NaN;
+
+		blnHasFinding =
+			!['integer', 'string'].includes(strPropertyType) ||
+			isNaN(numPropertyValue) ||
+			numPropertyValue < 1 ||
+			numPropertyValue > 30;
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
-	}	
-})(engine);]]></script>
-        <short_description>Integrations' Session Timeout is not limited</short_description>
+
+		engine.finding.increment();
+	}
+})(engine);
+]]></script>
+        <short_description>The inactivity timeout of integration sessions must not exceed 30 minutes</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-29 14:13:04</sys_created_on>
         <sys_id>3f030b1f9713f950b05bb08fe153af22</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>Integrations' Session Timeout is not limited</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_3f030b1f9713f950b05bb08fe153af22</sys_update_name>
@@ -53,4 +56,15 @@
         <sys_updated_on>2024-01-14 11:47:32</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=3f030b1f9713f950b05bb08fe153af22"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>3f030b1f9713f950b05bb08fe153af22</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>64f09fd70bc34880b3eca0efefa5cc2c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

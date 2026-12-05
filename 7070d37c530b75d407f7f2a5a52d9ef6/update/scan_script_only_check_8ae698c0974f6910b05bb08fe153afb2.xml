@@ -2,47 +2,56 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>If a user is trying to login and the error "Could not find a digital signature in the inbound SAML Response" appears in the system logs, then the certificate must be validated or updated.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=t_InstallTheIdentityProviderCert.html</documentation_url>
+        <description>For SAML 2.0, the instance stores the certificate of the identity provider (IdP) to validate the signature of inbound SAML responses. If the X509 data or the delimiter lines -----BEGIN CERTIFICATE----- and -----END CERTIFICATE----- are missing, the signature cannot be validated. Users cannot log in through single sign-on, and the system log shows the error "Could not find a digital signature in the inbound SAML Response".
+
+The check reports certificates (sys_certificate) referenced by records of the table idp_certificate whose name starts with "SAML 2.0" and whose format is PEM, when the content of the field pem_certificate without leading and trailing whitespace is empty, does not start with -----BEGIN CERTIFICATE----- or does not end with -----END CERTIFICATE-----. The check only runs when the plugin com.snc.integration.sso.multi.installer is active and the table idp_certificate exists.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/authentication/t_InstallTheIdentityProviderCert.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Auth SAML 2.0 Certificate is either missing the X509 Data or invalid</name>
+        <name>SAML 2.0 certificate is missing the X509 data or is invalid</name>
         <priority>1</priority>
-        <resolution_details>The SAML 2.0 certificate is either missing the X509 data or the text string -----BEGIN CERTIFICATE----- or -----END CERTIFICATE-----. 
-Reinstall the certificate.</resolution_details>
+        <resolution_details>Reinstall the certificate of the identity provider: paste the complete PEM content, including the lines -----BEGIN CERTIFICATE----- and -----END CERTIFICATE-----, into the certificate record and save it. Test the single sign-on login afterwards.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_8ae698c0974f6910b05bb08fe153afb2','')=='' &amp;&amp;(new GlidePluginManager().isActive('com.snc.integration.sso.multi.installer') &amp;&amp; gs.tableExists("idp_certificate"))</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var grIdpCert = new GlideRecord("idp_certificate");
+	// idp_certificate only exists while the SAML 2.0 plugin is active
+	if (!gs.tableExists('idp_certificate')) {
+		return;
+	}
+
+	const grIdpCert = new GlideRecord("idp_certificate");
 
 	grIdpCert.addEncodedQuery('x509_certificate.nameSTARTSWITHSAML 2.0^x509_certificate.format=pem');
 	grIdpCert.query();
 
 	while (grIdpCert.next()) {
-		if (gs.nil(grIdpCert.x509_certificate.pem_certificate) || 
-			!grIdpCert.x509_certificate.pem_certificate.startsWith("-----BEGIN CERTIFICATE-----") || 
-			!grIdpCert.x509_certificate.pem_certificate.endsWith("-----END CERTIFICATE-----"))
-		{
-			var grX500Cert = new GlideRecord("sys_certificate");
+		const grX500Cert = new GlideRecord("sys_certificate");
 
-			if (grX500Cert.get(grIdpCert.getValue('x509_certificate'))) {
+		if (grX500Cert.get(grIdpCert.getValue('x509_certificate'))) {
+			const strPemCertificate = String(grX500Cert.getValue('pem_certificate') ?? '').trim();
+
+			if (strPemCertificate === '' ||
+				!strPemCertificate.startsWith("-----BEGIN CERTIFICATE-----") ||
+				!strPemCertificate.endsWith("-----END CERTIFICATE-----"))
+			{
 				engine.finding.setCurrentSource(grX500Cert);
 				engine.finding.increment();
 			}
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Auth SAML 2.0 Certificate is either missing the X509 Data or invalid</short_description>
+})(engine);
+]]></script>
+        <short_description>SAML 2.0 certificates of identity providers must contain complete X509 data in P</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-21 16:53:49</sys_created_on>
         <sys_id>8ae698c0974f6910b05bb08fe153afb2</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Auth SAML 2.0 Certificate is either missing the X509 Data or invalid</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_8ae698c0974f6910b05bb08fe153afb2</sys_update_name>
@@ -50,4 +59,15 @@ Reinstall the certificate.</resolution_details>
         <sys_updated_on>2024-01-14 11:47:39</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=8ae698c0974f6910b05bb08fe153afb2"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>8ae698c0974f6910b05bb08fe153afb2</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>b1db0ffb56d944f78dfa3290e2712fcb</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

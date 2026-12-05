@@ -2,58 +2,54 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>The default maximum size limit for an attachment file that can be added to a record in the ServiceNow platform is 1024 MB for an out-of-box instance. Large attachments can sometimes cause performance issues on the system and unnecessarily bloat the size of the database.
-For this reason it is checked whether attachments are larger than 100 MB</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=r_GeneralSecuritySettings.html</documentation_url>
+        <description>The system property com.glide.attachment.max_size defines the maximum size of an uploaded attachment in megabytes; without the property, a limit of 1024 MB applies. Very large attachments strain storage and the database, cause performance problems during upload and download, and can be used deliberately to fill up storage or to disrupt the instance (denial of service).
+
+The check verifies the system property com.glide.attachment.max_size. It reports the property if its type is not integer, its value is not a number, or the value is greater than 1024 or less than 0. If the property does not exist, there is no finding, because the documented fallback value of 1024 MB then applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-max-allowed-attachment-size.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Configured large Attachment Size</name>
+        <name>Maximum attachment size exceeds 1024 MB</name>
         <priority>3</priority>
-        <resolution_details>Reduce thte value for het system property "com.glide.attachment.max_size".</resolution_details>
+        <resolution_details>Set the system property com.glide.attachment.max_size to 1024 or less, preferably to the smallest value that the business processes need. If larger attachments are required, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_f6094fd597e62110b05bb08fe153af28','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'com.glide.attachment.max_size';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			_strPropertyType !== 'integer' || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue > 100 ||
-			_numPropertyValue < 0;
+	const strPropertyName = 'com.glide.attachment.max_size';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
+
+		blnHasFinding =
+			strPropertyType !== 'integer' ||
+			isNaN(numPropertyValue) ||
+			numPropertyValue > 1024 ||
+			numPropertyValue < 0;
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
-	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
-	}	
 
-})(engine);]]></script>
-        <short_description>Configured large Attachment Size</short_description>
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The system property com.glide.attachment.max_size must not exceed 1024</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-01 06:40:19</sys_created_on>
         <sys_id>f6094fd597e62110b05bb08fe153af28</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Configured large Attachment Size</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_f6094fd597e62110b05bb08fe153af28</sys_update_name>
@@ -61,4 +57,15 @@ For this reason it is checked whether attachments are larger than 100 MB</descri
         <sys_updated_on>2024-01-14 11:47:46</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=f6094fd597e62110b05bb08fe153af28"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>f6094fd597e62110b05bb08fe153af28</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:39</sys_created_on>
+        <sys_id>379261b4adb84ce08d852c5e21cf47b2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:39</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

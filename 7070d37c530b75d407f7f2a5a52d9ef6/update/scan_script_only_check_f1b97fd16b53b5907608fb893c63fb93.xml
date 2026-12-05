@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The system property "glide.active.session.timeout.invalidate.session" controls if a timeout session is proactively invalidated before the Tomcat container it does. When this property is not set to "true", there can be a small interval of time where a timed out session is not invalidated (60+ seconds, depending on queue size). If a session is hijacked, an attacker may be able to utilize a session during this small period of time.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-proactively-invalidate-inactive-sessions.html&amp;version=latest</documentation_url>
+        <description>The system property glide.active.session.timeout.invalidate.session defines whether the platform proactively invalidates a session that has timed out before the Tomcat container does so. If it is not set to true, there is a small interval in which a timed-out session is not yet invalidated; its duration depends on further session properties and on the queue size. An attacker who has hijacked a session can keep using it during this interval.
+
+The check reports the system property glide.active.session.timeout.invalidate.session if its type is neither boolean nor string or its value is not true (case and surrounding spaces are ignored). A missing property is also reported, because the documented fallback value is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-proactively-invalidate-inactive-sessions.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Inactive Sessions are not proactively invalidated</name>
+        <name>Timed-out sessions are not invalidated proactively</name>
         <priority>4</priority>
-        <resolution_details>Set the system property "glide.active.session.timeout.invalidate.session" to "true".</resolution_details>
+        <resolution_details>Set the system property glide.active.session.timeout.invalidate.session to true and create it (type true | false) if it does not exist.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_f1b97fd16b53b5907608fb893c63fb93','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'glide.active.session.timeout.invalidate.session';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.active.session.timeout.invalidate.session';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
-		engine.finding.increment();		
-	}	
 
-})(engine);]]></script>
-        <short_description>Inactive Sessions are not proactively invalidated</short_description>
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Sessions that have timed out must be invalidated proactively</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-23 13:16:41</sys_created_on>
         <sys_id>f1b97fd16b53b5907608fb893c63fb93</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Inactive Sessions are not proactively invalidated</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_f1b97fd16b53b5907608fb893c63fb93</sys_update_name>
@@ -57,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:20</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=f1b97fd16b53b5907608fb893c63fb93"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>f1b97fd16b53b5907608fb893c63fb93</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:39</sys_created_on>
+        <sys_id>f0725912395e424eab551fd359936ae2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:39</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

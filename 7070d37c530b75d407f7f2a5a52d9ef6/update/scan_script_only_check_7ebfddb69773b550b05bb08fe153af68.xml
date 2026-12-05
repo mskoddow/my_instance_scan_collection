@@ -2,62 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>By setting the system property "glide.apply.password_policy.on_login" to "False" there will be NO password complexity enforcement at login time. Setting the property to True will enforce password complexity and lead to organisation policy compliance issues.&#13;
-&#13;
-As per ASVS 4.03 v2.1.9 recommendations :&#13;
-"Verify that there are no password composition rules limiting the type of characters permitted. There should be no requirement for upper or lower case or numbers or special characters. (C6)"&#13;
-&#13;
-Instead of password complexity enforcement, ASVS recommendations are to enforce a minimum length of 12 characters for password length.&#13;
-&#13;
-Ref: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x11-V2-Authentication.md</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-do-not-apply-password-policy-at-login.html&amp;version=latest</documentation_url>
+        <description>The system property glide.apply.password_policy.on_login controls whether the current password policy is checked when a user logs in. If it is false or missing (fallback value false), interactive users can continue to log in with passwords that do not meet the current requirements. Such weak passwords increase the risk that an attacker takes over accounts by brute force.
+
+The check verifies the system property glide.apply.password_policy.on_login. It expects the type boolean or string and the value true. A finding is reported when the property has a different type or value, or when it does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-current-password-policy-compliance-requirements-on-login.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>A Password Policy is applied at Login</name>
+        <name>Password policy is not enforced at login</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.apply.password_policy.on_login" is set to "false"</resolution_details>
+        <resolution_details>Set the system property glide.apply.password_policy.on_login to true and create it if it does not exist. All users whose password does not meet the current password policy then have to change their password at the next login, so inform them in advance.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_7ebfddb69773b550b05bb08fe153af68','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.apply.password_policy.on_login';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+
+	const strPropertyName = 'glide.apply.password_policy.on_login';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-		
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>A Password Policy is applied at Login</short_description>
+        <short_description>The system property glide.apply.password_policy.on_login must be set to true</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-21 14:13:31</sys_created_on>
         <sys_id>7ebfddb69773b550b05bb08fe153af68</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>A Password Policy is applied at Login</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_7ebfddb69773b550b05bb08fe153af68</sys_update_name>
@@ -65,4 +60,15 @@ Ref: https://github.com/OWASP/ASVS/blob/master/4.0/en/0x11-V2-Authentication.md<
         <sys_updated_on>2024-01-21 14:13:54</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=7ebfddb69773b550b05bb08fe153af68"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>7ebfddb69773b550b05bb08fe153af68</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>64679d7c41974c838a6283c41792255e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

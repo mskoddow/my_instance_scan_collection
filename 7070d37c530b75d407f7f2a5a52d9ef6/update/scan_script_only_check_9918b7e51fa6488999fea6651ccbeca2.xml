@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>With the OAuth resource owner password credentials (ROPC) grant, a client sends the user name and password of a user to obtain a token. The client sees the password, and the login bypasses Single Sign-On and multi-factor authentication. If the system property glide.oauth.inbound.ropc.grant_type.disabled is not true, this grant type can be used to obtain OAuth tokens.
+
+The check verifies the system property glide.oauth.inbound.ropc.grant_type.disabled. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported. The check only runs when the plugin OAuth 2.0 (com.snc.platform.security.oauth) is active.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-disable-resource-owner-password-credentials-ropc-in-oauth-2-token-grants.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>OAuth resource owner password grant is not disabled</name>
+        <priority>4</priority>
+        <resolution_details>Set the system property glide.oauth.inbound.ropc.grant_type.disabled to true. Switch integrations that use the password grant to another grant type, e.g. the client credentials grant, before changing the value.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_9918b7e51fa6488999fea6651ccbeca2','')=='' &amp;&amp; GlidePluginManager.isActive('com.snc.platform.security.oauth')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.oauth.inbound.ropc.grant_type.disabled';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The OAuth resource owner password credentials grant should be disabled</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:37</sys_created_on>
+        <sys_id>9918b7e51fa6488999fea6651ccbeca2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>OAuth resource owner password grant is not disabled</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_9918b7e51fa6488999fea6651ccbeca2</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:37</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=9918b7e51fa6488999fea6651ccbeca2"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9918b7e51fa6488999fea6651ccbeca2</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>0dcbca01db4f41bf94731eb8fa1c07ce</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

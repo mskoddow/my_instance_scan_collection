@@ -2,62 +2,68 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>Many-to-many records which have been created, manually or through scripted logic, but somehow the "from field" value or the "to field" value is invalid. Invalid as in it has a Sys ID value, though the referenced record doesn't exist. This results in so-called "broken" references. Obviously this could lead to the relationship between both records not working, not being visible, logic based on this which won't work, etcetera.
+        <description>Many-to-many relationships defined in the table sys_m2m store pairs of references in a dedicated table. If a record of such a table, created manually or by a script, contains a sys_id in its from or to reference field for which no record exists (any longer), the reference is broken. The relationship is then not displayed or does not work, related lists are incomplete, and logic based on the relationship fails.
 
-With the help of the following filter condition, you can filter them: &lt;FIELD&gt; is not empty AND &lt;FIELD.SysID&gt; is empty</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;t_CreateAManyToManyRelationship.html</documentation_url>
+The check verifies all many-to-many definitions in sys_m2m with a many-to-many table, a from field and a to field for which the many-to-many table, the from table and the to table exist. It reports every record of the many-to-many table whose from field or to field contains a value for which the referenced record does not exist (condition: field is not empty and field.sys_id is empty). If the many-to-many table has an active field, only active records are checked. Definitions whose from field or to field does not exist on the many-to-many table are skipped.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-administration/table-administration-and-data-management/t_CreateAManyToManyRelationship.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>M2M Tables with broken References</name>
+        <name>Many-to-many table contains broken references</name>
         <priority>2</priority>
-        <resolution_details>Especially on older instances, you could be faced with thousands of findings. Obviously you need to consider fixing the data, though also searching for the issue which is actually causing this.</resolution_details>
+        <resolution_details>Correct or delete the reported records; on the many-to-many table, the filter &lt;field&gt; is not empty AND &lt;field&gt;.Sys ID is empty lists them. Then find and fix the cause, e.g. a script that creates relationship records with invalid values or deletes referenced records without cleaning up the relationship. On older instances the number of findings can be high.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_05dbc8171bf35510ef13a9b4bd4bcbb2','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
 	// Query M2M Definition records
-	var grM2MDefinition = new GlideRecord('sys_m2m');
-	
+	const grM2MDefinition = new GlideRecord('sys_m2m');
+
 	grM2MDefinition.addEncodedQuery(
-		'm2m_tableISNOTEMPTY^' + 
-		'm2m_to_fieldISNOTEMPTY^' + 
+		'm2m_tableISNOTEMPTY^' +
+		'm2m_to_fieldISNOTEMPTY^' +
 		'm2m_from_fieldISNOTEMPTY'
 	);
 	grM2MDefinition.query();
 
 	while (grM2MDefinition.next()) {
 		if (gs.tableExists(grM2MDefinition.getValue('m2m_table')) &&
-			gs.tableExists(grM2MDefinition.getValue('from_table')) && 
-			gs.tableExists(grM2MDefinition.getValue('to_table'))) 
+			gs.tableExists(grM2MDefinition.getValue('from_table')) &&
+			gs.tableExists(grM2MDefinition.getValue('to_table')))
 		{
-			var getRecord = new GlideRecord(grM2MDefinition.getValue('m2m_table'));
-			
-			getRecord.addEncodedQuery(
-				grM2MDefinition.getValue('m2m_to_field') + 'ISNOTEMPTY^' + 
-				grM2MDefinition.getValue('m2m_to_field') + '.sys_idISEMPTY^NQ' + 
-				grM2MDefinition.getValue('m2m_from_field') + 'ISNOTEMPTY^' + 
-				grM2MDefinition.getValue('m2m_from_field') + '.sys_idISEMPTY'
-			);
-			getRecord.addActiveQuery();
-			getRecord.query();
+			const strToField   = grM2MDefinition.getValue('m2m_to_field');
+			const strFromField = grM2MDefinition.getValue('m2m_from_field');
+			const grM2MRecord  = new GlideRecord(grM2MDefinition.getValue('m2m_table'));
 
-			while (getRecord.next()) {
-				engine.finding.setCurrentSource(getRecord);
+			// an invalid field in the encoded query would match every record
+			if (!grM2MRecord.isValidField(strToField) || !grM2MRecord.isValidField(strFromField)) {
+				continue;
+			}
+
+			const strActiveCondition = grM2MRecord.isValidField('active') ? 'active=true^' : '';
+
+			grM2MRecord.addEncodedQuery(
+				`${strActiveCondition}${strToField}ISNOTEMPTY^${strToField}.sys_idISEMPTY^NQ${strActiveCondition}${strFromField}ISNOTEMPTY^${strFromField}.sys_idISEMPTY`
+			);
+			grM2MRecord.query();
+
+			while (grM2MRecord.next()) {
+				engine.finding.setCurrentSource(grM2MRecord);
 				engine.finding.increment();
 			}
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>M2M Tables with broken References</short_description>
+})(engine);
+]]></script>
+        <short_description>Records of many-to-many tables must only reference existing records</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-12-21 05:12:37</sys_created_on>
         <sys_id>05dbc8171bf35510ef13a9b4bd4bcbb2</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>M2M Tables with broken References</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_05dbc8171bf35510ef13a9b4bd4bcbb2</sys_update_name>
@@ -65,4 +71,15 @@ With the help of the following filter condition, you can filter them: &lt;FIELD&
         <sys_updated_on>2024-01-14 11:47:27</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=05dbc8171bf35510ef13a9b4bd4bcbb2"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>05dbc8171bf35510ef13a9b4bd4bcbb2</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>ec22ad3fb0c346b7abbe793bd6224717</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

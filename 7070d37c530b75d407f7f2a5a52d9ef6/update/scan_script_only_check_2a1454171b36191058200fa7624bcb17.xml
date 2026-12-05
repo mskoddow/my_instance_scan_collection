@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.basicauth.required.csv" is not set to the recommended value of "true", then this will disable Basic Authentication for CSV format export processor. This also happens when combined with a wrong role within the guest_user related property (Ex: high privileged role). This will lead to unauthenticated access to instance data.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=csv-request-authorization.html</documentation_url>
+        <description>The system property glide.basicauth.required.csv defines whether requests to the CSV export processor require Basic Authentication. When it is disabled, requests without credentials are not rejected but processed as the guest user. Depending on the roles of that user, especially if a highly privileged role is assigned to the user defined in the guest user related properties, table data can be exported as CSV without login.
+
+The check reports the system property glide.basicauth.required.csv if its value is not true, its type is neither boolean nor string, or the property does not exist. A missing property is reported because the documented fallback value is false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-require-authorization-for-csv-requests.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Authorization for inbound CSV Requests is disabled</name>
+        <name>Basic Authentication for inbound CSV requests is not required</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.basicauth.required.csv" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.basicauth.required.csv to true and create it if it does not exist. Before the change, check whether integrations retrieve CSV exports without authentication, and create accounts with the necessary access for them. Note that this is a safe harbor property: once changed, its value cannot be reverted.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_2a1454171b36191058200fa7624bcb17','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.basicauth.required.csv';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.basicauth.required.csv';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>Authorization for inbound CSV Requests is disabled</short_description>
+        <short_description>Inbound CSV requests must require Basic Authentication</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:34:58</sys_created_on>
         <sys_id>2a1454171b36191058200fa7624bcb17</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Authorization for inbound CSV Requests is disabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_2a1454171b36191058200fa7624bcb17</sys_update_name>
@@ -60,13 +62,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=2a1454171b36191058200fa7624bcb17"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>2a1454171b36191058200fa7624bcb17</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:22:08</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
         <sys_id>3b84fca583815210c1321429feaad3fb</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:22:08</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

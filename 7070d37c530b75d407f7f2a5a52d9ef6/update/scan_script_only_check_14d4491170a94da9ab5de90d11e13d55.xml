@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If the system property glide.role_management.v2.audit_roles is true, Role Management V2 records every change to the role assignments of users and groups in the table sys_audit_role. Without this audit, it cannot be traced who granted or removed a role and when, e.g. after a privilege escalation.
+
+The check verifies the system property glide.role_management.v2.audit_roles. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported. The check only runs when the plugin com.glide.role_management.inh_count is active.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/access-control/enable-audit-roles.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Role changes are not audited</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property glide.role_management.v2.audit_roles to true. The property does not exist by default and must be created.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_14d4491170a94da9ab5de90d11e13d55','')=='' &amp;&amp; GlidePluginManager.isActive('com.glide.role_management.inh_count')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.role_management.v2.audit_roles';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Changes to role assignments must be audited</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:29</sys_created_on>
+        <sys_id>14d4491170a94da9ab5de90d11e13d55</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Role changes are not audited</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_14d4491170a94da9ab5de90d11e13d55</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:29</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=14d4491170a94da9ab5de90d11e13d55"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>14d4491170a94da9ab5de90d11e13d55</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:29</sys_created_on>
+        <sys_id>52770868a34e415b9ef996e8f4acd510</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:29</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

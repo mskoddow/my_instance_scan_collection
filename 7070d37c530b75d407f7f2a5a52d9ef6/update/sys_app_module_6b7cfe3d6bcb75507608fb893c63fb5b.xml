@@ -8,6 +8,7 @@
         <hint/>
         <homepage/>
         <image/>
+        <karuna_route/>
         <link_type>SEPARATOR</link_type>
         <map_page/>
         <mobile_title>Checks</mobile_title>
@@ -19,6 +20,8 @@
         <report/>
         <require_confirmation>true</require_confirmation>
         <roles/>
+        <route/>
+        <screen/>
         <sys_class_name>sys_app_module</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-12-12 11:38:39</sys_created_on>
@@ -28,7 +31,7 @@
         <sys_mod_count>0</sys_mod_count>
         <sys_name>Checks</sys_name>
         <sys_overrides/>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>sys_app_module_6b7cfe3d6bcb75507608fb893c63fb5b</sys_update_name>
@@ -37,6 +40,7 @@
         <timeline_page/>
         <title>Checks</title>
         <uncancelable>false</uncancelable>
+        <ux_list/>
         <view_name/>
         <window_name/>
     </sys_app_module>

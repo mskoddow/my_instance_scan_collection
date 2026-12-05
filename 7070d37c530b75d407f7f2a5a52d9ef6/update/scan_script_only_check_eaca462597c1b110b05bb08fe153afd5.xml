@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If system property "glide.sg.blur_ui_when_backgrounded" is not set to the recommended value of "true", then the mobile app's UI is visible when viewed from the app switcher once the app has been backgrounded. Setting "glide.sg.blur_ui_when_backgrounded" to "true" provides a higher level of confidentiality and privacy on the local device by blurring this view when backgrounded.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=t_BlurApp.html&amp;version=latest</documentation_url>
+        <description>If the system property glide.sg.blur_ui_when_backgrounded is not true, the UI of the ServiceNow mobile apps stays visible in the app switcher of the device after the app has been sent to the background. Anyone with access to the device can see confidential content without opening the app. With true, the app appears blurred (iOS) or blackened (Android) when it is not in focus, and screenshots and screen recordings of the app are prevented. The default value is false.
+
+The check verifies the system property glide.sg.blur_ui_when_backgrounded. It reports a finding when the property has a type other than "true | false" or "string", or when its value is not true. A missing property is also reported, and the finding details state that the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/mobile/t_BlurApp.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Obfuscation of Mobile Apps running in the Background is not enforced</name>
+        <name>Mobile app UI is not blurred when running in the background</name>
         <priority>3</priority>
-        <resolution_details>Ensure the system property "glide.sg.blur_ui_when_backgrounded" is set to "true"</resolution_details>
+        <resolution_details>Set the system property glide.sg.blur_ui_when_backgrounded to true, and create it with type "true | false" if it does not exist. Users can then no longer take screenshots of the app. If no ServiceNow mobile app is used, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_eaca462597c1b110b05bb08fe153afd5','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.sg.blur_ui_when_backgrounded';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.sg.blur_ui_when_backgrounded';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType === 'string' || _strPropertyType === 'boolean') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType === 'string' || strPropertyType === 'boolean') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>Obfuscation of Mobile Apps running in the Background is not enforced</short_description>
+        <short_description>The UI of the ServiceNow mobile apps must be blurred when the app runs in the ba</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-09-03 03:18:50</sys_created_on>
         <sys_id>eaca462597c1b110b05bb08fe153afd5</sys_id>
         <sys_mod_count>5</sys_mod_count>
         <sys_name>Obfuscation of Mobile Apps running in the Background is not enforced</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_eaca462597c1b110b05bb08fe153afd5</sys_update_name>
@@ -60,13 +62,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=eaca462597c1b110b05bb08fe153afd5"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>eaca462597c1b110b05bb08fe153afd5</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 14:00:21</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:39</sys_created_on>
         <sys_id>e74db4a583c15210c1321429feaad306</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 14:00:21</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:39</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

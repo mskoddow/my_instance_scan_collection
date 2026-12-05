@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>System property "glide.security.strict.updates" provides an extra layer of security on form submission / field updates by ensuring only users with the proper permissions are allowed to update a form. If "glide.security.strict.updates" is not set to the recommended value of "true", then updates are not strict meaning they are able to modify fields visible to them regardless of whether they have the appropriate permissions.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=double-check-inbound-transactions.html</documentation_url>
+        <description>If the property is active, the instance checks again on form submission and field updates whether the user is allowed to write the changed fields. Without this strict check, users can change fields that are visible to them even if they lack the required write permission, for example with manipulated requests. This can lead to unauthorized data changes and privilege escalation.
+
+The check verifies the system property glide.security.strict.updates. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported; without the property the platform falls back to false.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-double-check-inbound-transactions.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Double Check Inbound Transactions is not enabled</name>
+        <name>Strict security check of inbound form updates is disabled</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.security.strict.updates" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.security.strict.updates to true and create it if it does not exist. Note that this is a safe harbor property: once it has been changed, the value cannot be reverted.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_0ec418971b36191058200fa7624bcb5e','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.security.strict.updates';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+	const strPropertyName = 'glide.security.strict.updates';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Double Check Inbound Transactions is not enabled</short_description>
+})(engine);
+]]></script>
+        <short_description>Form submissions and field updates must be checked strictly for write access</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-01 12:37:56</sys_created_on>
         <sys_id>0ec418971b36191058200fa7624bcb5e</sys_id>
         <sys_mod_count>8</sys_mod_count>
         <sys_name>Double Check Inbound Transactions is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_0ec418971b36191058200fa7624bcb5e</sys_update_name>
@@ -57,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:14</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=0ec418971b36191058200fa7624bcb5e"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>0ec418971b36191058200fa7624bcb5e</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>91685256e571494c9c06ec7a5b7ac0bb</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

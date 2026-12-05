@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The system property glide.jquery_ui.legacy is a failsafe for customers who depend on the unpatched behavior of the jQuery UI library. If it is not false, the unpatched behavior with its known cross-site scripting vulnerabilities is used.
+
+The check verifies the system property glide.jquery_ui.legacy. The expected value is false and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-disable-legacy-jquery-ui-usage.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Legacy jQuery UI behavior is enabled</name>
+        <priority>4</priority>
+        <resolution_details>Set the system property glide.jquery_ui.legacy to false. Test custom UI components that use jQuery UI beforehand.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_882cf1bf030d47e29f0c475b654e1d58','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.jquery_ui.legacy';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The patched version of jQuery UI must be used</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:36</sys_created_on>
+        <sys_id>882cf1bf030d47e29f0c475b654e1d58</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Legacy jQuery UI behavior is enabled</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_882cf1bf030d47e29f0c475b654e1d58</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:36</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=882cf1bf030d47e29f0c475b654e1d58"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>882cf1bf030d47e29f0c475b654e1d58</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:34</sys_created_on>
+        <sys_id>ef39ddf0d57c4bd0812b8609dae8e5ac</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:34</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

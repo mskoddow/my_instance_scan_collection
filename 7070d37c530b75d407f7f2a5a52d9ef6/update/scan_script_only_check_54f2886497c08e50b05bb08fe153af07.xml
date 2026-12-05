@@ -2,54 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If system property "glide.cs.debug" is not set to the recommended value of "false", then chat server messages logging is enabled. This could lead to unintended sensitive information leak through system logs. Setting the property value to true enables logging chat server messages on system logs. As a lot of log messages are generated, it is advised to enable it only when troubleshooting chat server. After troubleshooting, the property should be disabled to avoid clogging system logs. Setting the property to false, which is also the default value does not log chat server messages on system logs.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-disable-locked-form-elements-debugging.html&amp;version=latest</documentation_url>
+        <description>If the system property glide.cs.debug is set to true, the chat server writes its messages to the system log. Chat contents can contain confidential information and personal data, which then become readable for everyone with access to the system log. The logging also produces a large number of log entries and fills the log tables. The property is intended for troubleshooting the chat server only and should be disabled afterwards.
+
+The check reports the system property glide.cs.debug if its value is not false or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is also reported, and the finding details state that the property does not exist. The check only runs on production instances, i.e. when the value of the system property sn_appclient.instance_type starts with "prod".</description>
+        <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Enabled Chat Server Debug Logging on PROD</name>
+        <name>Chat server debug logging is enabled on a production instance</name>
         <priority>4</priority>
-        <resolution_details>Ensure thesystem property "glide.cs.debug" is set to "false".</resolution_details>
-        <run_condition>gs.getProperty('scan_script_only_check_54f2886497c08e50b05bb08fe153af07','') == '' &amp;&amp; gs.getProperty('sn_appclient.instance_type') === 'production'</run_condition>
+        <resolution_details>Set the system property glide.cs.debug to false, and create it with type boolean if it does not exist. Enable it only temporarily for troubleshooting the chat server and reset it afterwards.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_54f2886497c08e50b05bb08fe153af07','')=='' &amp;&amp; String(gs.getProperty('sn_appclient.instance_type', '')).toLowerCase().indexOf('prod') == 0</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.cs.debug';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'false';
+	const strPropertyName = 'glide.cs.debug';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'false';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>Enabled Chat Server Debug Logging on PROD</short_description>
+
+})(engine);
+]]></script>
+        <short_description>Chat server debug logging must not be enabled on production instances</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-26 17:57:29</sys_created_on>
         <sys_id>54f2886497c08e50b05bb08fe153af07</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Enabled Chat Server Debug Logging on PROD</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_54f2886497c08e50b05bb08fe153af07</sys_update_name>
@@ -57,4 +60,15 @@
         <sys_updated_on>2024-01-27 03:16:17</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=54f2886497c08e50b05bb08fe153af07"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>54f2886497c08e50b05bb08fe153af07</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:32</sys_created_on>
+        <sys_id>4d2cd5bde90f47db9bc9a23dd562a09c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:32</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

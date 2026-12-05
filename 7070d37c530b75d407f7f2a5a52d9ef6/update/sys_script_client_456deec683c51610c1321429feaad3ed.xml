@@ -3,7 +3,7 @@
         <active>true</active>
         <applies_extended>true</applies_extended>
         <condition/>
-        <description>This Client Script will display a warning whenver the user tries to uncheck the "Active" field. </description>
+        <description>This Client Script will display a warning whenver the user tries to uncheck the "Active" field.</description>
         <field>active</field>
         <global>true</global>
         <isolate_script>true</isolate_script>
@@ -36,7 +36,7 @@
         <sys_mod_count>7</sys_mod_count>
         <sys_name>Show warning when Deactivating Check</sys_name>
         <sys_overrides/>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>sys_script_client_456deec683c51610c1321429feaad3ed</sys_update_name>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>When a record is created from a URL or a filtered list, field values can be passed in the query string. If the system property glide.ui.query_string.enforce_valid_choice_on_create is not true, choice fields accept values that are not defined in their choice list, which can bypass process logic that relies on valid choices and lead to inconsistent data.
+
+The check verifies the system property glide.ui.query_string.enforce_valid_choice_on_create. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-enforce-valid-query-string-choice.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Invalid choice values from URL query strings are accepted</name>
+        <priority>4</priority>
+        <resolution_details>Set the system property glide.ui.query_string.enforce_valid_choice_on_create to true. Test existing workflows that create records from filters with values outside the choice lists before changing the value.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_bf0c17e24b5446c28b879548fac33a0c','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.ui.query_string.enforce_valid_choice_on_create';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>New records must not accept invalid choice values from the URL query string</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:39</sys_created_on>
+        <sys_id>bf0c17e24b5446c28b879548fac33a0c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Invalid choice values from URL query strings are accepted</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_bf0c17e24b5446c28b879548fac33a0c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:39</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=bf0c17e24b5446c28b879548fac33a0c"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>bf0c17e24b5446c28b879548fac33a0c</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:37</sys_created_on>
+        <sys_id>258c4264dcaa48c39715a35b3f3e0df1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:37</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

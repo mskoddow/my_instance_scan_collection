@@ -2,63 +2,64 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The "SNC User Lockout Check" or "SNC User Lockout Check with Auto Unlock" script actions enable the administrator to manage the number of failed login attempts for a user. Two script actions are available that enable a site administrator to manage the number of times a user can provide correct password before getting locked out from the Now Platform. 
+        <description>Without a lockout after failed login attempts, an attacker can try any number of passwords against a user account (brute force, password spraying). The script actions "SNC User Lockout Check" and "SNC User Lockout Check with Auto Unlock" lock a user account after a defined number of failed login attempts. The system property glide.user.max_unlock_attempts controls the number of allowed failed attempts; every value above the recommended 5 gives an attacker more guesses per account.
 
-Additionally, the "glide.user.max_unlock_attempts" property controls the number of allowed failed login attempts. If the value of "glide.user.max_unlock_attempts" is increased above the recommended value of "5",  it will increase the number of login attempts an attacker could make against a given user. </description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:managing-failed-login-attempts&amp;version=latest</documentation_url>
+The check reports a finding if none of the two script actions (table sysevent_script_action, sys_ids 5e44f9bf0a0a0a0a019a6440b2137767 and d92636b2975301008e00958e3b297567) is active. It also reports a finding if the system property glide.user.max_unlock_attempts exists and its type is not integer, its value is not a number or the value is greater than 5. If the property does not exist, only the script actions are evaluated, because the documented fallback value 5 applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-managing-failed-login-attempts.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Failed Login Attempts are not managed</name>
+        <name>Lockout after failed login attempts is missing or allows more than 5 attempts</name>
         <priority>2</priority>
-        <resolution_details>Ensure at least one of the script actions: "SNC User Lockout Check" or "SNC User Lockout Check with Auto Unlock" are enabled to manage failed login attempts. Additionally, ensure the property "glide.user.max_unlock_attempts" is set to "5" or less.</resolution_details>
+        <resolution_details>Activate at least one of the script actions "SNC User Lockout Check" or "SNC User Lockout Check with Auto Unlock" and set the system property glide.user.max_unlock_attempts (type integer) to 5 or less.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_faaeec271bb2591058200fa7624bcb5f','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-	
-    var _grScriptAction1 = new GlideRecord('sysevent_script_action');
-    var _grScriptAction2 = new GlideRecord('sysevent_script_action');
-	
-    _grScriptAction1.addQuery('sys_id', '5e44f9bf0a0a0a0a019a6440b2137767');
-    _grScriptAction1.addQuery('active', '1');
-    _grScriptAction1.query();
-    _grScriptAction2.addQuery('sys_id', 'd92636b2975301008e00958e3b297567');
-    _grScriptAction2.addQuery('active', '1');
-    _grScriptAction2.query();
-	
-	var _isScriptActivated1 = _grScriptAction1.hasNext();
-	var _isScriptActivated2 = _grScriptAction2.hasNext();
-	var _hasFinding         = !(_isScriptActivated1 || _isScriptActivated2);
-	var _strPropertyName    = 'glide.user.unlock_timeout_in_mins';
-	var _grProperty         = new GlideRecord('sys_properties');
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			_hasFinding || 
-			_strPropertyType !== 'integer' || isNaN(_numPropertyValue) || _numPropertyValue > 5;
-	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
-		}
-		
-		engine.finding.increment();		
-	}		
 
-})(engine);]]></script>
-        <short_description>Failed Login Attempts are not managed</short_description>
+	const grScriptAction1 = new GlideRecord('sysevent_script_action');
+	const grScriptAction2 = new GlideRecord('sysevent_script_action');
+
+	grScriptAction1.addQuery('sys_id', '5e44f9bf0a0a0a0a019a6440b2137767');
+	grScriptAction1.addQuery('active', '1');
+	grScriptAction1.query();
+	grScriptAction2.addQuery('sys_id', 'd92636b2975301008e00958e3b297567');
+	grScriptAction2.addQuery('active', '1');
+	grScriptAction2.query();
+
+	const blnIsScriptActivated1 = grScriptAction1.hasNext();
+	const blnIsScriptActivated2 = grScriptAction2.hasNext();
+	let blnHasFinding         = !(blnIsScriptActivated1 || blnIsScriptActivated2);
+	const strPropertyName    = 'glide.user.max_unlock_attempts';
+	const grProperty         = new GlideRecord('sys_properties');
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
+
+		blnHasFinding =
+			blnHasFinding ||
+			strPropertyType !== 'integer' || isNaN(numPropertyValue) || numPropertyValue > 5;
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Failed login attempts must lock the user account after at most 5 attempts</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:09:31</sys_created_on>
         <sys_id>faaeec271bb2591058200fa7624bcb5f</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Failed Login Attempts are not managed</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_faaeec271bb2591058200fa7624bcb5f</sys_update_name>
@@ -66,4 +67,15 @@ Additionally, the "glide.user.max_unlock_attempts" property controls the number 
         <sys_updated_on>2024-01-14 11:47:47</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=faaeec271bb2591058200fa7624bcb5f"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>faaeec271bb2591058200fa7624bcb5f</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:40</sys_created_on>
+        <sys_id>f23cd035b8c84f8bbecbdb0032c6b328</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:40</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

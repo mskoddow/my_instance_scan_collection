@@ -2,51 +2,58 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The system property "glide.email.inbound.max_attachment_count" controls the maximum number of email attachments. If "glide.email.inbound.max_attachment_count" is not set to the recommended value of 30 or less, then inbound emails can cause instance performance degradation.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-limit-maximum-number-of-attachments-in-email.html&amp;version=latest</documentation_url>
+        <description>The system property glide.email.inbound.max_attachment_count limits the number of attachments that are taken over from an inbound email into the Email [sys_email] record. If the value is greater than 30, emails with a large number of attachments can slow down processing, consume storage and degrade instance performance; emails sent deliberately in this way can lead to a denial-of-service situation. If the property does not exist, the platform uses the fallback value 50.
+
+The check reports the system property glide.email.inbound.max_attachment_count if its value is not a number between 0 and 30. The type of the property is not checked. If the property does not exist, the check also reports a finding and notes in the finding details that the fallback value 50 applies.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-limit-maximum-number-of-attachments-in-email.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Maximum Number of Inbound Email Attachments exceeded</name>
+        <name>Maximum number of attachments per inbound email is greater than 30</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.email.inbound.max_attachment_count" is set to "30" or less.</resolution_details>
+        <resolution_details>Set the system property glide.email.inbound.max_attachment_count to 30 or less, and create it (type integer) if it does not exist. If a higher value is required for business reasons, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_4995ce6c970c8e50b05bb08fe153afc7','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.email.inbound.max_attachment_count';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = false;
+	const strPropertyName = 'glide.email.inbound.max_attachment_count';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyValue = String(grProperty.getValue('value') || '').trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
 
-		_hasFinding = 
-			_numPropertyValue === null || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue > 30 ||
-			_numPropertyValue < 0;
+		blnHasFinding =
+			isNaN(numPropertyValue) ||
+			numPropertyValue > 30 ||
+			numPropertyValue < 0;
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist (fallback value 50 applies)`
+		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>Maximum Number of Inbound Email Attachments exceeded</short_description>
+        <short_description>The maximum number of attachments per inbound email must not exceed 30</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-27 03:28:15</sys_created_on>
         <sys_id>4995ce6c970c8e50b05bb08fe153afc7</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>Maximum Number of Inbound Email Attachments exceeded</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_4995ce6c970c8e50b05bb08fe153afc7</sys_update_name>
@@ -54,4 +61,15 @@
         <sys_updated_on>2024-01-27 03:29:26</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=4995ce6c970c8e50b05bb08fe153afc7"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>4995ce6c970c8e50b05bb08fe153afc7</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>4a7f11dec7334b5ab30b08bf696246a5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

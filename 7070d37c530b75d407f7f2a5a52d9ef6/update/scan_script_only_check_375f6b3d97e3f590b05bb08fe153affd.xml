@@ -2,63 +2,65 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The system property "glide.authenticate.limit.concurrent.interactive.sessions" is meant to be used with the Limit Concurrent Sessions (com.glide.limit.concurrent.sessions) plugin. When the plugin is active and the property is set to "false", a user can have any number of concurrent interactive sessions on an instance. A greater number of open sessions means there is a great possibility for session hijacking to occur.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-glide-authenticate-limit-concurrent-interactive-sessions.html&amp;version=latest</documentation_url>
+        <description>The plugin Limit Concurrent Sessions (com.glide.limit.concurrent.sessions) can limit the number of concurrent interactive sessions per user. The system property glide.authenticate.limit.concurrent.interactive.sessions switches this limit on, and the system property glide.authenticate.max.concurrent.interactive.sessions defines the maximum number of sessions. If the plugin is not active, or if the property glide.authenticate.limit.concurrent.interactive.sessions does not exist or is not true, a user can have any number of concurrent interactive sessions. Every additional session increases the risk of session hijacking, and the parallel use of stolen credentials is harder to detect.
+
+The check reports a finding if the plugin com.glide.limit.concurrent.sessions is not active and notes this in the finding details. If the plugin is active, the check reports the system property glide.authenticate.limit.concurrent.interactive.sessions if it is not of type true|false or string or if its value is not true. If the property does not exist, the check also reports a finding and notes this in the finding details. The maximum number of sessions is verified by a separate check.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-limit-concurrent-sessions-plugin.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Number of concurrent interactive Sessions is not limited</name>
+        <name>Number of concurrent interactive sessions per user is not limited</name>
         <priority>3</priority>
-        <resolution_details>Ensure the plugin with ID "com.glide.limit.concurrent.sessions" is activated and the system property "glide.authenticate.limit.concurrent.interactive.sessions" is set to "true"</resolution_details>
+        <resolution_details>Activate the plugin com.glide.limit.concurrent.sessions and set the system property glide.authenticate.limit.concurrent.interactive.sessions (type true|false) to true. Then set the system property glide.authenticate.max.concurrent.interactive.sessions to 1 and inform users about the limit.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_375f6b3d97e3f590b05bb08fe153affd','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.authenticate.limit.concurrent.interactive.sessions';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
+
+	const strPropertyName = 'glide.authenticate.limit.concurrent.interactive.sessions';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
 	if (!GlidePluginManager.isActive('com.glide.limit.concurrent.sessions')) {
 		engine.finding.setValue(
-			'finding_details', 
+			'finding_details',
 			'Plugin for restricting the number of concurrent interactive sessions is not enabled!'
 		);
 	}
 	else {
-		if (_grProperty.get('name', _strPropertyName)) {		
-			var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-			var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-			
-			_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		if (grProperty.get('name', strPropertyName)) {
+			const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+			const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+			blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 		}
 		else {
 			engine.finding.setValue(
-				'finding_details', 
-				'System Property "' + _strPropertyName + '" does not exist'
+				'finding_details',
+				`System Property "${strPropertyName}" does not exist`
 			);
 		}
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>Number of concurrent interactive Sessions is not limited</short_description>
+        <short_description>The number of concurrent interactive sessions per user must be limited with the </short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-06 11:51:29</sys_created_on>
         <sys_id>375f6b3d97e3f590b05bb08fe153affd</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Number of concurrent interactive Sessions is not limited</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_375f6b3d97e3f590b05bb08fe153affd</sys_update_name>
@@ -66,4 +68,15 @@
         <sys_updated_on>2024-01-14 14:35:16</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=375f6b3d97e3f590b05bb08fe153affd"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>375f6b3d97e3f590b05bb08fe153affd</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>583106ccf92a42e1859ab902d172c48a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

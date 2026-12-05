@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>manageability</category>
+        <description>Dictionary entries for a table that does not exist remain, e.g., after an incomplete deletion of a table or a failed plugin activation. They cause confusion during development and troubleshooting and errors in tools that read the dictionary.
+
+The check reports dictionary entries of type collection (table sys_dictionary), i.e. table definitions, for which no record exists in the table sys_db_object.</description>
+        <documentation_url>https://www.servicenow.com/docs/csh?topicname=c_SystemDictionary.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Dictionary entry exists for a table that does not exist</name>
+        <priority>3</priority>
+        <resolution_details>Delete the orphaned dictionary entries of the reported table, or deactivate them if they cannot be deleted.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_71a91454da424eaeb7f4649df8faa8c2','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const objExistingTables = {};
+	const grTable           = new GlideRecord('sys_db_object');
+
+	grTable.query();
+
+	while (grTable.next()) {
+		objExistingTables[grTable.getValue('name')] = true;
+	}
+
+	//dictionary entries of type collection define the tables
+	const grDictionary = new GlideRecord('sys_dictionary');
+
+	grDictionary.addQuery('internal_type', 'collection');
+	grDictionary.addNotNullQuery('name');
+	grDictionary.query();
+
+	while (grDictionary.next()) {
+		if (!objExistingTables[grDictionary.getValue('name')]) {
+			engine.finding.setCurrentSource(grDictionary);
+			engine.finding.increment();
+		}
+	}
+
+})(engine);
+]]></script>
+        <short_description>The dictionary must not contain definitions of tables that do not exist</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:35</sys_created_on>
+        <sys_id>71a91454da424eaeb7f4649df8faa8c2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Dictionary entry exists for a table that does not exist</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_71a91454da424eaeb7f4649df8faa8c2</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:35</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=71a91454da424eaeb7f4649df8faa8c2"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>71a91454da424eaeb7f4649df8faa8c2</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>ae6f2d30e8e54dbeb80f44a3b1d06079</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

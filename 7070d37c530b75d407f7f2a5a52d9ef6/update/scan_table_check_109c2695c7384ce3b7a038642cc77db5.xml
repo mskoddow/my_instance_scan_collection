@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>security</category>
+        <conditions table="sys_home">active=true^short_descriptionLIKEHow to login<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item endquery="false" field="short_description" goto="false" newquery="false" operator="LIKE" or="false" value="How to login"/>
+        </conditions>
+        <description>The demo data of the CMS plugin installs two Welcome page records "How to login" that show the default credentials of the demo users. If these records are active, everyone who opens the Welcome page learns user names and passwords that may still work on the instance.
+
+The check reports active records of the table sys_home whose short description contains "How to login". On instances without the demo data these records do not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-remove-credentials-welcome-page.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Welcome page contains default login credentials</name>
+        <priority>3</priority>
+        <resolution_details>Deactivate or delete the reported records, or change their content so that no credentials are shown. Make sure that the demo users either do not exist or have strong, individual passwords.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_109c2695c7384ce3b7a038642cc77db5','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>The Welcome page must not show the default login credentials of the demo data</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:43</sys_created_on>
+        <sys_id>109c2695c7384ce3b7a038642cc77db5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Welcome page contains default login credentials</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_109c2695c7384ce3b7a038642cc77db5</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:43</sys_updated_on>
+        <table>sys_home</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=109c2695c7384ce3b7a038642cc77db5"/>
+</record_update>

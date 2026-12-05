@@ -3,44 +3,53 @@
         <active>true</active>
         <advanced>true</advanced>
         <category>manageability</category>
-        <conditions table="sys_trigger">state=0^next_actionRELATIVELT@minute@ago@5^trigger_typeNOT IN2,9^system_idNOT INALL NODES,ACTIVE NODES^EQ<item display_value="Ready" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="0"/>
+        <conditions table="sys_trigger">state=0^next_actionRELATIVELT@minute@ago@5^trigger_typeNOT IN2,9^system_idNOT INALL NODES,ACTIVE NODES<item display_value="Ready" endquery="false" field="state" goto="false" newquery="false" operator="=" or="false" value="0"/>
             <item endquery="false" field="next_action" goto="false" newquery="false" operator="RELATIVE" or="false" value="LT@minute@ago@5"/>
             <item display_value="2,9" endquery="false" field="trigger_type" goto="false" newquery="false" operator="NOT IN" or="false" value="2,9"/>
             <item display_value="ALL NODES,ACTIVE NODES" endquery="false" field="system_id" goto="false" newquery="false" operator="NOT IN" or="false" value="ALL NODES,ACTIVE NODES"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>Schedules with a state "Ready" run at the next scheduled interval (this does not include schedules with trigger type "Run at System Startup" and "On Demand"). When there are unprocessed schedules, this can indicate a large volume of schedules, a processing issue in general, or errors on the individual schedule itself.</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=c_ScheduledJobs.html&amp;version=latest</documentation_url>
+        <description>Records of the table sys_trigger in state "Ready" are run by the scheduler at the time in "Next action". If this time lies well in the past while the job is still "Ready", the scheduler cannot keep up. Causes are a very high number of jobs, long-running jobs that block the scheduler workers, a general processing problem or errors in the job itself. As a result, background processing such as events, emails, cleanup jobs and integrations is delayed or does not happen at all.
+
+The check reports records of the table sys_trigger with State = Ready (0) whose "Next action" is more than 5 minutes in the past. Excluded are the trigger types 2 and 9 (jobs that run at system startup or on demand) and parent jobs with System ID "ALL NODES" or "ACTIVE NODES". Jobs without a System ID, which can run on any node, are always reported. Jobs assigned to a specific node are only reported if that node has the status online in the table sys_cluster_state; jobs of offline nodes are not reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-administration/time-configuration/c_ScheduledJobs.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Unprocessed Schedules</name>
+        <name>Scheduled job in state Ready is overdue by more than 5 minutes</name>
         <priority>1</priority>
-        <resolution_details>Investigate the unprocessed schedules.
-</resolution_details>
+        <resolution_details>Check the reported jobs and the scheduler load, e.g. in the System Events and Jobs Dashboard or in the sys_trigger list filtered on State = Running. Find out whether individual jobs fail or long-running jobs block the scheduler workers, and fix the cause. Move resource-intensive jobs to other times if needed.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_056244331b27f010ef13a9b4bd4bcb5f','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var getRecord = new GlideRecord('sys_cluster_state');
-	
-	getRecord.addQuery('system_id=' + current.system_id + '^status=online');
-	getRecord.setLimit(1);
-	getRecord._query();
+	const strSystemId = engine.current.getValue('system_id') ?? '';
 
-	if (getRecord.hasNext()) {
+	if (strSystemId === '') {
+		engine.finding.increment();
+		return;
+	}
+
+	const grClusterState = new GlideRecord('sys_cluster_state');
+
+	grClusterState.addQuery('system_id', strSystemId);
+	grClusterState.addQuery('status', 'online');
+	grClusterState.setLimit(1);
+	grClusterState.query();
+
+	if (grClusterState.hasNext()) {
 		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>Unprocessed Schedules</short_description>
+})(engine);
+]]></script>
+        <short_description>Due scheduled jobs must run promptly</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2021-11-07 14:59:21</sys_created_on>
         <sys_id>056244331b27f010ef13a9b4bd4bcb5f</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Unprocessed Schedules</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_056244331b27f010ef13a9b4bd4bcb5f</sys_update_name>
@@ -50,4 +59,15 @@
         <use_manifest>false</use_manifest>
     </scan_table_check>
     <sys_translated_text action="delete_multiple" query="documentkey=056244331b27f010ef13a9b4bd4bcb5f"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>056244331b27f010ef13a9b4bd4bcb5f</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:40</sys_created_on>
+        <sys_id>96ae0474a78e43149af55ceee19b32b1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:40</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

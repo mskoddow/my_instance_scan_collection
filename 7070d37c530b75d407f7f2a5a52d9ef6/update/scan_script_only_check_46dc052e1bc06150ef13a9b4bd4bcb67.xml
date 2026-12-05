@@ -2,25 +2,26 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>Method "getXMLAnswer" only retrieves the answer which we are actually after. 
-But "getXML" retrieves the whole XML document. In most cases, we are not interested in the whole XML document, though only in the answer.
-For the rare cases where you are interested in the whole XML document, simply mute the generated scan finding.</description>
+        <description>Both methods call a client-callable Script Include asynchronously. getXML() passes the complete XML response document to the callback, which then has to read the answer attribute from it. getXMLAnswer() passes only the answer, which is what most callers need. Using getXML() therefore leads to more code and more processing on the client without benefit. Only when the callback really needs the complete XML document is getXML() the right choice.
+
+The check reports custom records (records that are not part of the baseline according to UpdateVersionAPI) that contain the text ".getXML(" in these fields: UI Page client scripts (sys_ui_page.client_script), UI Actions (sys_ui_action.script), Client Scripts (sys_script_client.script), Catalog Client Scripts (catalog_script_client.script), UI Scripts (sys_ui_script.script) and Context Menus (sys_ui_context_menu.action_script). Each record is reported only once. Tables listed in the system property my_instance_scan_collection.table_exclusion_list are skipped.</description>
         <documentation_url/>
         <finding_type>scan_finding</finding_type>
-        <name>Usage of "getXML" instead of "getXMLAnswer"</name>
+        <name>Client-side script uses GlideAjax getXML() instead of getXMLAnswer()</name>
         <priority>4</priority>
-        <resolution_details>Replace the usage of "getXML" by "getXMLAnswer".</resolution_details>
+        <resolution_details>Replace getXML() with getXMLAnswer() and change the callback so that it receives the answer directly instead of reading it from the XML document. If the callback needs the complete XML document, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_46dc052e1bc06150ef13a9b4bd4bcb67','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _objUpdateVersionAPI = new global.UpdateVersionAPI();
-	var _strPropertyName     = 'my_instance_scan_collection.table_exclusion_list';
-	var _strExcludedTables   = String(gs.getProperty(_strPropertyName, '')).trim();
-	var _arrExcludedTables   = _strExcludedTables.split(',');
-	var _arrScannedTables    = [
+	const objUpdateVersionAPI = new global.UpdateVersionAPI();
+	const strPropertyName     = 'my_instance_scan_collection.table_exclusion_list';
+	const strExcludedTables   = String(gs.getProperty(strPropertyName, '')).trim();
+	const arrExcludedTables   = strExcludedTables.split(',').map(strTable => strTable.trim());
+	const arrReportedSysIDs   = [];
+	const arrScannedTables    = [
 		{table: 'sys_ui_page',           field: 'client_script'},
 		{table: 'sys_ui_action',         field: 'script'},
 		{table: 'sys_script_client',     field: 'script'},
@@ -29,40 +30,45 @@ For the rare cases where you are interested in the whole XML document, simply mu
 		{table: 'sys_ui_context_menu',   field: 'action_script'}
 	];
 
-	for (var _numIndex1 = 0; _numIndex1 < _arrScannedTables.length; _numIndex1++) {
-		var _strTableName = _arrScannedTables[_numIndex1].table.trim();
-		var _strFieldName = _arrScannedTables[_numIndex1].field.trim();
+	for (let numIndex1 = 0; numIndex1 < arrScannedTables.length; numIndex1++) {
+		const strTableName = arrScannedTables[numIndex1].table.trim();
+		const strFieldName = arrScannedTables[numIndex1].field.trim();
 
-		if (_arrExcludedTables.indexOf(_strTableName) === -1) {
-			var _grScannedRecords = new GlideRecord(_strTableName);
+		if (arrExcludedTables.indexOf(strTableName) === -1) {
+			const grScannedRecords = new GlideRecord(strTableName);
 
-			_grScannedRecords.addEncodedQuery(_strFieldName + 'LIKE.getXML(');
-			_grScannedRecords.query();
+			grScannedRecords.addEncodedQuery(`${strFieldName}LIKE.getXML(`);
+			grScannedRecords.query();
 
-			if (_grScannedRecords.hasNext()) {
+			if (grScannedRecords.hasNext()) {
 				//reduce the result set to all custom records as we cannot fix all the OOTB records
-				var _arrCustomArtifactSysIDs = _objUpdateVersionAPI.getCustomerFileIds(_grScannedRecords); 
-				var _numFindings             = _arrCustomArtifactSysIDs.length || 0;
+				const arrCustomArtifactSysIDs = objUpdateVersionAPI.getCustomerFileIds(grScannedRecords);
+				const numFindings             = arrCustomArtifactSysIDs.length || 0;
 
-				for (var _numIndex2 = 0; _numIndex2 < _numFindings; _numIndex2++) {
-					if (_grScannedRecords.get(_arrCustomArtifactSysIDs[_numIndex2])) {
-						engine.finding.setCurrentSource(_grScannedRecords);
+				for (let numIndex2 = 0; numIndex2 < numFindings; numIndex2++) {
+					const strSysID = String(arrCustomArtifactSysIDs[numIndex2]);
+
+					//catalog client scripts are also returned by the query on sys_script_client
+					if (!arrReportedSysIDs.includes(strSysID) && grScannedRecords.get(strSysID)) {
+						arrReportedSysIDs.push(strSysID);
+						engine.finding.setCurrentSource(grScannedRecords);
 						engine.finding.increment();
 					}
-				} 
+				}
 			}
 		}
 	}
 
-})(engine);]]></script>
-        <short_description>Usage of "getXML" instead of "getXMLAnswer"</short_description>
+})(engine);
+]]></script>
+        <short_description>Client-side scripts should use GlideAjax getXMLAnswer() instead of getXML()</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-12-31 12:08:26</sys_created_on>
         <sys_id>46dc052e1bc06150ef13a9b4bd4bcb67</sys_id>
         <sys_mod_count>4</sys_mod_count>
         <sys_name>Usage of "getXML" instead of "getXMLAnswer"</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_46dc052e1bc06150ef13a9b4bd4bcb67</sys_update_name>
@@ -72,13 +78,13 @@ For the rare cases where you are interested in the whole XML document, simply mu
     <sys_translated_text action="delete_multiple" query="documentkey=46dc052e1bc06150ef13a9b4bd4bcb67"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>46dc052e1bc06150ef13a9b4bd4bcb67</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2025-02-22 02:46:47</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
         <sys_id>a74b243e83ff1210c1321429feaad3ad</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2025-02-22 02:46:47</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

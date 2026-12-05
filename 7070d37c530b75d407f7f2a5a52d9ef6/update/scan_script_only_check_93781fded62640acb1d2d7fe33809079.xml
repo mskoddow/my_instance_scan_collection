@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The system property com.snc.platform.security.token.auth.days.expired.hmac_secret.is.kept defines for how many days expired HMAC secrets are kept before the automatic token cleanup deletes them. The longer they are kept, the longer a leaked or compromised secret remains on the instance and can potentially be reused.
+
+The check verifies the system property com.snc.platform.security.token.auth.days.expired.hmac_secret.is.kept. A finding is reported when the property is neither of type string nor of type integer, or its value is not a whole number between 0 and 7. A missing property is not reported, because the documented fallback value 7 applies when the property does not exist. Whether the automatic token cleanup is enabled is verified by a separate check.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-set-automatic-token-cleanup-for-token-credentials.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Expired HMAC secrets are kept for more than 7 days</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property com.snc.platform.security.token.auth.days.expired.hmac_secret.is.kept to 7 or a lower whole number, or delete the property so that the fallback value 7 applies.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_93781fded62640acb1d2d7fe33809079','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'com.snc.platform.security.token.auth.days.expired.hmac_secret.is.kept';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented fallback value 7 applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+	const numPropertyValue = parseInt(strPropertyValue, 10);
+
+	const blnHasFinding =
+		!['integer', 'string'].includes(strPropertyType) ||
+		!/^-?\d+$/.test(strPropertyValue) ||
+		isNaN(numPropertyValue) ||
+		numPropertyValue > 7 ||
+		numPropertyValue < 0;
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Expired HMAC secrets should be deleted after 7 days or less</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:37</sys_created_on>
+        <sys_id>93781fded62640acb1d2d7fe33809079</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Expired HMAC secrets are kept for more than 7 days</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_93781fded62640acb1d2d7fe33809079</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:37</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=93781fded62640acb1d2d7fe33809079"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>93781fded62640acb1d2d7fe33809079</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>bb2e7a08e61c42f6a63063f1e0f4828d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

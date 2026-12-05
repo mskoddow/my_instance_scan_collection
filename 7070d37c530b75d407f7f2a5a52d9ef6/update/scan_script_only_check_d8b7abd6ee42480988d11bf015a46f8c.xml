@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The system property glide.security.empty_acl.popup_window.enabled controls whether form-based edits can create, update or save an ACL without a valid condition, script, security attribute or role (an "empty ACL"). Since the Xanadu release an empty ACL denies access completely; on older releases or after a migration it allows unconditional access. If the property is true, saving such an ACL is blocked and a dialog asks for a role or security attribute.
+
+The check verifies the system property glide.security.empty_acl.popup_window.enabled. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported. The value is compared case-sensitively, because the platform treats any value other than exactly true like false. The check only runs when the plugin High Security (com.glide.high_security) is active, because the property only works with this plugin.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-prevent-empty-acl-creation.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Creation of empty ACLs is not prevented</name>
+        <priority>3</priority>
+        <resolution_details>Set the system property glide.security.empty_acl.popup_window.enabled to true.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_d8b7abd6ee42480988d11bf015a46f8c','')=='' &amp;&amp; GlidePluginManager.isActive('com.glide.high_security')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'glide.security.empty_acl.popup_window.enabled';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Users must not be able to save empty or invalid ACLs</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:40</sys_created_on>
+        <sys_id>d8b7abd6ee42480988d11bf015a46f8c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Creation of empty ACLs is not prevented</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_d8b7abd6ee42480988d11bf015a46f8c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:40</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=d8b7abd6ee42480988d11bf015a46f8c"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>d8b7abd6ee42480988d11bf015a46f8c</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>fcd33bd745614cd0a5f5b0e04f3612d6</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

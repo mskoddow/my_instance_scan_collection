@@ -2,56 +2,53 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If system property "password_reset.verification.delay" is not set to the recommended value of "1000" or more, then it will lead the login more susceptable to brute force attacks. This number of milliseconds delay limits the ability of a malicious actor to attempt to guess users identification or verification details, by using automation tools ("bots").</description>
-        <documentation_url>https://docs.servicenow.com/csh?topicname=sc-reset-password-verification-delay.html&amp;version=latest</documentation_url>
+        <description>The system property password_reset.verification.delay defines in milliseconds how long a user must wait before submitting a new request in the password reset process. A short delay allows automation tools (bots) to try many user identifications or verification codes in a short time, which makes the password reset verification susceptible to brute force attacks.
+
+The check verifies the system property password_reset.verification.delay. It expects the type integer or string and an integer value of at least 1000. It reports another type, a non-numeric value and values below 1000. A missing property is not reported, because the documented fallback value 1000 applies then.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-reset-password-verification-delay.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>The Interval between two Password Resets is too small</name>
+        <name>Password reset verification delay is shorter than 1000 milliseconds</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "password_reset.verification.delay" is set to "1000" or more.</resolution_details>
+        <resolution_details>Set the system property password_reset.verification.delay to 1000 or a higher value, or delete it so that the fallback value 1000 applies.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_d182b7dc97408e50b05bb08fe153afc8','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
-	
-	var _strPropertyName = 'password_reset.verification.delay';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
-		
-		_hasFinding = 
-			!(_strPropertyType === 'integer' || _strPropertyType === 'string') || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue < 1000;
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'password_reset.verification.delay';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
+
+		blnHasFinding =
+			!(strPropertyType === 'integer' || strPropertyType === 'string') ||
+			isNaN(numPropertyValue) ||
+			numPropertyValue < 1000;
 	}
-	else {
-		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
-		);
-	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
-	}	
-	
-})(engine);]]></script>
-        <short_description>The Interval between two Password Resets is too small</short_description>
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>The delay between two password reset requests must be at least 1000 milliseconds</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2024-01-26 16:45:44</sys_created_on>
         <sys_id>d182b7dc97408e50b05bb08fe153afc8</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>The Interval between two Password Resets is too small</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_d182b7dc97408e50b05bb08fe153afc8</sys_update_name>
@@ -64,13 +61,24 @@
         <claim_timestamp>18d46acc1180000001</claim_timestamp>
         <metadata_update_name>scan_script_only_check_d182b7dc97408e50b05bb08fe153afc8</metadata_update_name>
         <previous_claim_app_version>1.0.0</previous_claim_app_version>
-        <previous_claim_name>TSI Instance Scan</previous_claim_name>
+        <previous_claim_name/>
         <previous_claim_scope>7070d37c530b75d407f7f2a5a52d9ef6</previous_claim_scope>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-01-26 16:49:03</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:40</sys_created_on>
         <sys_id>f943b35097808e50b05bb08fe153afe5</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-01-26 16:49:03</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:40</sys_updated_on>
     </sys_claim>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>d182b7dc97408e50b05bb08fe153afc8</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>d351738b812a41ecb342c9bd2462eb08</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

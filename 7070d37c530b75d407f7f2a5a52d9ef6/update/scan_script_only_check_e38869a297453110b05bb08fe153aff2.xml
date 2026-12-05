@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>user_experience</category>
-        <description>Before Paris release, even if glide.ui.reference.readonly.clickthrough system property is 'false', reference icon was showing up. This is a bug in our system which is fixed from the Paris release as part of PRB1383781</description>
+        <description>By default, the reference icon with its pop-up and click-through to the referenced record is hidden when a client script, UI policy, variable or ACL makes a reference field read-only. Users then cannot open the referenced record from the form, although seeing or opening the target record does not depend on whether the reference field is writable. Up to the Orlando release the icon was shown on read-only fields regardless of the setting; since this was corrected in the Paris release, the click-through is only available when the system property glide.ui.reference.readonly.clickthrough is true (documented default: false).
+
+The check verifies the system property glide.ui.reference.readonly.clickthrough. It reports a finding when the property does not exist, its value is not true or its type is neither boolean nor string. For a missing property the finding details state that the system property does not exist.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0861534</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>"Reference Click Through" behavior not activated</name>
+        <name>Click-through on read-only reference fields is disabled</name>
         <priority>2</priority>
-        <resolution_details>Set the property to 'true' inorder for this to work from Quebec release</resolution_details>
+        <resolution_details>Set the system property glide.ui.reference.readonly.clickthrough to true (System Properties &gt; UI Properties). If the click-through should only be available on specific read-only reference fields, keep the property false, add the attribute readonly_clickthrough=true to the dictionary entries of these fields and mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_e38869a297453110b05bb08fe153aff2','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
-      
-	var _strPropertyName = 'glide.ui.reference.readonly.clickthrough';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
-		
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+
+	const strPropertyName = 'glide.ui.reference.readonly.clickthrough';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
-	
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
-		
-		engine.finding.increment();		
+
+		engine.finding.increment();
 	}
-	
+
 })(engine);
 ]]></script>
-        <short_description>"Reference Click Through" behavior not activated</short_description>
+        <short_description>Reference pop-ups and click-throughs should be available on read-only reference </short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-09-06 03:20:56</sys_created_on>
         <sys_id>e38869a297453110b05bb08fe153aff2</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>"Reference Click Through" behavior not activated</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_e38869a297453110b05bb08fe153aff2</sys_update_name>
@@ -58,4 +60,15 @@
         <sys_updated_on>2024-01-14 14:35:20</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=e38869a297453110b05bb08fe153aff2"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>e38869a297453110b05bb08fe153aff2</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
+        <sys_id>cf46a32032bf4ec0b05ef70cc09e8c7b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

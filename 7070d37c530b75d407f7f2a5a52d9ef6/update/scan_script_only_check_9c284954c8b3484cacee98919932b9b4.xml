@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>user_experience</category>
+        <description>If the same field appears several times in a form section, users see the field twice, can enter different values in both places and may lose data when the form is saved.
+
+The check reports every field (table sys_ui_element) that appears more than once in the same form section. Layout elements such as splits, whose names start with a dot, are not reported. The finding refers to one of the duplicate form elements.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-administration/configure-form-layout.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Field appears more than once on the same form section</name>
+        <priority>4</priority>
+        <resolution_details>Remove the duplicate field from the form layout of the reported section.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_9c284954c8b3484cacee98919932b9b4','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const gaElement = new GlideAggregate('sys_ui_element');
+
+	gaElement.addNotNullQuery('element');
+	gaElement.addNotNullQuery('sys_ui_section');
+	gaElement.addAggregate('COUNT');
+	gaElement.groupBy('sys_ui_section');
+	gaElement.groupBy('element');
+	gaElement.addHaving('COUNT', '>', '1');
+	gaElement.query();
+
+	while (gaElement.next()) {
+		const strElement = gaElement.getValue('element') || '';
+
+		//layout elements such as .split, .begin_split or .end_split may appear several times
+		if (strElement.indexOf('.') === 0) {
+			continue;
+		}
+
+		const grElement = new GlideRecord('sys_ui_element');
+
+		grElement.addQuery('sys_ui_section', gaElement.getValue('sys_ui_section'));
+		grElement.addQuery('element', strElement);
+		grElement.orderBy('position');
+		grElement.setLimit(1);
+		grElement.query();
+
+		if (grElement.next()) {
+			engine.finding.setCurrentSource(grElement);
+			engine.finding.increment();
+		}
+	}
+
+})(engine);
+]]></script>
+        <short_description>A field should appear only once in a form section</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:37</sys_created_on>
+        <sys_id>9c284954c8b3484cacee98919932b9b4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Field appears more than once on the same form section</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_9c284954c8b3484cacee98919932b9b4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:37</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=9c284954c8b3484cacee98919932b9b4"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9c284954c8b3484cacee98919932b9b4</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>11424e7c40e54063ac43e0435110235d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

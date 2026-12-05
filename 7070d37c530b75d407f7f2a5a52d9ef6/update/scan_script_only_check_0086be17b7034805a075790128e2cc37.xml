@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>The system property sn_disco_certmgmt.private_key_size defines the size of the private keys that Certificate Inventory and Management generates, e.g. for certificate signing requests. Keys with less than 2048 bits can be broken with reasonable effort, so that the certificates based on them do not protect the communication reliably.
+
+The check verifies the system property sn_disco_certmgmt.private_key_size. A finding is reported when the property is neither of type string nor of type integer, or its value is not a whole number of at least 2048. A missing property is not reported, because the documented fallback value 2048 applies when the property does not exist. The check only runs when the application Certificate Inventory and Management (sn_disco_certmgmt) is active.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-ensure-minimum-private-key-size.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Minimum private key size for certificate management is below 2048</name>
+        <priority>4</priority>
+        <resolution_details>Set the system property sn_disco_certmgmt.private_key_size to 2048 or a higher whole number, or delete the property so that the fallback value 2048 applies.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_0086be17b7034805a075790128e2cc37','')=='' &amp;&amp; GlidePluginManager.isActive('sn_disco_certmgmt')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'sn_disco_certmgmt.private_key_size';
+	const grProperty      = new GlideRecord('sys_properties');
+
+	// without the property the documented fallback value 2048 applies
+	if (!grProperty.get('name', strPropertyName)) {
+		return;
+	}
+
+	const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+	const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+	const numPropertyValue = parseInt(strPropertyValue, 10);
+
+	const blnHasFinding =
+		!['integer', 'string'].includes(strPropertyType) ||
+		!/^-?\d+$/.test(strPropertyValue) ||
+		isNaN(numPropertyValue) ||
+		numPropertyValue < 2048;
+
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Private keys created by certificate management should have at least 2048 bits</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:28</sys_created_on>
+        <sys_id>0086be17b7034805a075790128e2cc37</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Minimum private key size for certificate management is below 2048</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_0086be17b7034805a075790128e2cc37</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:28</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=0086be17b7034805a075790128e2cc37"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>0086be17b7034805a075790128e2cc37</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:28</sys_created_on>
+        <sys_id>c004f43f64c24e16b01c0de0467b6712</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:28</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

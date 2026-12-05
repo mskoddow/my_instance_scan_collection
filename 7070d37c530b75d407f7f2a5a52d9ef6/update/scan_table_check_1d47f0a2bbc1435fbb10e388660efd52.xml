@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>true</advanced>
+        <category>user_experience</category>
+        <conditions table="sys_app_module">active=true^link_typeINLIST,NEW,FILTER,DETAIL,SEARCH^nameISNOTEMPTY<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+            <item display_value="LIST,NEW,FILTER,DETAIL,SEARCH" endquery="false" field="link_type" goto="false" newquery="false" operator="IN" or="false" value="LIST,NEW,FILTER,DETAIL,SEARCH"/>
+            <item endquery="false" field="name" goto="false" newquery="false" operator="ISNOTEMPTY" or="false" value=""/>
+        </conditions>
+        <description>An application module that opens a list, form or filter of a table that does not exist shows an error message instead of data. Users get frustrated, and the navigation contains entries without function.
+
+The check reports active application modules (table sys_app_module) with a link type list, new record, filter, detail or search whose table does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/csh?topicname=test-steps-app-navigator-category.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Application module references a table that does not exist</name>
+        <priority>3</priority>
+        <resolution_details>Deactivate or delete the reported modules, or correct their table.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_1d47f0a2bbc1435fbb10e388660efd52','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strTableName = String(engine.current.getValue('name') || '').trim();
+
+	if (strTableName.length > 0 && !gs.tableExists(strTableName)) {
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Application modules must not link to tables that do not exist</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:43</sys_created_on>
+        <sys_id>1d47f0a2bbc1435fbb10e388660efd52</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Application module references a table that does not exist</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_1d47f0a2bbc1435fbb10e388660efd52</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:43</sys_updated_on>
+        <table>sys_app_module</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=1d47f0a2bbc1435fbb10e388660efd52"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>1d47f0a2bbc1435fbb10e388660efd52</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:40</sys_created_on>
+        <sys_id>ead7072a3c7b4200a67901528d75d6c5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:40</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

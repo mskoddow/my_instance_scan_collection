@@ -2,46 +2,48 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>Validate exchange rates exist for active currencies.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=currency-conversions.html</documentation_url>
+        <description>Currency values are converted into the reference currency when they are stored and into the session currency of the user when they are displayed. The conversions use the rates stored in the Exchange Rate [fx_rate] table, which are usually loaded daily from the European Central Bank by the scheduled job "Update Currency Conversion Rates". If an active currency has no exchange rate, values in this currency cannot be converted correctly, which leads to wrong amounts in forms, lists, reports and aggregations.
+
+The check reports every active currency (table fx_currency) for which no record exists in the Exchange Rate [fx_rate] table.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-administration/currency-administration/currency-conversions.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Missing Exchange Rates for active Currencies</name>
+        <name>Active currency has no exchange rate</name>
         <priority>4</priority>
-        <resolution_details>Please add exchange rates for these currencies records</resolution_details>
+        <resolution_details>Add exchange rates for the reported currencies, e.g. manually, with an Import Set or with a scheduled job that loads the rates from another source, if the European Central Bank does not supply them. If the currency is not needed, deactivate it.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_90fe71dc979f2110b05bb08fe153afee','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var fx = new GlideRecord('fx_currency');
-	
-	fx.addQuery('active',true);
-	fx.query();
-	
-	while (fx.next()) {
-		var rate = new GlideRecord('fx_rate');
-		
-		rate.addQuery('currency',fx.sys_id);
-		rate.query();
-		
-		if (!rate.next()) {
-			engine.finding.setCurrentSource(fx);
+	const grCurrency = new GlideRecord('fx_currency');
+
+	grCurrency.addQuery('active', true);
+	grCurrency.query();
+
+	while (grCurrency.next()) {
+		const grRate = new GlideRecord('fx_rate');
+
+		grRate.addQuery('currency', grCurrency.getUniqueValue());
+		grRate.setLimit(1);
+		grRate.query();
+
+		if (!grRate.next()) {
+			engine.finding.setCurrentSource(grCurrency);
 			engine.finding.increment();
-			break;
 		}
-		
 	}
 
-})(engine);]]></script>
-        <short_description>Missing Exchange Rates for active Currencies</short_description>
+})(engine);
+]]></script>
+        <short_description>Every active currency must have at least one exchange rate</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-06-04 05:22:32</sys_created_on>
         <sys_id>90fe71dc979f2110b05bb08fe153afee</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Missing Exchange Rates for active Currencies</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_90fe71dc979f2110b05bb08fe153afee</sys_update_name>
@@ -49,4 +51,15 @@
         <sys_updated_on>2024-01-14 11:47:39</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=90fe71dc979f2110b05bb08fe153afee"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>90fe71dc979f2110b05bb08fe153afee</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>f391bce833ef44f8babfffad2ae9fc70</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

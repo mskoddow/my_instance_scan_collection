@@ -3,39 +3,41 @@
         <active>true</active>
         <advanced>true</advanced>
         <category>manageability</category>
-        <conditions table="sc_cat_item">active=true^entitlement_scriptISNOTEMPTY^EQ<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
+        <conditions table="sc_cat_item">active=true^entitlement_scriptISNOTEMPTY<item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="true"/>
             <item endquery="false" field="entitlement_script" goto="false" newquery="false" operator="ISNOTEMPTY" or="false" value=""/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </conditions>
-        <description>Catalog item is not accessible to the user although there are no roles or user criteria defined on the item. Reason is an defined "Entitlement script" which blocks the access</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=t_ContrlAccessByCDGUOrLoc.html</documentation_url>
+        <description>The Entitlement Script of a catalog item is a legacy access control: the script decides through the variable answer whether a user can access the item. A script that consists only of comments or whitespace never sets answer to true, so the item is not accessible to users, although no roles or user criteria restrict it. Such leftovers are hard to find because the field is usually not shown on the form.
+
+The check reports active catalog items [sc_cat_item] whose Entitlement Script (entitlement_script) is not empty but contains nothing except comments and whitespace.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/servicenow-platform/service-catalog/t_ContrlAccessByCDGUOrLoc.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Catalog Item is not accessible although there are no Roles or User Criteria</name>
+        <name>Catalog item has an entitlement script that contains no code</name>
         <priority>3</priority>
-        <resolution_details>Please update or remove "Entitlement script" value in thte catalog item</resolution_details>
+        <resolution_details>Configure the catalog item form to show the field Entitlement Script and clear the field, or replace its content with a working script. Prefer user criteria to control access to catalog items.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_35dec206978fe110b05bb08fe153af0d','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-    var _script = current.entitlement_script.toString();
-    var _scriptWithoutCommentsAndSpaces = _script.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g,'').replace(/[\s\n\r]*/g, '');
-	
-    if (_scriptWithoutCommentsAndSpaces == '') {
-        engine.finding.setCurrentSource(current);
-        engine.finding.increment();
-    }
+	const script = current.entitlement_script.toString();
+	const scriptWithoutCommentsAndSpaces = script.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g,'').replace(/[\s\n\r]*/g, '');
 
-})(engine);]]></script>
-        <short_description>Catalog Item is not accessible although there are no Roles or User Criteria</short_description>
+	if (scriptWithoutCommentsAndSpaces == '') {
+		engine.finding.setCurrentSource(current);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Entitlement scripts of catalog items must either contain code or be empty</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-05-28 06:45:41</sys_created_on>
         <sys_id>35dec206978fe110b05bb08fe153af0d</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Catalog Item is not accessible although there are no Roles or User Criteria</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_35dec206978fe110b05bb08fe153af0d</sys_update_name>
@@ -45,4 +47,15 @@
         <use_manifest>false</use_manifest>
     </scan_table_check>
     <sys_translated_text action="delete_multiple" query="documentkey=35dec206978fe110b05bb08fe153af0d"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>35dec206978fe110b05bb08fe153af0d</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:41</sys_created_on>
+        <sys_id>f9b18ff9bf884895af79722d72e63377</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:41</sys_updated_on>
+        <table>scan_table_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

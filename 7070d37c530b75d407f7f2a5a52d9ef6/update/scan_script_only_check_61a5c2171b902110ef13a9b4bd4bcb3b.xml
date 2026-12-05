@@ -2,39 +2,44 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>System property "glide.email.smtp.max_recipients" specifies the maximum number of recipients the instance can list in the To: line for a single email notification. Notifications that would exceed this limit instead create duplicate email notifications addressed to a subset of the recipient list. To prevents sharing of email addresses it is recommended to set the value to "1".</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=r_AdditionalProperties.html</documentation_url>
+        <description>The system property glide.email.smtp.max_recipients defines the maximum number of recipients that the instance lists in the To line of a single email notification. Notifications that exceed this limit are split into several emails, each addressed to a subset of the recipients. A high value can lead to resource exhaustion and impair the email subsystem or the instance itself up to a denial of service. If the property does not exist, the platform uses the fallback value 100.
+
+The check reports the system property glide.email.smtp.max_recipients if its value is not a number or is greater than 100. The type of the property is not checked. If the property does not exist, no finding is reported.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-max-smtp-recipients.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>More than 1 Recipient per Email Notification</name>
+        <name>More than 100 recipients per email notification are allowed</name>
         <priority>3</priority>
-        <resolution_details>Set the value of system property "glide.email.smtp.max_recipients" to "1"</resolution_details>
+        <resolution_details>Set the system property glide.email.smtp.max_recipients to an integer of 100 or less, or delete it so that the fallback value 100 applies. If a higher value is required for business reasons, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_61a5c2171b902110ef13a9b4bd4bcb3b','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var grProperty = new GlideRecord('sys_properties');
-	var hasFinding = true;
-	
+	const grProperty = new GlideRecord('sys_properties');
+	let blnHasFinding = false;
+
 	if (grProperty.get('name', 'glide.email.smtp.max_recipients')) {
-		hasFinding = parseInt(String(grProperty.getValue('value') || '').trim(), 10) !== 1;
-	}
-	
-	if (hasFinding) {
-		engine.finding.setCurrentSource(grProperty);
-		engine.finding.increment();		
+		const numPropertyValue = parseInt(String(grProperty.getValue('value') || '').trim(), 10);
+
+		blnHasFinding = isNaN(numPropertyValue) || numPropertyValue > 100;
 	}
 
-})(engine);]]></script>
-        <short_description>More than 1 Recipient per Email Notification</short_description>
+	if (blnHasFinding) {
+		engine.finding.setCurrentSource(grProperty);
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>An email notification must not list more than 100 recipients in the To line</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2023-01-15 12:22:41</sys_created_on>
         <sys_id>61a5c2171b902110ef13a9b4bd4bcb3b</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>More than 1 Recipient per Email Notification</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_61a5c2171b902110ef13a9b4bd4bcb3b</sys_update_name>
@@ -42,4 +47,15 @@
         <sys_updated_on>2024-01-14 11:47:36</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=61a5c2171b902110ef13a9b4bd4bcb3b"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>61a5c2171b902110ef13a9b4bd4bcb3b</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:33</sys_created_on>
+        <sys_id>36e704cf28494148bfb6efe39d3d6194</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:33</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -2,55 +2,57 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>The glide property "glide.html.escape_script" helps sanitize html fields. If "glide.html.escape_script" is not set to the recommended value of "true", then inputs will not be sanitized for HTML fields (output encoding) from a backend Java context by removing embedded JavaScript. Javascript in HTML fields can lead to stored and reflected XSS. The ability to have XSS can lead to easily attained privilege escalation to higher roles such as admin where more lateral movement can be taken.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=escape-javascript.html</documentation_url>
+        <description>HTML fields accept formatted input and therefore also embedded script tags. The system property glide.html.escape_script makes sure that embedded JavaScript in HTML fields is escaped when the server outputs it (output encoding). If it is not set to true, a user can write script code into an HTML field that is executed in the browser of other users (stored or reflected cross-site scripting). This can be used to hijack sessions and to escalate privileges up to the admin role.
+
+The check reports the system property glide.html.escape_script if its value is not true or its type is neither boolean nor string. Case and leading or trailing spaces are ignored. A missing property is also reported, and the finding details state that the property does not exist.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-escape-javascript.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Escaping JavaScript is not enabled</name>
+        <name>Escaping of JavaScript in HTML fields is disabled</name>
         <priority>2</priority>
-        <resolution_details>Ensure the property "glide.html.escape_script" is set to "true".</resolution_details>
+        <resolution_details>Set the system property glide.html.escape_script to true, and create it with type boolean if it does not exist. According to the ServiceNow documentation this is a safe harbor property whose value cannot be reverted once it has been changed. Test the change on a sub-production instance first, in particular HTML fields with intended script content.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_d5b708671b32591058200fa7624bcb8d','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.html.escape_script';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = true;
+	const strPropertyName = 'glide.html.escape_script';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = 
-			!(_strPropertyType == 'boolean' || _strPropertyType == 'string') || 
-			_strPropertyValue !== 'true';
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
 	}
 	else {
 		engine.finding.setValue(
-			'finding_details', 
-			'System Property "' + _strPropertyName + '" does not exist'
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
 		);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>Escaping JavaScript is not enabled</short_description>
+        <short_description>Embedded JavaScript in HTML fields must be escaped on output</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 06:19:18</sys_created_on>
         <sys_id>d5b708671b32591058200fa7624bcb8d</sys_id>
         <sys_mod_count>6</sys_mod_count>
         <sys_name>Escaping JavaScript is not enabled</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_d5b708671b32591058200fa7624bcb8d</sys_update_name>
@@ -60,13 +62,13 @@
     <sys_translated_text action="delete_multiple" query="documentkey=d5b708671b32591058200fa7624bcb8d"/>
     <sys_es_latest_script action="INSERT_OR_UPDATE">
         <id>d5b708671b32591058200fa7624bcb8d</id>
-        <sys_created_by>maik.skoddow</sys_created_by>
-        <sys_created_on>2024-10-04 13:56:32</sys_created_on>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:38</sys_created_on>
         <sys_id>2b6c7c2583c15210c1321429feaad3d3</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>maik.skoddow</sys_updated_by>
-        <sys_updated_on>2024-10-04 13:56:32</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:38</sys_updated_on>
         <table>scan_script_only_check</table>
-        <use_es_latest>false</use_es_latest>
+        <use_es_latest>true</use_es_latest>
     </sys_es_latest_script>
 </record_update>

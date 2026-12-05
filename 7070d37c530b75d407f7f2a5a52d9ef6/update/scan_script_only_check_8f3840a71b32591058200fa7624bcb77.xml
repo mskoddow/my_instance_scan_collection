@@ -2,50 +2,51 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>If "glide.ip.authenticate.strict" is set to "true", then only IP ranges specified in "glide.ip.authenticate.allow.secured" can make inbound connections to the instance. This property contains a list of only essential ServiceNow internal IP ranges (Secure VPN, DC).
+        <description>If the system property glide.ip.authenticate.strict is true, only the IP ranges in glide.ip.authenticate.allow.secured are allowed to make inbound connections from the ServiceNow side to the instance. This list should contain only the essential ServiceNow internal networks (secure VPN, data centers). Additional ranges can allow untrusted sources outside the ServiceNow data centers and the secure VPN to access sensitive monitoring endpoints of the instance.
 
-If "glide.ip.authenticate.allow.secured" is not set to the recommended value of "10.0.0.0/8, 37.98.232.0/21, 103.23.64.0/22, 149.96.0.0/17, 149.96.0.0/16, 199.91.136.0/21, 148.139.0.0/16, 127.0.0.1, 0:0:0:0:0:0:0:1", it may allow untrusted sources outside of SN DataCenter and secure VPN to access sensitive monitoring endpoints on instances.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=strict-ip-restriction.html</documentation_url>
+The check reports the system property glide.ip.authenticate.allow.secured if it is not of type string or if its value, compared case-insensitively, is not exactly "10.0.0.0/8, 37.98.232.0/21, 103.23.64.0/22, 149.96.0.0/17, 149.96.0.0/16, 199.91.136.0/21, 148.139.0.0/16, 127.0.0.1, 0:0:0:0:0:0:0:1". Order and spacing must match. If the property does not exist, the check also reports a finding. The check only runs if the system property glide.ip.authenticate.strict is true.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-ip-addresses-access-allowlist.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>IP Addresses Access Allowlist is not set</name>
+        <name>IP allowlist for ServiceNow access does not match the expected value</name>
         <priority>4</priority>
-        <resolution_details>Ensure the property "glide.ip.authenticate.allow.secured" is set to "10.0.0.0/8, 37.98.232.0/21, 103.23.64.0/22, 149.96.0.0/17, 149.96.0.0/16, 199.91.136.0/21, 148.139.0.0/16, 127.0.0.1, 0:0:0:0:0:0:0:1".</resolution_details>
+        <resolution_details>Set the system property glide.ip.authenticate.allow.secured (type string) to "10.0.0.0/8, 37.98.232.0/21, 103.23.64.0/22, 149.96.0.0/17, 149.96.0.0/16, 199.91.136.0/21, 148.139.0.0/16, 127.0.0.1, 0:0:0:0:0:0:0:1" and verify that glide.ip.authenticate.strict is true. The current ServiceNow documentation only requires that the list contains trusted values and states that ServiceNow adjusts these IP ranges over time. If the property cannot be changed or ServiceNow has changed the list, clarify the value with ServiceNow support and mute the finding if appropriate.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_8f3840a71b32591058200fa7624bcb77','')=='' &amp;&amp;(gs.getProperty('glide.ip.authenticate.strict', '') === 'true')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
         <script><![CDATA[(function(engine) {
 
-	var _strPropertyName  = 'glide.ip.authenticate.allow.secured';
-	var _grProperty       = new GlideRecord('sys_properties');
-	var _hasFinding       = true;
-	var _strExpectedValue = 
+	const strPropertyName  = 'glide.ip.authenticate.allow.secured';
+	const grProperty       = new GlideRecord('sys_properties');
+	let blnHasFinding       = true;
+	const strExpectedValue =
 		'10.0.0.0/8, 37.98.232.0/21, 103.23.64.0/22, 149.96.0.0/17, 149.96.0.0/16, 199.91.136.0/21, 148.139.0.0/16, 127.0.0.1, 0:0:0:0:0:0:0:1';
-	
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyType  = String(_grProperty.getValue('type') || '').toLowerCase().trim();
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').toLowerCase().trim();
 
-		_hasFinding = !(_strPropertyType === 'string' && _strPropertyValue === _strExpectedValue)
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding = !(strPropertyType === 'string' && strPropertyValue === strExpectedValue);
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
-	
-})(engine);]]></script>
-        <short_description>IP Addresses Access Allowlist is not set</short_description>
+
+})(engine);
+]]></script>
+        <short_description>The system property glide.ip.authenticate.allow.secured must contain only the ex</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 06:21:35</sys_created_on>
         <sys_id>8f3840a71b32591058200fa7624bcb77</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>IP Addresses Access Allowlist is not set</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_8f3840a71b32591058200fa7624bcb77</sys_update_name>
@@ -53,4 +54,15 @@ If "glide.ip.authenticate.allow.secured" is not set to the recommended value of 
         <sys_updated_on>2024-01-14 11:47:39</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=8f3840a71b32591058200fa7624bcb77"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>8f3840a71b32591058200fa7624bcb77</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>1258744c0091439cb21a34296ae79f1c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="DELETE">
+        <active>true</active>
+        <category>security</category>
+        <description>This property enforces multi-factor authentication based on the roles assigned to the user. If this property is set to true, then it will enforce role-based multi-factor authentication for all users described in the multi_factor_criteria table. This table enforces multi-factor authentication based on the roles assigned to the user. If a user has been assigned "admin", "security_admin" or "user_admin" roles in the multi-factor roles list, MFA will be enforced.</description>
+        <documentation_url>https://docs.servicenow.com/?context=CSHelp:role-based-multi-factor-authentication&amp;version=latest</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Role Based Multi-Factor Authentication is not enabled</name>
+        <priority>2</priority>
+        <resolution_details>Ensure "multi_factor_criteria" table has a "Role base multi-factor authentication" record with the "Active" field set to "true" in case system property "glide.authenticate.multifactor" is set to "true"</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_9b9f20a71bb2591058200fa7624bcb04','')=='' &amp;&amp;(String(gs.getProperty('glide.authenticate.multifactor', '')).trim() === 'true')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function (engine) {
+ 
+  var _grMfaCriteria = new GlideRecord('multi_factor_criteria');
+	
+  _grMfaCriteria.addQuery('sys_id', 'd427668b73003300fdbd04fbc4f6a7b6');
+  _grMfaCriteria.addQuery('active', 'true');
+  _grMfaCriteria.query();
+
+  if (!_grMfaCriteria.hasNext()) {
+    engine.finding.increment();
+  } 
+	
+})(engine);]]></script>
+        <short_description>Role Based Multi-Factor Authentication is not enabled</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>maik.skoddow</sys_created_by>
+        <sys_created_on>2022-11-02 09:13:38</sys_created_on>
+        <sys_id>9b9f20a71bb2591058200fa7624bcb04</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>Role Based Multi-Factor Authentication is not enabled</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_9b9f20a71bb2591058200fa7624bcb04</sys_update_name>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2024-01-20 12:29:07</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="DELETE" query="documentkey=9b9f20a71bb2591058200fa7624bcb04"/>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</application>
+        <file_path/>
+        <instance_id>87c0d5413bc34ad8677f04e0b5e45ae6</instance_id>
+        <instance_name>dev276713</instance_name>
+        <name>scan_script_only_check_9b9f20a71bb2591058200fa7624bcb04</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="scan_script_only_check"&gt;
+    &lt;scan_script_only_check action="INSERT_OR_UPDATE"&gt;
+        &lt;active&gt;true&lt;/active&gt;
+        &lt;category&gt;security&lt;/category&gt;
+        &lt;description&gt;This property enforces multi-factor authentication based on the roles assigned to the user. If this property is set to true, then it will enforce role-based multi-factor authentication for all users described in the multi_factor_criteria table. This table enforces multi-factor authentication based on the roles assigned to the user. If a user has been assigned "admin", "security_admin" or "user_admin" roles in the multi-factor roles list, MFA will be enforced.&lt;/description&gt;
+        &lt;documentation_url&gt;https://docs.servicenow.com/?context=CSHelp:role-based-multi-factor-authentication&amp;amp;version=latest&lt;/documentation_url&gt;
+        &lt;finding_type&gt;scan_finding&lt;/finding_type&gt;
+        &lt;name&gt;Role Based Multi-Factor Authentication is not enabled&lt;/name&gt;
+        &lt;priority&gt;2&lt;/priority&gt;
+        &lt;resolution_details&gt;Ensure "multi_factor_criteria" table has a "Role base multi-factor authentication" record with the "Active" field set to "true" in case system property "glide.authenticate.multifactor" is set to "true"&lt;/resolution_details&gt;
+        &lt;run_condition&gt;gs.getProperty('scan_script_only_check_9b9f20a71bb2591058200fa7624bcb04','')=='' &amp;amp;&amp;amp;(String(gs.getProperty('glide.authenticate.multifactor', '')).trim() === 'true')&lt;/run_condition&gt;
+        &lt;score_max&gt;100&lt;/score_max&gt;
+        &lt;score_min&gt;0&lt;/score_min&gt;
+        &lt;score_scale&gt;1&lt;/score_scale&gt;
+        &lt;script&gt;&lt;![CDATA[(function (engine) {
+ 
+  var _grMfaCriteria = new GlideRecord('multi_factor_criteria');
+	
+  _grMfaCriteria.addQuery('sys_id', 'd427668b73003300fdbd04fbc4f6a7b6');
+  _grMfaCriteria.addQuery('active', 'true');
+  _grMfaCriteria.query();
+
+  if (!_grMfaCriteria.hasNext()) {
+    engine.finding.increment();
+  } 
+	
+})(engine);]]&gt;&lt;/script&gt;
+        &lt;short_description&gt;Role Based Multi-Factor Authentication is not enabled&lt;/short_description&gt;
+        &lt;sys_class_name&gt;scan_script_only_check&lt;/sys_class_name&gt;
+        &lt;sys_created_by&gt;maik.skoddow&lt;/sys_created_by&gt;
+        &lt;sys_created_on&gt;2022-11-02 09:13:38&lt;/sys_created_on&gt;
+        &lt;sys_id&gt;9b9f20a71bb2591058200fa7624bcb04&lt;/sys_id&gt;
+        &lt;sys_mod_count&gt;4&lt;/sys_mod_count&gt;
+        &lt;sys_name&gt;Role Based Multi-Factor Authentication is not enabled&lt;/sys_name&gt;
+        &lt;sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6"&gt;7070d37c530b75d407f7f2a5a52d9ef6&lt;/sys_package&gt;
+        &lt;sys_policy/&gt;
+        &lt;sys_scope display_value="My Instance Scan Collection"&gt;7070d37c530b75d407f7f2a5a52d9ef6&lt;/sys_scope&gt;
+        &lt;sys_update_name&gt;scan_script_only_check_9b9f20a71bb2591058200fa7624bcb04&lt;/sys_update_name&gt;
+        &lt;sys_updated_by&gt;maik.skoddow&lt;/sys_updated_by&gt;
+        &lt;sys_updated_on&gt;2024-01-20 12:29:07&lt;/sys_updated_on&gt;
+    &lt;/scan_script_only_check&gt;
+    &lt;sys_translated_text action="delete_multiple" query="documentkey=9b9f20a71bb2591058200fa7624bcb04"/&gt;
+&lt;/record_update&gt;</payload>
+        <payload_hash>-322411175</payload_hash>
+        <record_name>Role Based Multi-Factor Authentication is not enabled</record_name>
+        <reverted_from/>
+        <source>ca34e190c3011f98dc481173e40131b2</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>maik.skoddow</sys_created_by>
+        <sys_created_on>2026-12-05 04:23:11</sys_created_on>
+        <sys_id>87546514c3011f98dc481173e401314f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2447114970000001</sys_recorded_at>
+        <sys_updated_by>maik.skoddow</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:23:11</sys_updated_on>
+        <type>Script Only Check</type>
+        <update_guid>cf546514bc011f987849a761241d384e</update_guid>
+        <update_guid_history>cf546514bc011f987849a761241d384e:0,7aab194312b09b583f3f5fdb670a753b:-1178972671</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:51</sys_created_on>
+        <sys_db_object display_value="" name="scan_script_only_check">scan_script_only_check</sys_db_object>
+        <sys_id>13a257d071ad4b98866f7a7f34c2f8c4</sys_id>
+        <sys_metadata>9b9f20a71bb2591058200fa7624bcb04</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Role Based Multi-Factor Authentication is not enabled</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_scope_delete display_value="">14b3df53d11f4ff78b7d8d95376a25f1</sys_scope_delete>
+        <sys_update_name>scan_script_only_check_9b9f20a71bb2591058200fa7624bcb04</sys_update_name>
+        <sys_update_version display_value="scan_script_only_check_9b9f20a71bb2591058200fa7624bcb04">87546514c3011f98dc481173e401314f</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:51</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

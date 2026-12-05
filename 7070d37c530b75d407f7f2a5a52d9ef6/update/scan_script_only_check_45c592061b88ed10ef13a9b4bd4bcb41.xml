@@ -2,43 +2,46 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>manageability</category>
-        <description>The "ml.admin" user is required for ML update request schedule for Solution/Clustering/Similarity Definitions.  If the "ml.admin" user does not exist, is inactive/locked out or has not the "ml_admin" role, ML update request schedule for Solution/Clustering/Similarity Definitions fails.</description>
+        <description>The user "ml.admin" runs the scheduled ML update requests for the Predictive Intelligence solution definitions (classification, clustering and similarity). If the user is missing, inactive, locked out or does not have the role "ml_admin", this schedule fails and the solutions are no longer updated.
+
+The check reports a finding when the table sys_user_has_role contains no assignment of the role "ml_admin" to the user with User ID "ml.admin", either direct or inherited. The check only runs when a user with User ID "ml.admin" exists.</description>
         <documentation_url>https://support.servicenow.com/kb?id=kb_article_view&amp;sysparm_article=KB0963421</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>User "ml.admin" has not the "ml_admin" Role</name>
+        <name>User "ml.admin" does not have the role "ml_admin"</name>
         <priority>2</priority>
-        <resolution_details>Restore the "ml_admin" role on the "ml.admin" user.</resolution_details>
+        <resolution_details>Assign the role "ml_admin" to the user "ml.admin" again. If Predictive Intelligence is not used on the instance, mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_45c592061b88ed10ef13a9b4bd4bcb41','')=='' &amp;&amp;(new GlideRecord('sys_user').get('user_name', 'ml.admin'))</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var grUserHasRole = new GlideRecord('sys_user_has_role');
-	
+	const grUserHasRole = new GlideRecord('sys_user_has_role');
+
 	grUserHasRole.addQuery('user.user_name=ml.admin^role.name=ml_admin');
 	grUserHasRole.setLimit(1);
 	grUserHasRole.query();
 
 	if (!grUserHasRole.next()) {
-		var grUser = new GlideRecord('sys_user');
+		const grUser = new GlideRecord('sys_user');
 
 		if (grUser.get('user_name', 'ml.admin')) {
 			engine.finding.setCurrentSource(grUser);
 		}
-		
+
 		engine.finding.increment();
 	}
 
-})(engine);]]></script>
-        <short_description>User "ml.admin" has not the "ml_admin" Role</short_description>
+})(engine);
+]]></script>
+        <short_description>The user "ml.admin" must have the role "ml_admin"</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-12-30 04:07:34</sys_created_on>
         <sys_id>45c592061b88ed10ef13a9b4bd4bcb41</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>User "ml.admin" has not the "ml_admin" Role</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_45c592061b88ed10ef13a9b4bd4bcb41</sys_update_name>
@@ -46,4 +49,15 @@
         <sys_updated_on>2024-01-14 11:47:33</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=45c592061b88ed10ef13a9b4bd4bcb41"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>45c592061b88ed10ef13a9b4bd4bcb41</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:31</sys_created_on>
+        <sys_id>cf8b0edf02b941fe92833a3b50cfe865</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:31</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

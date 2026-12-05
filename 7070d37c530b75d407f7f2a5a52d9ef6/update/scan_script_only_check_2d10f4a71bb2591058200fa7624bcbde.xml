@@ -2,51 +2,53 @@
     <scan_script_only_check action="INSERT_OR_UPDATE">
         <active>true</active>
         <category>security</category>
-        <description>This property controls the maximum amount of entity expansion within an XML Parser. If "glide.xmlutil.max_entity_expansion" is not set to the recommended value of 3000 or less, then XML parser may be vulnerable to denial of service attacks.</description>
-        <documentation_url>https://docs.servicenow.com/?context=CSHelp:setting-entity-expansion-threshold&amp;version=latest</documentation_url>
+        <description>The system property glide.xmlutil.max_entity_expansion limits how many entities the XML parser of the GlideXMLUtil scriptable expands when it processes a document. If the limit is too high, a crafted XML document with nested entities can consume large amounts of memory and CPU during parsing and make the instance unavailable (denial of service).
+
+The check verifies the system property glide.xmlutil.max_entity_expansion. It expects a numeric value from 1 to 3000; the type of the property is not checked. It reports a non-numeric value and values above 3000 or below 1. A missing property is not reported, because the documented fallback value 3000 applies then (Washington release and later).</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-setting-entity-expansion-threshold.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>Setting Entity Expansion Threshold</name>
+        <name>XML entity expansion limit is not between 1 and 3000</name>
         <priority>3</priority>
-        <resolution_details>Ensure the property "glide.xmlutil.max_entity_expansion" is set to "3000" or less.</resolution_details>
+        <resolution_details>Set the system property glide.xmlutil.max_entity_expansion to a value between 1 and 3000, or delete it so that the fallback value 3000 applies.</resolution_details>
         <run_condition>gs.getProperty('scan_script_only_check_2d10f4a71bb2591058200fa7624bcbde','')==''</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (engine) {
+        <script><![CDATA[(function(engine) {
 
-	var _strPropertyName = 'glide.xmlutil.max_entity_expansion';
-	var _grProperty      = new GlideRecord('sys_properties');
-	var _hasFinding      = false;
+	const strPropertyName = 'glide.xmlutil.max_entity_expansion';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = false;
 
-	if (_grProperty.get('name', _strPropertyName)) {		
-		var _strPropertyValue = String(_grProperty.getValue('value') || '').trim();
-		var _numPropertyValue = parseInt(_strPropertyValue, 10);
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyValue = String(grProperty.getValue('value') || '').trim();
+		const numPropertyValue = parseInt(strPropertyValue, 10);
 
-		_hasFinding = 
-			_numPropertyValue === null || 
-			isNaN(_numPropertyValue) || 
-			_numPropertyValue > 3000 ||
-			_numPropertyValue < 1;
+		blnHasFinding =
+			numPropertyValue === null ||
+			isNaN(numPropertyValue) ||
+			numPropertyValue > 3000 ||
+			numPropertyValue < 1;
 	}
 
-	if (_hasFinding) {
-		if (_grProperty.isValidRecord()) {
-			engine.finding.setCurrentSource(_grProperty);
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
 		}
 
-		engine.finding.increment();		
+		engine.finding.increment();
 	}
 
 })(engine);
 ]]></script>
-        <short_description>Setting Entity Expansion Threshold</short_description>
+        <short_description>The entity expansion limit of the XML parser must not exceed 3000</short_description>
         <sys_class_name>scan_script_only_check</sys_class_name>
         <sys_created_by>maik.skoddow</sys_created_by>
         <sys_created_on>2022-11-02 09:15:43</sys_created_on>
         <sys_id>2d10f4a71bb2591058200fa7624bcbde</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Setting Entity Expansion Threshold</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_script_only_check_2d10f4a71bb2591058200fa7624bcbde</sys_update_name>
@@ -54,4 +56,15 @@
         <sys_updated_on>2024-01-27 03:20:24</sys_updated_on>
     </scan_script_only_check>
     <sys_translated_text action="delete_multiple" query="documentkey=2d10f4a71bb2591058200fa7624bcbde"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>2d10f4a71bb2591058200fa7624bcbde</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:30</sys_created_on>
+        <sys_id>589a22609732407280ccc77aaab17f53</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:30</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

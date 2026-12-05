@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_table_check">
+    <scan_table_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <category>security</category>
+        <conditions table="sys_script">sys_id=6c8ec5147711111016f35c207b5a9969^active=false<item endquery="false" field="sys_id" goto="false" newquery="false" operator="=" or="false" value="6c8ec5147711111016f35c207b5a9969"/>
+            <item endquery="false" field="active" goto="false" newquery="false" operator="=" or="false" value="false"/>
+        </conditions>
+        <description>The baseline Business Rule "Restrict guest user to knowledge base" on the table kb_knowledge_base prevents unauthenticated (guest) users from accessing knowledge bases by default. If it is inactive, knowledge articles can become accessible without login, which was the cause of publicly reported data exposures of ServiceNow knowledge bases.
+
+The check reports the Business Rule with the sys_id 6c8ec5147711111016f35c207b5a9969 if it is inactive.</description>
+        <documentation_url>https://appomni.com/ao-labs/servicenow-knowledge-bases-data-exposures-uncovered/</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Business Rule "Restrict guest user to knowledge base" is inactive</name>
+        <priority>2</priority>
+        <resolution_details>Activate the Business Rule "Restrict guest user to knowledge base". If knowledge bases must be public, grant the access explicitly with user criteria for the guest user.</resolution_details>
+        <run_condition>gs.getProperty('scan_table_check_ab9db87627e74e4797a92ae9b8186a5e','')==''</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script/>
+        <short_description>The baseline protection against anonymous access to the knowledge base must be a</short_description>
+        <sys_class_name>scan_table_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:46</sys_created_on>
+        <sys_id>ab9db87627e74e4797a92ae9b8186a5e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Business Rule "Restrict guest user to knowledge base" is inactive</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_table_check_ab9db87627e74e4797a92ae9b8186a5e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:46</sys_updated_on>
+        <table>sys_script</table>
+        <use_manifest>false</use_manifest>
+    </scan_table_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=ab9db87627e74e4797a92ae9b8186a5e"/>
+</record_update>

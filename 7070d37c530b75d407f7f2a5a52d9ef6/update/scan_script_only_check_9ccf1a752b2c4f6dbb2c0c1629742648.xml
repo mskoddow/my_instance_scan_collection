@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="scan_script_only_check">
+    <scan_script_only_check action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>security</category>
+        <description>If the system property com.snc.contextual_search.cxs_new_window.force_relative_link is not true, the parameter sysparm_url of Contextual Search can contain links to any external site. Attackers can use such links on the trusted instance domain to redirect users to phishing pages (unvalidated redirect).
+
+The check verifies the system property com.snc.contextual_search.cxs_new_window.force_relative_link. The expected value is true and the property must be of type boolean (true | false) or string. A different value, a different type or a missing property is reported. The check only runs when the plugin Contextual Search (com.snc.contextual_search) is active.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-security/instance-security-hardening-settings/sc-ensure-contextual-search-do-not-contain-an-unvalidated-redirect.html</documentation_url>
+        <finding_type>scan_finding</finding_type>
+        <name>Contextual Search links can redirect to external sites</name>
+        <priority>4</priority>
+        <resolution_details>Set the system property com.snc.contextual_search.cxs_new_window.force_relative_link to true.</resolution_details>
+        <run_condition>gs.getProperty('scan_script_only_check_9ccf1a752b2c4f6dbb2c0c1629742648','')=='' &amp;&amp; GlidePluginManager.isActive('com.snc.contextual_search')</run_condition>
+        <score_max>100</score_max>
+        <score_min>0</score_min>
+        <score_scale>1</score_scale>
+        <script><![CDATA[(function(engine) {
+
+	const strPropertyName = 'com.snc.contextual_search.cxs_new_window.force_relative_link';
+	const grProperty      = new GlideRecord('sys_properties');
+	let blnHasFinding      = true;
+
+	if (grProperty.get('name', strPropertyName)) {
+		const strPropertyType  = String(grProperty.getValue('type') || '').toLowerCase().trim();
+		const strPropertyValue = String(grProperty.getValue('value') || '').toLowerCase().trim();
+
+		blnHasFinding =
+			!(strPropertyType == 'boolean' || strPropertyType == 'string') ||
+			strPropertyValue !== 'true';
+	}
+	else {
+		engine.finding.setValue(
+			'finding_details',
+			`System Property "${strPropertyName}" does not exist`
+		);
+	}
+
+	if (blnHasFinding) {
+		if (grProperty.isValidRecord()) {
+			engine.finding.setCurrentSource(grProperty);
+		}
+
+		engine.finding.increment();
+	}
+
+})(engine);
+]]></script>
+        <short_description>Contextual Search must only open links relative to the instance</short_description>
+        <sys_class_name>scan_script_only_check</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 04:39:37</sys_created_on>
+        <sys_id>9ccf1a752b2c4f6dbb2c0c1629742648</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Contextual Search links can redirect to external sites</sys_name>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
+        <sys_update_name>scan_script_only_check_9ccf1a752b2c4f6dbb2c0c1629742648</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 04:39:37</sys_updated_on>
+    </scan_script_only_check>
+    <sys_translated_text action="delete_multiple" query="documentkey=9ccf1a752b2c4f6dbb2c0c1629742648"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9ccf1a752b2c4f6dbb2c0c1629742648</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 06:32:35</sys_created_on>
+        <sys_id>b33fb42882fe42f48940d03d56d0d923</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:32:35</sys_updated_on>
+        <table>scan_script_only_check</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

@@ -3,32 +3,29 @@
         <active>true</active>
         <advanced>false</advanced>
         <category>security</category>
-        <conditions table="sp_page">roles=NULL^EQ<item endquery="false" field="roles" goto="false" newquery="false" operator="=" or="false" value="NULL"/>
-            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        <conditions table="sp_page">roles=NULL<item endquery="false" field="roles" goto="false" newquery="false" operator="=" or="false" value="NULL"/>
         </conditions>
-        <description>As long as the "Service Portal User Criteria Support"plugin (com.glide.service-portal.user-criteria) is not installed and active all Service Portal pages should have specific role defined at page level to restrict access to required audience.</description>
-        <documentation_url>https://docs.servicenow.com/csh?version=latest&amp;topicname=configure-page-security.html</documentation_url>
+        <description>Without roles on a Service Portal page, every user who can access the portal can open the page. All data shown by its widgets is then reachable for this entire audience, unless the widgets restrict access themselves. As long as user criteria for Service Portal are not enabled, roles on page level are the means to restrict access to a page.
+
+The check reports Service Portal pages (sp_page) whose Roles field is empty. The check only runs when the system property glide.service_portal.user_criteria_enabled is false or does not exist. Pages that are protected by user criteria are reported as well.</description>
+        <documentation_url>https://www.servicenow.com/docs/r/platform-user-interface/service-portal/configure-page-security.html</documentation_url>
         <finding_type>scan_finding</finding_type>
-        <name>No Role Definition for Service Portal Pages</name>
+        <name>Service Portal page has no roles</name>
         <priority>3</priority>
-        <resolution_details>Make sure to define roles on service portal page to limit access to required audience.</resolution_details>
+        <resolution_details>Enter the roles of the intended audience in the Roles field of the page, or activate the Service Portal User Criteria Support plugin (com.glide.service-portal.user-criteria), set glide.service_portal.user_criteria_enabled to true and control access with user criteria. If the page is intended for all portal users, review the data shown by its widgets and mute the finding.</resolution_details>
         <run_condition>gs.getProperty('scan_table_check_e7d5fdc01ba55110ef13a9b4bd4bcbd1','')=='' &amp;&amp;(gs.getProperty('glide.service_portal.user_criteria_enabled', 'false') === 'false')</run_condition>
         <score_max>100</score_max>
         <score_min>0</score_min>
         <score_scale>1</score_scale>
-        <script><![CDATA[(function (finding, current) {
-
-    // Add your code here
-
-})(finding, current);]]></script>
-        <short_description>No Role Definition for Service Portal Pages</short_description>
+        <script/>
+        <short_description>Service Portal pages must be restricted to their intended audience by roles</short_description>
         <sys_class_name>scan_table_check</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-08-21 14:03:23</sys_created_on>
         <sys_id>e7d5fdc01ba55110ef13a9b4bd4bcbd1</sys_id>
         <sys_mod_count>2</sys_mod_count>
         <sys_name>No Role Definition for Service Portal Pages</sys_name>
-        <sys_package display_value="My Instance Scan Collection" source="7070d37c530b75d407f7f2a5a52d9ef6">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
+        <sys_package display_value="My Instance Scan Collection" source="global">7070d37c530b75d407f7f2a5a52d9ef6</sys_package>
         <sys_policy/>
         <sys_scope display_value="My Instance Scan Collection">7070d37c530b75d407f7f2a5a52d9ef6</sys_scope>
         <sys_update_name>scan_table_check_e7d5fdc01ba55110ef13a9b4bd4bcbd1</sys_update_name>
